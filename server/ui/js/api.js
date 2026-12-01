@@ -76,9 +76,10 @@ export function createDaemonClient({
     try {
       response = await fn(urlFor(path), options);
     } catch (err) {
+      const isAbort = err?.name === 'AbortError';
       throw new DaemonApiError(err?.message || 'Could not reach InstaVault daemon', {
         status: 0,
-        code: 'NETWORK_ERROR',
+        code: isAbort ? 'ABORTED' : 'NETWORK_ERROR',
         path,
         cause: err,
       });
@@ -142,12 +143,13 @@ export function createDaemonClient({
     },
 
     /* Downloads */
-    listDownloads({ page = 1, limit = 100 } = {}) {
+    listDownloads({ page = 1, limit = 100, username = '', signal } = {}) {
       const params = new URLSearchParams({
         page: String(page),
         limit: String(limit),
       });
-      return requestJSON(`/api/downloads?${params.toString()}`);
+      if (username) params.set('username', username);
+      return requestJSON(`/api/downloads?${params.toString()}`, signal ? { signal } : undefined);
     },
 
     async deleteDownload(id) {

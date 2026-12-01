@@ -627,18 +627,20 @@ html:not(.dark) .pl[aria-pressed=true] .n{
 }
 .gm{overflow:auto;padding:14px;flex:1}
 
-/* Masonry Mode & Zero-FOUC Early Attributes */
-.mas{columns:220px;column-gap:14px}
-html[data-density="compact"] .mas,.mas.den-compact{columns:150px;column-gap:10px}
-html[data-density="compact"] .mas .card,.mas.den-compact .card{margin-bottom:10px}
-html[data-density="standard"] .mas,.mas.den-standard{columns:220px;column-gap:14px}
-html[data-density="standard"] .mas .card,.mas.den-standard .card{margin-bottom:14px}
-html[data-density="large"] .mas,.mas.den-large{columns:320px;column-gap:20px}
-html[data-density="large"] .mas .card,.mas.den-large .card{margin-bottom:20px}
+/* Horizontal Shortest-Column Masonry Mode & Zero-FOUC Early Attributes */
+.mas{display:flex;align-items:flex-start;gap:14px;transition:opacity .15s ease}
+.mas.is-switching{opacity:.68}
+.mas-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:14px}
+html[data-density="compact"] .mas,.mas.den-compact,
+html[data-density="compact"] .mas .mas-col,.mas.den-compact .mas-col{gap:10px}
+html[data-density="standard"] .mas,.mas.den-standard,
+html[data-density="standard"] .mas .mas-col,.mas.den-standard .mas-col{gap:14px}
+html[data-density="large"] .mas,.mas.den-large,
+html[data-density="large"] .mas .mas-col,.mas.den-large .mas-col{gap:20px}
 
 /* Square Mode (1:1 Uniform Instagram Grid) */
 html[data-mode="square"] .mas,.mas.mode-square{
-  columns:auto;display:grid;grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));gap:14px;
+  display:grid;align-items:start;grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));gap:14px;
 }
 html[data-mode="square"][data-density="compact"] .mas,.mas.mode-square.den-compact{
   grid-template-columns:repeat(auto-fill, minmax(150px, 1fr));gap:10px;
@@ -650,37 +652,59 @@ html[data-mode="square"][data-density="large"] .mas,.mas.mode-square.den-large{
   grid-template-columns:repeat(auto-fill, minmax(320px, 1fr));gap:20px;
 }
 html[data-mode="square"] .mas .card,.mas.mode-square .card{margin-bottom:0}
-html[data-mode="square"] .mas .card .im,.mas.mode-square .card .im{aspect-ratio:1/1}
+html[data-mode="square"] .mas .card .im,.mas.mode-square .card .im{aspect-ratio:1/1;max-height:none}
 html[data-mode="square"] .mas .card img,html[data-mode="square"] .mas .card video,
 .mas.mode-square .card img,.mas.mode-square .card video{height:100%;max-height:none;object-fit:cover}
 
 /* Card Presentation */
 .card{
-  break-inside:avoid-column;-webkit-column-break-inside:avoid;page-break-inside:avoid;
-  display:inline-block;width:100%;vertical-align:top;
-  margin-bottom:14px;text-align:left;
-  content-visibility:auto;
-  contain-intrinsic-size:auto 320px;
+  display:block;width:100%;margin-bottom:0;text-align:left;
 }
 .card .im{
-  position:relative;border:1px solid var(--ln);border-radius:4px;
+  position:relative;width:100%;border:1px solid var(--ln);border-radius:4px;
   overflow:hidden;background:var(--s2);
   transition:border-color .15s, box-shadow .15s;
 }
+.mas:not(.mode-square) .card .im{
+  max-height:760px; /* Unlocks full 9:16 vertical reels & 4:5 portraits without squashing into squares */
+}
+.mas:not(.mode-square) .card .im[data-pending="true"]{
+  aspect-ratio:4/5;
+}
+.card .im[data-pending="true"]::before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(110deg, transparent 20%, rgba(255,255,255,0.08) 50%, transparent 80%);
+  background-size:200% 100%;
+  animation:gl-shimmer 1.3s ease-in-out infinite;
+}
+html:not(.dark) .card .im[data-pending="true"]::before{
+  background:linear-gradient(110deg, transparent 20%, rgba(255,255,255,0.45) 50%, transparent 80%);
+  background-size:200% 100%;
+}
+@keyframes gl-shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
 .card:hover .im{border-color:var(--ac)}
 .card.playing .im{border-color:var(--ac);box-shadow:0 4px 18px rgba(91,155,255,0.22)}
 
-/* Masonry Media: Natural Aspect Ratio with Generous Ceiling */
+/* Masonry Media: Reserved Aspect Ratio with Smooth Reveal */
 .card img,.card video{
   display:block;width:100%;height:auto;
-  transition:transform .2s ease;
+  transition:transform .2s ease, opacity .18s ease;
 }
 .mas:not(.mode-square) .card img,
 .mas:not(.mode-square) .card video{
-  max-height:760px; /* Unlocks full 9:16 vertical reels & 4:5 portraits without squashing into squares */
+  height:100%;
+  max-height:760px;
   object-fit:contain;
   background:var(--s2);
 }
+.card .im[data-pending="true"] img:not(.loaded),
+.card .im[data-pending="true"] video.vid-fallback:not(.loaded){
+  opacity:0;
+}
+.card.is-skeleton{pointer-events:none}
+.sk-line{display:inline-block;height:11px;border-radius:3px;background:var(--s2)}
+.sk-user{width:54%}
+.sk-size{width:24%}
 .card .im video.vid-hover{
   position:absolute;
   inset:0;
@@ -699,7 +723,8 @@ html[data-mode="square"] .mas .card video.vid-hover,
 .card.playing .bd{background:var(--ac);color:var(--acx);font-weight:600}
 .cp{display:flex;justify-content:space-between;gap:.5rem;padding:.4rem 0 0;font-size:.76rem}
 .cp b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cp span{color:var(--mu);font:12px var(--fm);white-space:nowrap}
-.gone{display:grid;place-items:center;height:140px;color:var(--mu);font:12px var(--fm);background:var(--s2)}
+.gone{display:grid;place-items:center;height:140px;width:100%;color:var(--mu);font:12px var(--fm);background:var(--s2)}
+.mas.mode-square .gone,.card .im[style*="aspect-ratio"] .gone{height:100%;min-height:120px}
 
 /* Gallery Empty State */
 .mas:has(.gl-empty), #mas:has(.gl-empty){

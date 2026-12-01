@@ -305,6 +305,9 @@ func (s *serverDeps) handleMedia(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Access Denied", http.StatusForbidden)
 		return
 	}
+	if info, err := os.Stat(fullPath); err == nil && !info.IsDir() {
+		w.Header().Set("Cache-Control", "private, max-age=300")
+	}
 	http.ServeFile(w, r, fullPath)
 }
 
@@ -339,7 +342,7 @@ func (s *serverDeps) handleMediaThumb(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Header().Set("Content-Type", "image/jpeg")
-	w.Header().Set("Cache-Control", "no-cache")
+	w.Header().Set("Cache-Control", "private, max-age=300")
 	http.ServeFile(w, r, thumbPath)
 }
 

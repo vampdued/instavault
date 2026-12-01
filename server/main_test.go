@@ -421,6 +421,9 @@ func TestServer_MediaHeadAndThumbEndpoint(t *testing.T) {
 	if recHead.Body.Len() != 0 {
 		t.Fatalf("expected empty body for HEAD, got %d bytes", recHead.Body.Len())
 	}
+	if cc := recHead.Header().Get("Cache-Control"); cc != "private, max-age=300" {
+		t.Fatalf("expected Cache-Control 'private, max-age=300' on /api/media/, got %q", cc)
+	}
 
 	// POST /api/media/ -> 405
 	reqPost := httptest.NewRequest(http.MethodPost, "http://localhost:19201/api/media/"+videoRel, nil)
@@ -472,6 +475,9 @@ func TestServer_MediaHeadAndThumbEndpoint(t *testing.T) {
 	okHandler.ServeHTTP(recThumb, reqThumb)
 	if recThumb.Code != http.StatusOK || recThumb.Header().Get("Content-Type") != "image/jpeg" || !bytes.Equal(recThumb.Body.Bytes(), []byte("\xff\xd8\xff\xe0jpeg")) {
 		t.Fatalf("expected 200 image/jpeg thumb, got %d %q %q", recThumb.Code, recThumb.Header().Get("Content-Type"), recThumb.Body.String())
+	}
+	if cc := recThumb.Header().Get("Cache-Control"); cc != "private, max-age=300" {
+		t.Fatalf("expected Cache-Control 'private, max-age=300' on /api/thumb/, got %q", cc)
 	}
 
 	reqMiss := httptest.NewRequest(http.MethodGet, "http://localhost:19201/api/thumb/alice/missing.mp4", nil)

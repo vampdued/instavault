@@ -180,13 +180,27 @@ const downloadsView = initDownloadsView({ client: daemonClient, store: appStore 
 const galleryView = initGalleryView({ client: daemonClient, store: appStore });
 const settingsView = initSettingsView({ client: daemonClient, store: appStore });
 
+const prefetchGalleryOnIntent = e => {
+  const t = e.target.closest('[data-view="gallery"]');
+  if (t) galleryView.prefetchGallery();
+};
+document.addEventListener('pointerover', prefetchGalleryOnIntent);
+document.addEventListener('focusin', prefetchGalleryOnIntent);
+
 /* Daemon Refresh on Topbar Pill & Status Bar Click */
 const refreshAll = async () => {
-  const [ok] = await Promise.all([
+  galleryView.invalidateCache();
+  const tasks = [
     appStore.refreshStats({ forceAccounts: true }),
     downloadsView.loadDownloads(),
     downloadsView.loadSkipped(),
-  ]);
+  ];
+  if (appStore.getState().activeView === 'gallery') {
+    tasks.push(galleryView.loadGallery({ force: true }));
+  } else {
+    tasks.push(galleryView.prefetchGallery());
+  }
+  const [ok] = await Promise.all(tasks);
   if (!ok) throw new Error('Daemon offline');
 };
 const pill = $('#pill');
@@ -228,6 +242,9 @@ galleryView.applySortSetting();
 const initHash = location.hash ? location.hash.slice(1) : '';
 const startView = initHash === 'skipped' ? 'downloads' : (VIEWS.includes(initHash) ? initHash : 'dashboard');
 appStore.setView(startView, { force: true });
+if (startView !== 'dashboard' && startView !== 'activity') {
+  appStore.refreshStats();
+}
 if (initHash === 'skipped') downloadsView.tabs(true);
 settingsView.loadSettings();
 
@@ -237,3 +254,6 @@ window.scrollTo(0, 0);
 document.documentElement.scrollTop = 0;
 document.body.scrollTop = 0;
 appStore.startRealtimeSync();
+if (startView !== 'gallery') {
+  setTimeout(() => galleryView.prefetchGallery(), 50);
+}

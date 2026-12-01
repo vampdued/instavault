@@ -274,3 +274,32 @@ test('DaemonClient subscribes to SSE events and cleans up on close', () => {
   instances[0].emit('sync', JSON.stringify({ activeSync: { isActive: false } }));
   assert.equal(events.length, 3);
 });
+
+test('DaemonClient listDownloads forwards username filter and AbortSignal', async () => {
+  const controller = new AbortController();
+  const { fetchImpl, calls } = createMockFetch({
+    'GET http://localhost:19201/api/downloads?page=1&limit=200&username=alice': (_url, options) => {
+      if (options?.signal?.aborted) {
+        const err = new Error('The operation was aborted');
+        err.name = 'AbortError';
+        return Promise.reject(err);
+      }
+      return jsonResponse([{ id: 1, username: 'alice' }]);
+    },
+  });
+
+  const client = createDaemonClient({ fetchImpl, baseUrl: 'http://localhost:19201' });
+  const rows = await client.listDownloads({ page: 1, limit: 200, username: 'alice', signal: controller.signal });
+  assert.deepEqual(rows, [{ id: 1, username: 'alice' }]);
+  assert.equal(calls[0].options.signal, controller.signal);
+
+  controller.abort();
+  await assert.rejects(
+    () => client.listDownloads({ page: 1, limit: 200, username: 'alice', signal: controller.signal }),
+    err => {
+      assert.ok(err instanceof DaemonApiError);
+      assert.equal(err.code, 'ABORTED');
+      return true;
+    },
+  );
+});
