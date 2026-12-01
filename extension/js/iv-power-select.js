@@ -51,6 +51,7 @@
       numInput.addEventListener('keydown', (ev) => {
         if (ev.key === 'Enter') {
           ev.preventDefault();
+          if (ev.isComposing || ev.keyCode === 229) return;
           applyFirst();
         }
       });

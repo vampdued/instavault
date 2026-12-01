@@ -30,7 +30,6 @@
   const statTotalSkipped = document.getElementById('statTotalSkipped');
   const storageUsageRatio = document.getElementById('storageUsageRatio');
   const storageProgressBar = document.getElementById('storageProgressBar');
-  const storageBarFill = document.getElementById('storageBarFill');
   const storageFreeText = document.getElementById('storageFreeText');
   const footerDir = document.getElementById('footerDir');
 
@@ -128,13 +127,25 @@
   }
 
   // =========================================================================
-  // Theme Manager
+  // Theme Manager (syncs <meta name="color-scheme">)
   // =========================================================================
+  const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+  const prefersDarkQuery = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+
+  function getStoredColorScheme() {
+    try {
+      const cs = localStorage.getItem('color-scheme');
+      if (cs === 'light' || cs === 'dark') return cs;
+      const legacy = localStorage.getItem('instavault_theme');
+      if (legacy === 'light' || legacy === 'dark') return legacy;
+    } catch (_) {}
+    return null;
+  }
+
   function isCurrentThemeLight() {
-    const attr = document.documentElement.getAttribute('data-theme');
-    if (attr === 'light') return true;
-    if (attr === 'dark') return false;
-    return window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+    const stored = getStoredColorScheme();
+    if (stored) return stored === 'light';
+    return prefersDarkQuery ? !prefersDarkQuery.matches : false;
   }
 
   function updateThemeButtonTitle() {
@@ -147,59 +158,66 @@
   }
 
   function applyTheme(theme) {
-    if (theme === 'light') {
-      document.documentElement.setAttribute('data-theme', 'light');
-    } else if (theme === 'dark') {
-      document.documentElement.setAttribute('data-theme', 'dark');
-    } else {
-      document.documentElement.removeAttribute('data-theme');
+    if (colorSchemeMeta) {
+      colorSchemeMeta.content = theme === 'light' || theme === 'dark' ? theme : 'light dark';
     }
     updateThemeButtonTitle();
   }
 
   function initTheme() {
+    const localScheme = getStoredColorScheme();
     if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
-      chrome.storage.local.get(['theme'], function (result) {
-        if (result && (result.theme === 'light' || result.theme === 'dark')) {
-          applyTheme(result.theme);
-        } else {
-          const localTheme = localStorage.getItem('instavault_theme');
-          if (localTheme === 'light' || localTheme === 'dark') {
-            applyTheme(localTheme);
-          } else {
-            updateThemeButtonTitle();
-          }
-        }
+      chrome.storage.local.get(['colorScheme', 'theme'], function (result) {
+        const stored = (result && (result.colorScheme === 'light' || result.colorScheme === 'dark'))
+          ? result.colorScheme
+          : (result && (result.theme === 'light' || result.theme === 'dark'))
+            ? result.theme
+            : localScheme;
+        applyTheme(stored);
       });
     } else {
-      const localTheme = localStorage.getItem('instavault_theme');
-      if (localTheme === 'light' || localTheme === 'dark') {
-        applyTheme(localTheme);
-      } else {
-        updateThemeButtonTitle();
-      }
+      applyTheme(localScheme);
     }
 
-    if (window.matchMedia) {
-      window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
-        if (!document.documentElement.hasAttribute('data-theme')) {
+    if (prefersDarkQuery && typeof prefersDarkQuery.addEventListener === 'function') {
+      prefersDarkQuery.addEventListener('change', () => {
+        if (!getStoredColorScheme()) {
           updateThemeButtonTitle();
         }
       });
     }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'color-scheme' || e.key === 'instavault_theme') {
+        applyTheme(getStoredColorScheme());
+      }
+    });
   }
 
   function toggleTheme() {
-    const isLight = isCurrentThemeLight();
-    const nextTheme = isLight ? 'dark' : 'light';
-    applyTheme(nextTheme);
+    const systemScheme = prefersDarkQuery && prefersDarkQuery.matches ? 'dark' : 'light';
+    const currentScheme = getStoredColorScheme() || systemScheme;
+    const targetScheme = currentScheme === 'dark' ? 'light' : 'dark';
+    const nextStored = targetScheme === systemScheme ? null : targetScheme;
+
+    applyTheme(nextStored);
 
     try {
-      localStorage.setItem('instavault_theme', nextTheme);
+      if (nextStored) {
+        localStorage.setItem('color-scheme', nextStored);
+      } else {
+        localStorage.removeItem('color-scheme');
+      }
+      localStorage.removeItem('instavault_theme');
     } catch (_) {}
 
     if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
-      chrome.storage.local.set({ theme: nextTheme });
+      if (nextStored) {
+        chrome.storage.local.set({ colorScheme: nextStored });
+        chrome.storage.local.remove('theme');
+      } else {
+        chrome.storage.local.remove(['colorScheme', 'theme']);
+      }
     }
   }
 
@@ -286,12 +304,11 @@
       const usedPercent = Math.min(100, Math.max(0, Math.round((used / total) * 100)));
 
       if (storageUsageRatio) storageUsageRatio.textContent = `${usedPercent}% used`;
-      if (storageProgressBar) storageProgressBar.setAttribute('aria-valuenow', usedPercent);
-      if (storageBarFill) storageBarFill.style.width = `${usedPercent}%`;
+      if (storageProgressBar) storageProgressBar.value = usedPercent;
       if (storageFreeText) storageFreeText.textContent = `${formatBytes(free)} free of ${formatBytes(total)}`;
     } else {
       if (storageUsageRatio) storageUsageRatio.textContent = 'Ready';
-      if (storageBarFill) storageBarFill.style.width = '100%';
+      if (storageProgressBar) storageProgressBar.value = 100;
       if (storageFreeText) storageFreeText.textContent = 'Storage telemetry unavailable';
     }
 

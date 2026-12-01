@@ -46,7 +46,7 @@
 
   function pickBestCandidate(candidates) {
     if (!Array.isArray(candidates) || candidates.length === 0) return null;
-    const sorted = candidates.slice().sort(compareMediaCandidates);
+    const sorted = candidates.toSorted(compareMediaCandidates);
     return sorted[0] || null;
   }
 
