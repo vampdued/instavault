@@ -11,7 +11,7 @@ export function initDownloadsView({ client, store }) {
   const dlLimit = 100;
 
   function sortDownloads(list) {
-    return [...list].sort((a, b) => {
+    return list.toSorted((a, b) => {
       let vA, vB;
       if (dlSortCol === 'date') { vA = new Date(a.downloadedAt || 0); vB = new Date(b.downloadedAt || 0); }
       else if (dlSortCol === 'user') { vA = (a.username || '').toLowerCase(); vB = (b.username || '').toLowerCase(); }

@@ -9,14 +9,47 @@ import { initSettingsView } from './views/settings.js';
 hydrateIcons();
 
 /* Theme & Clock */
-function theme(t) {
-  document.documentElement.classList.toggle('dark', t === 'dark');
-  $('#theme').innerHTML = ic(t === 'dark' ? 'sun' : 'moon');
-  prefStore.set('theme', t);
+const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+const prefersDarkQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
+
+function getStoredColorScheme() {
+  const saved = prefStore.get('color-scheme');
+  if (saved === 'light' || saved === 'dark') return saved;
+  const legacy = prefStore.get('theme');
+  if (legacy === 'light' || legacy === 'dark') return legacy;
+  return null;
 }
-const toggleTheme = () => theme(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
-theme(prefStore.get('theme') || 'dark');
+
+function applyColorScheme(stored) {
+  if (colorSchemeMeta) {
+    colorSchemeMeta.content = stored || 'light dark';
+  }
+}
+
+function toggleTheme() {
+  const systemScheme = prefersDarkQuery?.matches ? 'dark' : 'light';
+  const currentScheme = getStoredColorScheme() || systemScheme;
+  const targetScheme = currentScheme === 'dark' ? 'light' : 'dark';
+  if (targetScheme === systemScheme) {
+    try {
+      localStorage.removeItem('color-scheme');
+      localStorage.removeItem('theme');
+    } catch {}
+    applyColorScheme(null);
+  } else {
+    prefStore.set('color-scheme', targetScheme);
+    try { localStorage.removeItem('theme'); } catch {}
+    applyColorScheme(targetScheme);
+  }
+}
+
+applyColorScheme(getStoredColorScheme());
 $('#theme').onclick = toggleTheme;
+window.addEventListener('storage', e => {
+  if (e.key === 'color-scheme' || e.key === 'theme') {
+    applyColorScheme(getStoredColorScheme());
+  }
+});
 const tick = () => ($('#clock').textContent = new Date().toLocaleTimeString([], { hour12: false }));
 setInterval(tick, 1000);
 tick();
