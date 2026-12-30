@@ -15,13 +15,14 @@
   });
 
   // DOM Elements
+  const vaultPopup = document.getElementById('app');
   const daemonStatus = document.getElementById('daemonStatus');
   const statusText = document.getElementById('statusText');
   const themeToggleBtn = document.getElementById('themeToggleBtn');
   const onlineView = document.getElementById('onlineView');
   const offlineView = document.getElementById('offlineView');
   const activeSyncCard = document.getElementById('activeSyncCard');
-  const activeSyncUser = document.getElementById('activeSyncUser');
+  const activeSyncLabel = document.getElementById('activeSyncLabel');
   const extUpdateBanner = document.getElementById('extUpdateBanner');
 
   // Telemetry Elements
@@ -36,6 +37,7 @@
   // Action Buttons & Config
   const btnOpenVault = document.getElementById('btnOpenVault');
   const btnVaultPort = document.getElementById('btnVaultPort');
+  const offlineHostDisplay = document.getElementById('offlineHostDisplay');
   const serverAddressDisplay = document.getElementById('serverAddressDisplay');
   const btnLaunchInstagram = document.getElementById('btnLaunchInstagram');
   const btnLaunchInstagramOffline = document.getElementById('btnLaunchInstagramOffline');
@@ -47,18 +49,22 @@
 
   const serverEditorForm = document.getElementById('serverEditorForm');
   const serverUrlInput = document.getElementById('serverUrlInput');
+  const serverUrlError = document.getElementById('serverUrlError');
   const btnCancelServer = document.getElementById('btnCancelServer');
 
   let pollTimer = null;
   let isChecking = false;
+  let lastEditorOpener = null;
 
   function renderSyncBanner(sync) {
     if (!activeSyncCard) return;
     if (sync && sync.isActive) {
       activeSyncCard.classList.remove('hidden');
-      const titleEl = activeSyncCard.querySelector('.sync-title');
-      if (titleEl) titleEl.textContent = sync.stage === 'preparing' ? 'Preparing Media' : 'Saving Media';
-      if (activeSyncUser) activeSyncUser.textContent = sync.username ? `@${sync.username}` : 'In progress…';
+      const action = sync.stage === 'preparing' ? 'Preparing Media' : 'Saving Posts';
+      const target = sync.username ? `@${sync.username}` : 'In progress…';
+      if (activeSyncLabel) {
+        activeSyncLabel.textContent = `${action} · ${target}`;
+      }
     } else {
       activeSyncCard.classList.add('hidden');
     }
@@ -77,41 +83,132 @@
     });
   }
 
-  function updateServerDisplay() {
-    const baseUrl = daemon.getCachedBaseUrl();
+  function validateServerUrl(raw) {
+    const trimmed = String(raw || '').trim();
+    if (!trimmed) {
+      return { ok: false, error: 'Enter an http:// or https:// app URL (e.g. http://localhost:19201).' };
+    }
+    const hasScheme =
+      /^[a-zA-Z][a-zA-Z\d+\-.]*:\/\//.test(trimmed) ||
+      /^(javascript|data|mailto|file|blob|about|vbscript):/i.test(trimmed);
+    const candidate = hasScheme ? trimmed : `http://${trimmed}`;
+    let parsed;
     try {
-      const u = new URL(baseUrl);
-      const portText = u.port ? `:${u.port}` : '';
-      if (btnVaultPort) btnVaultPort.textContent = portText || ':19201';
-      if (serverAddressDisplay) serverAddressDisplay.textContent = u.host || 'localhost:19201';
+      parsed = new URL(candidate);
     } catch (_) {
-      if (btnVaultPort) btnVaultPort.textContent = ':19201';
-      if (serverAddressDisplay) serverAddressDisplay.textContent = baseUrl;
+      return { ok: false, error: 'Enter a valid URL such as http://localhost:19201.' };
+    }
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return { ok: false, error: 'Only http:// and https:// URLs are supported (default :19201).' };
+    }
+    if (!parsed.hostname) {
+      return { ok: false, error: 'Include a host name (e.g. http://localhost:19201).' };
+    }
+    return { ok: true, url: parsed.origin + parsed.pathname.replace(/\/+$/, '') };
+  }
+
+  function setServerUrlError(message) {
+    if (serverUrlError) {
+      if (message) {
+        serverUrlError.textContent = message;
+        serverUrlError.classList.remove('hidden');
+      } else {
+        serverUrlError.textContent = '';
+        serverUrlError.classList.add('hidden');
+      }
+    }
+    if (serverUrlInput) {
+      if (message) {
+        serverUrlInput.setAttribute('aria-invalid', 'true');
+        serverUrlInput.setAttribute('aria-describedby', 'serverEditorHint serverUrlError');
+      } else {
+        serverUrlInput.removeAttribute('aria-invalid');
+        serverUrlInput.setAttribute('aria-describedby', 'serverEditorHint');
+      }
     }
   }
 
-  function openServerEditor() {
+  function updateServerDisplay() {
+    const baseUrl = daemon.getCachedBaseUrl();
+    let portText = '';
+    let hostText = baseUrl || 'localhost:19201';
+    try {
+      const u = new URL(baseUrl);
+      portText = u.port ? `:${u.port}` : u.protocol === 'https:' ? ':443' : ':80';
+      hostText = u.host || 'localhost:19201';
+    } catch (_) {
+      portText = '';
+    }
+    if (btnVaultPort) {
+      btnVaultPort.textContent = portText;
+      btnVaultPort.classList.toggle('hidden', !portText);
+    }
+    if (offlineHostDisplay) offlineHostDisplay.textContent = hostText;
+    if (serverAddressDisplay) serverAddressDisplay.textContent = hostText;
+  }
+
+  function setEditorExpanded(expanded) {
+    if (vaultPopup) {
+      vaultPopup.classList.toggle('is-editing-server', expanded);
+    }
+    if (btnChangeServer) {
+      btnChangeServer.setAttribute('aria-expanded', String(expanded));
+      btnChangeServer.classList.toggle('is-active', expanded);
+    }
+    if (btnChangeServerOffline) {
+      btnChangeServerOffline.setAttribute('aria-expanded', String(expanded));
+    }
+  }
+
+  function isElementVisible(el) {
+    return Boolean(el && el.isConnected && !el.closest('.hidden'));
+  }
+
+  function openServerEditor(opener) {
     if (!serverEditorForm || !serverUrlInput) return;
+    lastEditorOpener = opener || null;
     serverUrlInput.value = daemon.getCachedBaseUrl();
+    setServerUrlError('');
     serverEditorForm.classList.remove('hidden');
+    setEditorExpanded(true);
     serverUrlInput.focus();
     serverUrlInput.select();
   }
 
-  function closeServerEditor() {
+  function closeServerEditor(restoreFocus = false) {
     if (!serverEditorForm) return;
+    const wasOpen = !serverEditorForm.classList.contains('hidden');
     serverEditorForm.classList.add('hidden');
+    setServerUrlError('');
+    setEditorExpanded(false);
+    if (restoreFocus && wasOpen) {
+      const target = isElementVisible(lastEditorOpener)
+        ? lastEditorOpener
+        : isElementVisible(btnChangeServerOffline)
+          ? btnChangeServerOffline
+          : isElementVisible(btnChangeServer)
+            ? btnChangeServer
+            : null;
+      if (target && typeof target.focus === 'function') {
+        target.focus();
+      }
+    }
+    lastEditorOpener = null;
   }
 
   async function saveServerUrl(e) {
     if (e) e.preventDefault();
     if (!serverUrlInput) return;
-    const raw = serverUrlInput.value.trim();
-    if (!raw) return;
-    closeServerEditor();
-    await daemon.setBaseUrl(raw);
+    const check = validateServerUrl(serverUrlInput.value);
+    if (!check.ok) {
+      setServerUrlError(check.error);
+      serverUrlInput.focus();
+      return;
+    }
+    closeServerEditor(true);
+    await daemon.setBaseUrl(check.url);
     updateServerDisplay();
-    setStatus('checking', 'Connecting…');
+    setStatus('checking', 'Checking…');
     checkDaemon();
   }
 
@@ -232,7 +329,7 @@
   function formatBytes(bytes) {
     if (!bytes || bytes <= 0) return '0 B';
     const units = ['B', 'KB', 'MB', 'GB', 'TB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(1024));
+    const i = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
     return (bytes / Math.pow(1024, i)).toFixed(1) + ' ' + units[i];
   }
 
@@ -244,7 +341,7 @@
     daemonStatus.classList.remove('status-online', 'status-offline', 'status-checking');
     if (state === 'online') {
       daemonStatus.classList.add('status-online');
-      if (statusText) statusText.textContent = message || 'Connected';
+      if (statusText) statusText.textContent = message || 'Online';
     } else if (state === 'offline') {
       daemonStatus.classList.add('status-offline');
       if (statusText) statusText.textContent = message || 'Offline';
@@ -261,12 +358,12 @@
     try {
       const result = await daemon.pollHealth({ timeoutMs: FETCH_TIMEOUT_MS });
       if (result.online) {
-        renderOnline(result.stats, result.settings);
+        renderOnline(result.stats || {}, result.settings || null);
         connectSSE();
       } else {
         console.warn('[InstaVault HUD] Daemon unreachable:', result.error);
         daemon.closeEvents();
-        renderOffline(result.error);
+        renderOffline();
       }
     } finally {
       isChecking = false;
@@ -274,7 +371,7 @@
   }
 
   function renderOnline(stats, settings) {
-    setStatus('online', 'Connected');
+    setStatus('online', 'Online');
 
     if (onlineView) onlineView.classList.remove('hidden');
     if (offlineView) offlineView.classList.add('hidden');
@@ -299,16 +396,22 @@
 
     if (stats.diskTotal && stats.diskTotal > 0) {
       const total = stats.diskTotal;
-      const free = stats.diskFree;
-      const used = total - free;
-      const usedPercent = Math.min(100, Math.max(0, Math.round((used / total) * 100)));
+      const free = Math.max(0, Math.min(total, stats.diskFree || 0));
+      const used = Math.max(0, total - free);
+      const exactPercent = Math.min(100, Math.max(0, (used / total) * 100));
 
-      if (storageUsageRatio) storageUsageRatio.textContent = `${usedPercent}% used`;
-      if (storageProgressBar) storageProgressBar.value = usedPercent;
-      if (storageFreeText) storageFreeText.textContent = `${formatBytes(free)} free of ${formatBytes(total)}`;
+      if (storageUsageRatio) storageUsageRatio.textContent = `${formatBytes(used)} / ${formatBytes(total)}`;
+      if (storageProgressBar) {
+        storageProgressBar.value = exactPercent;
+        storageProgressBar.setAttribute('aria-valuenow', String(Math.round(exactPercent)));
+      }
+      if (storageFreeText) storageFreeText.textContent = `${formatBytes(free)} free`;
     } else {
-      if (storageUsageRatio) storageUsageRatio.textContent = 'Ready';
-      if (storageProgressBar) storageProgressBar.value = 100;
+      if (storageUsageRatio) storageUsageRatio.textContent = '-- / --';
+      if (storageProgressBar) {
+        storageProgressBar.value = 0;
+        storageProgressBar.setAttribute('aria-valuenow', '0');
+      }
       if (storageFreeText) storageFreeText.textContent = 'Storage telemetry unavailable';
     }
 
@@ -328,6 +431,7 @@
     if (onlineView) onlineView.classList.add('hidden');
     if (offlineView) offlineView.classList.remove('hidden');
     if (activeSyncCard) activeSyncCard.classList.add('hidden');
+    if (extUpdateBanner) extUpdateBanner.classList.add('hidden');
 
     if (footerDir) footerDir.textContent = 'App offline';
   }
@@ -345,15 +449,46 @@
     if (btnOpenSkipped) btnOpenSkipped.addEventListener('click', () => openUrl(daemon.buildDashboardUrl('#skipped')));
     if (btnOpenSettings) btnOpenSettings.addEventListener('click', () => openUrl(daemon.buildDashboardUrl('#settings')));
 
-    if (btnChangeServer) btnChangeServer.addEventListener('click', openServerEditor);
-    if (btnChangeServerOffline) btnChangeServerOffline.addEventListener('click', openServerEditor);
+    if (btnChangeServer) {
+      btnChangeServer.addEventListener('click', () => {
+        if (serverEditorForm && !serverEditorForm.classList.contains('hidden')) {
+          closeServerEditor(true);
+        } else {
+          openServerEditor(btnChangeServer);
+        }
+      });
+    }
+    if (btnChangeServerOffline) {
+      btnChangeServerOffline.addEventListener('click', () => {
+        if (serverEditorForm && !serverEditorForm.classList.contains('hidden')) {
+          closeServerEditor(true);
+        } else {
+          openServerEditor(btnChangeServerOffline);
+        }
+      });
+    }
 
-    if (serverEditorForm) serverEditorForm.addEventListener('submit', saveServerUrl);
-    if (btnCancelServer) btnCancelServer.addEventListener('click', closeServerEditor);
+    if (serverUrlInput) {
+      serverUrlInput.addEventListener('input', () => {
+        if (serverUrlInput.getAttribute('aria-invalid') === 'true') {
+          setServerUrlError('');
+        }
+      });
+    }
+    if (serverEditorForm) {
+      serverEditorForm.addEventListener('submit', saveServerUrl);
+      serverEditorForm.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closeServerEditor(true);
+        }
+      });
+    }
+    if (btnCancelServer) btnCancelServer.addEventListener('click', () => closeServerEditor(true));
 
     if (btnRetryConnection) {
       btnRetryConnection.addEventListener('click', () => {
-        setStatus('checking', 'Connecting…');
+        setStatus('checking', 'Checking…');
         checkDaemon();
       });
     }
@@ -392,7 +527,7 @@
     pollTimer = setInterval(checkDaemon, POLL_INTERVAL_MS);
   });
 
-  window.addEventListener('unload', () => {
+  window.addEventListener('pagehide', () => {
     if (pollTimer) clearInterval(pollTimer);
     daemon.closeEvents();
   });

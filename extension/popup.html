@@ -4,16 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
-  <script>
-    try {
-      var cs = localStorage.getItem('color-scheme');
-      if (!cs) {
-        var legacy = localStorage.getItem('instavault_theme');
-        if (legacy === 'light' || legacy === 'dark') cs = legacy;
-      }
-      document.querySelector('meta[name="color-scheme"]').content = cs || 'light dark';
-    } catch (e) {}
-  </script>
+  <script src="js/theme-init.js"></script>
   <title>InstaVault Sync Companion</title>
   <link rel="stylesheet" href="css/popup.css">
 </head>
@@ -22,38 +13,40 @@
     <!-- Header -->
     <header class="header">
       <div class="brand-group" title="InstaVault Sync Companion">
-        <svg class="brand-mark" viewBox="54 54 404 404" aria-hidden="true">
-          <path fill-rule="evenodd" fill="currentColor" d="M170 54 H342 A116 116 0 0 1 458 170 V342 A116 116 0 0 1 342 458 H170 A116 116 0 0 1 54 342 V170 A116 116 0 0 1 170 54 Z M154 256 a102 102 0 1 0 204 0 a102 102 0 1 0 -204 0 Z M196 256 a60 60 0 1 0 120 0 a60 60 0 1 0 -120 0 Z M249.24 281.16 L249.77 281.79 L250.36 282.36 L251.00 282.87 L251.69 283.33 L252.42 283.71 L253.18 284.02 L253.96 284.25 L254.77 284.41 L255.59 284.49 L256.41 284.49 L257.23 284.41 L258.04 284.25 L258.82 284.02 L259.58 283.71 L260.31 283.33 L261.00 282.87 L261.64 282.36 L262.23 281.79 L262.76 281.16 L291.76 243.16 L292.23 242.47 L292.63 241.74 L292.96 240.97 L293.22 240.18 L293.39 239.36 L293.48 238.53 L293.49 237.70 L293.42 236.87 L293.27 236.05 L293.04 235.25 L292.73 234.47 L292.35 233.73 L291.90 233.03 L291.38 232.38 L290.79 231.78 L290.16 231.24 L289.47 230.77 L288.74 230.37 L287.97 230.04 L287.18 229.78 L286.36 229.61 L285.53 229.52 L284.70 229.51 L283.87 229.58 L283.05 229.73 L282.25 229.96 L281.47 230.27 L280.73 230.65 L280.03 231.10 L279.38 231.62 L278.78 232.21 L278.24 232.84 L256.00 261.99 L233.76 232.84 L233.22 232.21 L232.62 231.62 L231.97 231.10 L231.27 230.65 L230.53 230.27 L229.75 229.96 L228.95 229.73 L228.13 229.58 L227.30 229.51 L226.47 229.52 L225.64 229.61 L224.82 229.78 L224.03 230.04 L223.26 230.37 L222.53 230.77 L221.84 231.24 L221.21 231.78 L220.62 232.38 L220.10 233.03 L219.65 233.73 L219.27 234.47 L218.96 235.25 L218.73 236.05 L218.58 236.87 L218.51 237.70 L218.52 238.53 L218.61 239.36 L218.78 240.18 L219.04 240.97 L219.37 241.74 L219.77 242.47 L220.24 243.16 L249.24 281.16 Z M349 140 a23 23 0 1 0 46 0 a23 23 0 1 0 -46 0 Z"/>
-        </svg>
+        <div class="brand-mark-box">
+          <svg class="brand-mark" viewBox="54 54 404 404" aria-hidden="true">
+            <path fill-rule="evenodd" fill="currentColor" d="M170 54 H342 A116 116 0 0 1 458 170 V342 A116 116 0 0 1 342 458 H170 A116 116 0 0 1 54 342 V170 A116 116 0 0 1 170 54 Z M154 256 a102 102 0 1 0 204 0 a102 102 0 1 0 -204 0 Z M196 256 a60 60 0 1 0 120 0 a60 60 0 1 0 -120 0 Z M249.24 281.16 L249.77 281.79 L250.36 282.36 L251.00 282.87 L251.69 283.33 L252.42 283.71 L253.18 284.02 L253.96 284.25 L254.77 284.41 L255.59 284.49 L256.41 284.49 L257.23 284.41 L258.04 284.25 L258.82 284.02 L259.58 283.71 L260.31 283.33 L261.00 282.87 L261.64 282.36 L262.23 281.79 L262.76 281.16 L291.76 243.16 L292.23 242.47 L292.63 241.74 L292.96 240.97 L293.22 240.18 L293.39 239.36 L293.48 238.53 L293.49 237.70 L293.42 236.87 L293.27 236.05 L293.04 235.25 L292.73 234.47 L292.35 233.73 L291.90 233.03 L291.38 232.38 L290.79 231.78 L290.16 231.24 L289.47 230.77 L288.74 230.37 L287.97 230.04 L287.18 229.78 L286.36 229.61 L285.53 229.52 L284.70 229.51 L283.87 229.58 L283.05 229.73 L282.25 229.96 L281.47 230.27 L280.73 230.65 L280.03 231.10 L279.38 231.62 L278.78 232.21 L278.24 232.84 L256.00 261.99 L233.76 232.84 L233.22 232.21 L232.62 231.62 L231.97 231.10 L231.27 230.65 L230.53 230.27 L229.75 229.96 L228.95 229.73 L228.13 229.58 L227.30 229.51 L226.47 229.52 L225.64 229.61 L224.82 229.78 L224.03 230.04 L223.26 230.37 L222.53 230.77 L221.84 231.24 L221.21 231.78 L220.62 232.38 L220.10 233.03 L219.65 233.73 L219.27 234.47 L218.96 235.25 L218.73 236.05 L218.58 236.87 L218.51 237.70 L218.52 238.53 L218.61 239.36 L218.78 240.18 L219.04 240.97 L219.37 241.74 L219.77 242.47 L220.24 243.16 L249.24 281.16 Z M349 140 a23 23 0 1 0 46 0 a23 23 0 1 0 -46 0 Z"/>
+          </svg>
+        </div>
         <div class="brand-text">
-          <div class="brand-title"><span class="brand-insta">Insta</span><span class="brand-vault">Vault</span></div>
-          <div class="brand-badge">Sync Companion</div>
+          <h1 class="brand-title">InstaVault</h1>
+          <span class="brand-subtitle">Sync Companion</span>
         </div>
       </div>
 
       <div class="header-actions">
-        <div class="status-pill status-checking" id="daemonStatus" title="Connection status">
-          <span class="status-dot"></span>
+        <div class="status-pill status-checking" id="daemonStatus" role="status" aria-atomic="true" title="Connection status">
+          <span class="status-shape" aria-hidden="true"></span>
           <span class="status-label" id="statusText">Checking…</span>
         </div>
-        <button id="themeToggleBtn" class="icon-btn" title="Toggle theme (follows system by default)">
+        <button type="button" id="themeToggleBtn" class="icon-btn" title="Toggle theme (follows system by default)">
           <span class="theme-opt theme-icon-sun">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="5"/>
-              <line x1="12" y1="1" x2="12" y2="3"/>
-              <line x1="12" y1="21" x2="12" y2="23"/>
-              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
-              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-              <line x1="1" y1="12" x2="3" y2="12"/>
-              <line x1="21" y1="12" x2="23" y2="12"/>
-              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
-              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2"/>
+              <path d="M12 20v2"/>
+              <path d="m4.93 4.93 1.41 1.41"/>
+              <path d="m17.66 17.66 1.41 1.41"/>
+              <path d="M2 12h2"/>
+              <path d="M20 12h2"/>
+              <path d="m6.34 17.66-1.41 1.41"/>
+              <path d="m19.07 4.93-1.41 1.41"/>
             </svg>
             <span class="sr-only">Switch to light theme</span>
           </span>
           <span class="theme-opt theme-icon-moon">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
             </svg>
             <span class="sr-only">Switch to dark theme</span>
           </span>
@@ -61,131 +54,134 @@
       </div>
     </header>
 
-    <!-- Extension Version Warning Banner -->
-    <div class="sync-banner hidden" id="extUpdateBanner" style="border-color: #f59e0b; background: rgba(245, 158, 11, 0.1);" role="alert">
-      <div class="sync-info">
-        <div class="sync-title" style="color: #d97706;">Extension Update Required</div>
-        <div class="sync-target">Please reload InstaVault in <strong>chrome://extensions</strong></div>
-      </div>
-    </div>
-
-    <!-- Active Sync Banner (Dynamic) -->
-    <div class="sync-banner hidden" id="activeSyncCard" role="status" aria-live="polite">
-      <div class="sync-indicator">
-        <span class="sync-pulse"></span>
-      </div>
-      <div class="sync-info">
-        <div class="sync-title">Saving Posts</div>
-        <div class="sync-target">Profile: <strong id="activeSyncUser">@username</strong></div>
-      </div>
-    </div>
-
-    <!-- Inline Server URL Editor (Accessible replacement for window.prompt) -->
-    <form class="server-editor hidden" id="serverEditorForm" aria-label="Change server URL">
-      <label class="server-editor-label" for="serverUrlInput">App Server URL</label>
-      <div class="server-editor-row">
-        <input type="url" id="serverUrlInput" class="server-editor-input" placeholder="http://localhost:19201" required>
-        <button type="submit" class="btn btn-primary btn-compact">Save</button>
-        <button type="button" id="btnCancelServer" class="btn btn-secondary btn-compact">Cancel</button>
-      </div>
-      <div class="server-editor-hint">Default: <code>http://localhost:19201</code> (Dev: <code>:19202</code>)</div>
-    </form>
-
-    <!-- Main Online Content -->
-    <main class="content-body" id="onlineView">
-      <!-- Asymmetric Hero Metric -->
-      <section class="metric-hero" aria-label="Library Statistics">
-        <div class="metric-hero-label">Saved Media</div>
-        <div class="metric-hero-value" id="statTotalDownloads">--</div>
-        <div class="metric-hero-footer">
-          <span class="metric-tag">Backed up locally</span>
-        </div>
-      </section>
-
-      <!-- Secondary Telemetry Grid -->
-      <div class="metric-grid">
-        <div class="metric-card">
-          <div class="metric-sublabel">Profiles</div>
-          <div class="metric-subvalue" id="statUniqueAccounts">--</div>
-        </div>
-        <div class="metric-card">
-          <div class="metric-sublabel">Duplicates Skipped</div>
-          <div class="metric-subvalue" id="statTotalSkipped">--</div>
-        </div>
-      </div>
-
-      <!-- Storage Telemetry -->
-      <section class="storage-card" aria-label="Storage Usage">
-        <div class="storage-header">
-          <span class="storage-title">Local Storage</span>
-          <span class="storage-stats" id="storageUsageRatio">-- / --</span>
-        </div>
-        <progress class="storage-track" id="storageProgressBar" value="0" max="100" aria-label="Local storage used"></progress>
-        <div class="storage-footer">
-          <span id="storageFreeText">Checking storage…</span>
-        </div>
-      </section>
-
-      <!-- Quick Action Deck -->
-      <section class="action-deck" aria-label="Quick Actions">
-        <button id="btnOpenVault" class="btn btn-primary">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
-            <line x1="8" y1="21" x2="16" y2="21"/>
-            <line x1="12" y1="17" x2="12" y2="21"/>
-          </svg>
-          <span>Open Dashboard</span>
-          <span class="btn-subtext" id="btnVaultPort">:19201</span>
-        </button>
-
-        <button id="btnLaunchInstagram" class="btn btn-secondary">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-            <polyline points="15 3 21 3 21 9"/>
-            <line x1="10" y1="14" x2="21" y2="3"/>
-          </svg>
-          <span>Open Instagram</span>
-        </button>
-
-        <!-- Sub Links -->
-        <div class="quick-links">
-          <button id="btnOpenSkipped" class="link-btn">Skipped Log</button>
-          <span class="link-separator" aria-hidden="true">•</span>
-          <button id="btnOpenSettings" class="link-btn">Settings</button>
-          <span class="link-separator" aria-hidden="true">•</span>
-          <button id="btnChangeServer" class="link-btn">Server URL</button>
-        </div>
-      </section>
-    </main>
-
-    <!-- Offline Diagnostic Card (Shown when app unreachable) -->
-    <div class="offline-card hidden" id="offlineView" role="alert">
-      <div class="offline-icon">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="10"/>
-          <line x1="12" y1="8" x2="12" y2="12"/>
-          <line x1="12" y1="16" x2="12.01" y2="16"/>
+    <!-- Extension Body -->
+    <div class="popup-body">
+      <!-- Extension Version Warning Banner -->
+      <div class="alert-banner alert-warning hidden" id="extUpdateBanner" role="alert">
+        <svg class="alert-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/>
+          <path d="M12 9v4"/>
+          <path d="M12 17h.01"/>
         </svg>
+        <p class="alert-text">
+          Extension Update Required — Reload in <code class="alert-code">chrome://extensions</code>
+        </p>
       </div>
-      <div class="offline-title">App Offline</div>
-      <p class="offline-text">
-        InstaVault isn't responding on <code id="serverAddressDisplay">localhost:19201</code>.
-        Start the InstaVault desktop app to save posts and view your library.
-      </p>
-      <div class="offline-actions">
-        <button id="btnRetryConnection" class="btn btn-primary">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
-          </svg>
-          <span>Retry Connection</span>
-        </button>
-        <button id="btnLaunchInstagramOffline" class="btn btn-secondary">
-          <span>Open Instagram</span>
-        </button>
-        <button id="btnChangeServerOffline" class="btn btn-secondary">
-          <span>Change Server URL</span>
-        </button>
+
+      <!-- Active Sync Banner (Dynamic) -->
+      <div class="sync-banner hidden" id="activeSyncCard" role="status" aria-live="polite">
+        <div class="sync-left">
+          <span class="sync-pulse" aria-hidden="true"></span>
+          <span class="sync-text" id="activeSyncLabel">Saving Posts</span>
+        </div>
+        <span class="sync-badge">Active</span>
       </div>
+
+      <!-- Inline Server URL Editor -->
+      <form class="server-editor hidden" id="serverEditorForm" aria-label="App Server URL" novalidate>
+        <div class="server-editor-head">
+          <label class="server-editor-label" for="serverUrlInput">App Server URL</label>
+          <span class="server-editor-tag">Local port</span>
+        </div>
+        <input type="url" id="serverUrlInput" class="server-editor-input" placeholder="http://localhost:19201" required aria-describedby="serverEditorHint">
+        <p class="server-editor-hint" id="serverEditorHint">Default :19201 · Fallback :19202</p>
+        <p class="server-editor-error hidden" id="serverUrlError" role="alert"></p>
+        <div class="server-editor-actions">
+          <button type="button" id="btnCancelServer" class="btn btn-surface btn-sm">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save</button>
+        </div>
+      </form>
+
+      <!-- Main Online Content -->
+      <main class="content-body" id="onlineView">
+        <!-- Asymmetric Hero Metric -->
+        <section class="metric-hero" aria-label="Library Statistics">
+          <div class="metric-hero-main">
+            <span class="metric-hero-label">Saved Media</span>
+            <span class="metric-hero-value" id="statTotalDownloads">--</span>
+          </div>
+          <span class="metric-hero-meta">Backed up locally</span>
+        </section>
+
+        <!-- Secondary Telemetry Grid -->
+        <div class="metric-grid">
+          <div class="metric-card">
+            <span class="metric-sublabel">Profiles</span>
+            <span class="metric-subvalue" id="statUniqueAccounts">--</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-sublabel">Duplicates Skipped</span>
+            <span class="metric-subvalue" id="statTotalSkipped">--</span>
+          </div>
+        </div>
+
+        <!-- Local Storage Telemetry -->
+        <section class="storage-card" aria-label="Local Storage Usage">
+          <div class="storage-header">
+            <span class="storage-title">Local Storage</span>
+            <span class="storage-stats" id="storageUsageRatio">-- / --</span>
+          </div>
+          <progress class="storage-track" id="storageProgressBar" value="0" max="100" aria-label="Local storage used"></progress>
+          <span class="storage-footer" id="storageFreeText">Checking storage…</span>
+        </section>
+
+        <!-- Quick Action Deck -->
+        <div class="action-deck" aria-label="Quick Actions">
+          <button type="button" id="btnOpenVault" class="btn btn-primary btn-split">
+            <span>Open Dashboard</span>
+            <span class="btn-port" id="btnVaultPort">:19201</span>
+          </button>
+
+          <button type="button" id="btnLaunchInstagram" class="btn btn-secondary">
+            Open Instagram
+          </button>
+
+          <div class="quick-links">
+            <button type="button" id="btnOpenSkipped" class="link-btn">Skipped Log</button>
+            <span class="link-separator" aria-hidden="true">·</span>
+            <button type="button" id="btnOpenSettings" class="link-btn">Settings</button>
+            <span class="link-separator" aria-hidden="true">·</span>
+            <button type="button" id="btnChangeServer" class="link-btn" aria-expanded="false" aria-controls="serverEditorForm">Server URL</button>
+          </div>
+        </div>
+      </main>
+
+      <!-- Offline Diagnostic Card (Shown when app unreachable; auto-heights naturally) -->
+      <section class="offline-card hidden" id="offlineView" role="alert">
+        <div class="offline-head">
+          <div class="offline-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="8" x2="12" y2="12"/>
+              <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+          </div>
+          <div class="offline-titles">
+            <h2 class="offline-title">App Offline</h2>
+            <p class="offline-host" id="offlineHostDisplay">localhost:19201</p>
+          </div>
+        </div>
+        <p class="offline-text">
+          Could not reach the local InstaVault app on <span class="offline-host-inline" id="serverAddressDisplay">localhost:19201</span>. Start the desktop app and retry.
+        </p>
+        <div class="offline-actions">
+          <button type="button" id="btnRetryConnection" class="btn btn-primary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+              <path d="M21 3v5h-5"/>
+              <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/>
+              <path d="M8 16H3v5"/>
+            </svg>
+            <span>Retry Connection</span>
+          </button>
+          <button type="button" id="btnLaunchInstagramOffline" class="btn btn-surface">
+            Open Instagram
+          </button>
+          <button type="button" id="btnChangeServerOffline" class="btn btn-surface btn-muted" aria-expanded="false" aria-controls="serverEditorForm">
+            Change Server URL
+          </button>
+        </div>
+      </section>
     </div>
 
     <!-- Footer Meta -->

@@ -73,7 +73,8 @@
   "web_accessible_resources": [
     {
       "resources": [
-        "/icons/*"
+        "/icons/*",
+        "/fonts/*"
       ],
       "matches": [
         "https://*.instagram.com/*"

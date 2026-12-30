@@ -15,25 +15,25 @@
     "message": "To"
   },
   "amountTitle": {
-    "message": "Download by post range"
+    "message": "Save by post range"
   },
   "amountDescription": {
     "message": "Choose a range of posts to save"
   },
   "dateTitle": {
-    "message": "Download by timeframe"
+    "message": "Save by timeframe"
   },
   "dateDescription": {
     "message": "Choose a date range of posts to save"
   },
   "markOptionTitle": {
-    "message": "Download selected posts"
+    "message": "Save selected posts"
   },
   "markOptionDescription": {
     "message": "Select the posts you want to save"
   },
   "downloadBtn": {
-    "message": "Download"
+    "message": "Save"
   },
   "markPostDescription": {
     "message": "Selected posts"
@@ -48,7 +48,7 @@
     "message": "Please refresh the page and try again."
   },
   "downloadReqErr": {
-    "message": "Unable to download. Check your internet connection and try again."
+    "message": "Local app unreachable on :19201. Start InstaVault to save media."
   },
   "userStoriesErr": {
     "message": "No stories available for this profile."
@@ -78,7 +78,7 @@
     "message": "No posts found on Explore."
   },
   "smthWentWrong": {
-    "message": "Something went wrong. Check that InstaVault is running and try again."
+    "message": "Something went wrong. Check that InstaVault is running on :19201 and try again."
   },
   "mediaInfoByIdErr": {
     "message": "Could not load post details. Refresh the page and try again."
@@ -96,13 +96,13 @@
     "message": "Could not load profile details."
   },
   "waitDownloadingEnd": {
-    "message": "Please wait until the active download in another tab finishes."
+    "message": "Please wait until the active save in another tab finishes."
   },
   "notAllDwErr": {
     "message": "Some files could not be saved."
   },
   "dwErr": {
-    "message": "Could not finish saving. Make sure InstaVault is running, then try again."
+    "message": "Could not finish saving. Make sure InstaVault is running on :19201, then try again."
   },
   "disabledOptionToolTip": {
     "message": "This option is not available on this page."

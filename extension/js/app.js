@@ -2039,7 +2039,7 @@
                 const u = new URL(baseUrl);
                 if (u.port) portText = `:${u.port}`;
               } catch (_) {}
-              label = online ? "Connected" : "Offline";
+              label = online ? "Online" : "Offline";
               detail = online ? `Local ${portText}` : "Offline";
             } else {
               errDetail = "InstaVaultClient.daemon unavailable";
@@ -2213,7 +2213,7 @@
             const allModesDisabled =
               isMarkDisabled && isRangeDisabled && isDateDisabled;
             const routeHintText = allModesDisabled
-              ? "Downloads are not available on guide pages."
+              ? "Saving is not available on guide pages."
               : isRangeDisabled && isDateDisabled
                 ? "Range and Date are available on profile and explore pages."
                 : "";
