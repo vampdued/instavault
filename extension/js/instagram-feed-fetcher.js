@@ -66,7 +66,7 @@
       fileExt: meta.fileExt,
       takenAt: meta.takenAt,
       collectionName: meta._collectionName || meta.collectionName || null,
-      shortcode: meta.shortcode || meta.code || meta.id || meta.pk || null,
+      shortcode: post.code || post.shortcode || meta.shortcode || meta.code || meta.id || meta.pk || null,
       y: creationTime.getFullYear().toString(),
       m: (creationTime.getMonth() + 1).toString().padStart(2, '0'),
       d: creationTime.getDate().toString().padStart(2, '0'),

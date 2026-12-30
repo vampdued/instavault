@@ -52,7 +52,6 @@
   --iv-r-default: 6px;
   --iv-r-md: 4px;
   --iv-r-lg: 4px;
-  --iv-r-xl: 4px;
   --iv-r-pill: 9999px;
 
   /* Cool Obsidian/Slate Palette — Light Mode Twin */
@@ -88,7 +87,9 @@
   --iv-destructive-text: #B91C1C;
   --iv-ring-destructive: rgba(220, 38, 38, 0.25);
   --iv-ok: #047857;
+  --iv-ok-fg: #FFFFFF;
   --iv-warning: #B45309;
+  --iv-ring-warning: rgba(180, 83, 9, 0.2);
 
   --iv-border: #E1E5EC;
   --iv-input: #CFD6E1;
@@ -155,7 +156,9 @@ body._a83e {
   --iv-destructive-text: #F87171;
   --iv-ring-destructive: rgba(248, 113, 113, 0.35);
   --iv-ok: #34D399;
+  --iv-ok-fg: #0C1014;
   --iv-warning: #FBBF24;
+  --iv-ring-warning: rgba(251, 191, 36, 0.22);
 
   --iv-border: rgba(226, 232, 240, 0.12);
   --iv-input: rgba(226, 232, 240, 0.18);
@@ -668,8 +671,13 @@ body._a83e {
   color: var(--iv-muted-fg);
 }
 
-.iv-inline-alert.iv-alert-offline svg {
+.iv-inline-alert.iv-alert-offline .iv-inline-alert-left svg {
   color: var(--iv-destructive);
+}
+
+.iv-alert-retry svg {
+  margin-top: 0;
+  color: currentColor;
 }
 
 .iv-alert-retry {
@@ -1187,23 +1195,158 @@ body._a83e {
 /* ==========================================================================
    3. Loading Skeleton inside Drawer (matches exact control geometry)
    ========================================================================== */
+.iv-edge-badge.iv-bg-progress {
+  background: var(--iv-primary);
+  color: var(--iv-primary-fg);
+}
+
+.iv-edge-badge.iv-bg-done {
+  background: var(--iv-ok);
+  color: var(--iv-ok-fg);
+}
+
 .iv-skel-wrap {
-  padding: 14px 16px;
+  padding: 14px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  justify-content: space-between;
+  flex: 1 1 auto;
+  gap: 12px;
+}
+
+.iv-sel-count.iv-is-invalid {
+  color: var(--iv-destructive-text);
+  font-family: var(--iv-font-sans);
+  font-weight: 500;
+}
+
+/* Offline Drawer State: muted/disabled thumbnail switch aligned above footer (Stitch 09/17) */
+.iv-edge-drawer.iv-is-offline .iv-drawer-thumb-pin .iv-toggle-row {
+  opacity: 0.5;
+}
+
+.iv-edge-drawer.iv-is-offline .iv-drawer-thumb-pin .iv-switch-label,
+.iv-edge-drawer.iv-is-offline .iv-drawer-thumb-pin .iv-switch {
+  cursor: not-allowed;
+}
+
+/* Drawer Checking State: Shimmer Skeleton matching exact tab/row/stepper/toggle geometry (Stitch 09/17) */
+.iv-drawer-skeleton {
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 1 1 auto;
+  gap: 12px;
+}
+
+.iv-edge-drawer.iv-is-checking .iv-drawer-skeleton {
+  display: flex;
+}
+
+.iv-edge-drawer.iv-is-checking .iv-drawer-live {
+  display: none;
+}
+
+.iv-drawer-live {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: 12px;
+}
+
+.iv-skel-top {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .iv-skel {
-  border-radius: var(--iv-r-md);
+  border-radius: var(--iv-r-sm);
   background: linear-gradient(90deg, var(--iv-muted) 25%, var(--iv-accent) 50%, var(--iv-muted) 75%);
   background-size: 200% 100%;
   animation: ivShimmer 1.4s ease-in-out infinite;
 }
 
+.iv-skel-tabs {
+  height: 36px;
+  padding: 4px;
+  border-radius: var(--iv-r-sm);
+  background: var(--iv-muted);
+  border: 1px solid var(--iv-border);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.iv-skel-tab-active {
+  border-radius: var(--iv-r-sm);
+  background: var(--iv-accent);
+  animation: ivPulse 1.4s ease-in-out infinite;
+}
+
+.iv-skel-tab-idle {
+  border-radius: var(--iv-r-sm);
+  background: var(--iv-popover);
+  animation: ivPulse 1.4s ease-in-out infinite;
+}
+
+.iv-skel-h8 { height: 32px; width: 100%; }
 .iv-skel-h9 { height: 36px; width: 100%; }
 .iv-skel-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.iv-skel-sm { height: 14px; width: 65%; border-radius: var(--iv-r-sm); }
+.iv-skel-stepper { display: grid; grid-template-columns: 1.35fr 1fr; gap: 8px; }
+.iv-skel-sm { height: 14px; width: 75%; }
+.iv-skel-toggle-row {
+  border-top: 1px solid var(--iv-border);
+  padding-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.iv-skel-lbl { height: 16px; width: 144px; }
+.iv-skel-sw { height: 20px; width: 36px; }
+.iv-skel-meta {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 16px;
+}
+.iv-skel-meta-l { height: 14px; width: 112px; }
+.iv-skel-meta-r { height: 14px; width: 64px; }
+.iv-edge-drawer.iv-is-checking .iv-skel-meta { display: flex; }
+.iv-edge-drawer.iv-is-checking .iv-drawer-meta { display: none; }
+
+.iv-offline-alert-stack {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.iv-offline-alert-stack .iv-inline-alert-left {
+  align-items: flex-start;
+}
+
+.iv-offline-sq {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--iv-destructive);
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+
+.iv-offline-retry-wrap {
+  padding-left: 18px;
+}
+
+.iv-offline-retry-wrap .iv-alert-retry {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  background: var(--iv-card);
+  border-color: var(--iv-input);
+}
 
 @keyframes ivShimmer {
   0% { background-position: 200% 0; }
@@ -1323,35 +1466,34 @@ body._a83e {
 }
 
 /* ==========================================================================
-   5. Settings Modal (<dialog> lifted --iv-card surface + unified Switch)
+   5. Centered 420x452px Zero-Shift Settings Modal (Stitch 08 / 16 / 19)
+      Option A Sharp Flat: 4px radii, opaque surfaces, 1px hairline borders
    ========================================================================== */
 dialog.mdfi-settings-menu-base,
 .mdfi-settings-menu-base {
   position: fixed;
-  top: 50%;
-  right: 14px;
-  bottom: auto;
-  left: auto;
-  width: 380px;
-  max-width: calc(100vw - 24px);
-  max-height: calc(100dvh - 168px);
-  margin: 0;
-  padding: 18px 20px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  inset: 0;
+  margin: auto;
+  width: 420px;
+  height: 452px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  overflow: hidden;
   box-sizing: border-box;
-  border-radius: var(--iv-r-xl);
-  border: 1px solid var(--iv-border);
+  border-radius: var(--iv-r-sm);
+  border: 1px solid var(--iv-input);
   background: var(--iv-card);
   box-shadow: var(--iv-shadow-lg);
   color: var(--iv-card-fg);
   font-family: var(--iv-font-sans);
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
   color-scheme: var(--iv-color-scheme);
-  transform: translateY(-50%);
-  z-index: 2147483642;
+  display: flex;
+  flex-direction: column;
+  z-index: 2147483644;
 }
 
 dialog.mdfi-settings-menu-base:not([open]) {
@@ -1374,10 +1516,20 @@ dialog.mdfi-settings-menu-base::backdrop {
 
 .mdfi-settings-title {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin: 0 0 14px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--iv-border);
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.iv-settings-title-group {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
 }
 
 .iv-settings-heading {
@@ -1385,48 +1537,78 @@ dialog.mdfi-settings-menu-base::backdrop {
   font-family: var(--iv-font-sans);
   font-size: 15.5px;
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.3;
   letter-spacing: -0.02em;
   color: var(--iv-fg);
+  white-space: nowrap;
 }
 
 .iv-settings-desc {
-  margin: 3px 0 0;
-  font-size: 13px;
-  line-height: 1.4;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.35;
   color: var(--iv-muted-fg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.mdfi-settings-menu-base .options .dw-thumb {
+.mdfi-settings-menu-base .iv-settings-close {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--iv-r-sm);
+}
+
+.iv-settings-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.iv-settings-thumb-card {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 28px;
-  margin: 0;
-  user-select: none;
+  padding: 10px 12px;
+  border-radius: var(--iv-r-sm);
+  background: var(--iv-muted);
+  border: 1px solid var(--iv-border);
+  flex-shrink: 0;
 }
 
-.mdfi-settings-menu-base .options .dw-thumb .title {
+.iv-settings-thumb-copy {
+  min-width: 0;
+}
+
+.iv-settings-thumb-copy .title {
+  display: block;
   font-size: 13px;
   font-weight: 500;
-  line-height: 1.4;
+  line-height: 1.35;
   color: var(--iv-fg);
   cursor: pointer;
 }
 
-.mdfi-settings-menu-base .mdfi-delim {
-  width: 100%;
-  height: 1px;
-  margin: 14px 0;
-  background: var(--iv-border);
+.iv-settings-thumb-sub {
+  display: block;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--iv-muted-fg);
 }
 
-.mdfi-settings-menu-base .options .file {
+.iv-settings-naming {
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  width: 100%;
-  margin: 0;
+  gap: 8px;
 }
 
 .mdfi-settings-field-head {
@@ -1434,220 +1616,381 @@ dialog.mdfi-settings-menu-base::backdrop {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  flex-shrink: 0;
 }
 
-.mdfi-settings-menu-base .options .file .title {
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.2;
+.mdfi-settings-field-head .title {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
   color: var(--iv-fg);
 }
 
 .mdfi-settings-field-head .restore {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  height: 26px;
+  height: 24px;
   padding: 0 8px;
-  margin: 0 -8px 0 0;
+  margin: 0;
   border: 1px solid transparent;
-  border-radius: var(--iv-r-md);
+  border-radius: var(--iv-r-sm);
   background: transparent;
-  color: var(--iv-fg);
+  color: var(--iv-muted-fg);
   font-family: var(--iv-font-sans);
   font-size: 12px;
   font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
-  transition: background-color 120ms ease;
+  transition: background-color 150ms ease-out, color 150ms ease-out;
 }
 
 .mdfi-settings-field-head .restore:hover {
   background: var(--iv-accent);
+  color: var(--iv-fg);
 }
 
-.mdfi-settings-field-head .restore .text {
-  color: inherit;
-  pointer-events: none;
+.mdfi-settings-field-head .restore.iv-emphasize {
+  background: var(--iv-secondary-blue-bg);
+  border-color: var(--iv-secondary-blue-border);
+  color: var(--iv-secondary-blue-fg);
 }
 
-.mdfi-settings-menu-base .options .file .input-view {
-  width: 100%;
-  margin-top: 8px;
-}
+.iv-dash-short { display: none; }
+.iv-reset-short { display: none; }
 
-.mdfi-settings-menu-base .options .file .input-view .wrap {
-  width: 100%;
-  min-height: 38px;
-  padding: 5px 8px;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 5px;
+/* Single-row 42px horizontal-scroll token strip with thin visible scrollbar */
+.iv-token-strip {
+  height: 42px;
+  min-height: 42px;
+  flex-shrink: 0;
   overflow-x: auto;
   overflow-y: hidden;
-  border-radius: var(--iv-r-md);
-  background: var(--iv-input-bg);
+  background: var(--iv-muted);
   border: 1px solid var(--iv-input);
-  box-shadow: var(--iv-shadow-xs);
+  border-radius: var(--iv-r-sm);
+  padding: 0 8px;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--iv-input) transparent;
+}
+
+.iv-token-strip::-webkit-scrollbar {
+  height: 5px;
+}
+
+.iv-token-strip::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.iv-token-strip::-webkit-scrollbar-thumb {
+  background: var(--iv-input);
+  border-radius: 9999px;
+}
+
+.iv-token-strip:focus-within {
+  border-color: var(--iv-ring);
+  box-shadow: 0 0 0 2px var(--iv-ring-soft);
+}
+
+.iv-token-strip.iv-is-error {
+  border-color: var(--iv-destructive);
+  box-shadow: 0 0 0 2px var(--iv-ring-destructive);
+}
+
+.iv-token-strip.iv-is-warning {
+  border-color: var(--iv-warning);
+  box-shadow: 0 0 0 2px var(--iv-ring-warning);
+}
+
+.iv-token-chip {
+  height: 24px;
+  padding: 0 6px 0 8px;
+  border-radius: var(--iv-r-sm);
+  background: var(--iv-card);
+  border: 1px solid var(--iv-input);
   color: var(--iv-fg);
   font-family: var(--iv-font-mono);
-  font-size: 12.5px;
-  transition: border-color 120ms ease, box-shadow 120ms ease;
-}
-
-.mdfi-settings-menu-base .options .file .input-view .wrap.warn {
-  border-color: var(--iv-destructive);
-  box-shadow: 0 0 0 3px var(--iv-ring-destructive);
-}
-
-.mdfi-settings-menu-base .options .file .input-view tag {
-  display: inline-flex;
-  align-items: center;
-  height: 24px;
-  padding: 0 8px;
-  border-radius: var(--iv-r-sm);
-  background: var(--iv-secondary);
-  border: 1px solid var(--iv-border);
-  color: var(--iv-secondary-fg);
-  font-family: var(--iv-font-sans);
   font-size: 12px;
   font-weight: 500;
   line-height: 1;
-  cursor: default;
-  pointer-events: none;
-  flex-shrink: 0;
-}
-
-.mdfi-settings-menu-base .iv-field-error {
-  margin-top: 6px;
-}
-
-/* Field Token Dropdown (lifted --popover + rotating chevron) */
-.mdfi-settings-menu-base .options .dropdown {
-  position: relative;
-  margin-top: 10px;
-  width: auto;
-  align-self: flex-start;
-}
-
-.iv-dropdown-trigger {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 11px;
-  border-radius: var(--iv-r-md);
-  border: 1px solid var(--iv-input);
-  background: var(--iv-input-bg);
-  color: var(--iv-fg);
-  font-family: var(--iv-font-sans);
-  font-size: 13px;
-  font-weight: 500;
-  box-shadow: var(--iv-shadow-xs);
-  cursor: pointer;
-  transition: background-color 120ms ease;
-}
-
-.iv-dropdown-trigger:hover {
-  background: var(--iv-accent);
-}
-
-.iv-dropdown-trigger .iv-chev {
-  transition: transform 140ms ease;
+  gap: 4px;
+  white-space: nowrap;
   flex-shrink: 0;
 }
 
-.iv-dropdown-trigger[aria-expanded="true"] .iv-chev {
-  transform: rotate(180deg);
-}
-
-.mdfi-settings-menu-base .options .dropdown .list {
-  display: none;
-  position: absolute;
-  top: calc(100% + 5px);
-  left: 0;
-  min-width: 176px;
-  max-height: 196px;
-  margin: 0;
-  padding: 4px;
-  list-style: none;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  z-index: 30;
-  border-radius: var(--iv-r-md);
-  border: 1px solid var(--iv-border);
-  background: var(--iv-popover);
-  color: var(--iv-popover-fg);
-  box-shadow: var(--iv-shadow-md);
-}
-
-.mdfi-settings-menu-base .options .dropdown .list.iv-open {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
-.mdfi-settings-menu-base .options .dropdown .list li {
-  display: flex;
+.iv-token-remove {
+  display: inline-flex;
   align-items: center;
-  padding: 6px 9px;
-  border-radius: var(--iv-r-sm);
-  color: inherit;
-  font-family: var(--iv-font-sans);
-  font-size: 13px;
-  line-height: 1.3;
-  text-align: left;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--iv-muted-fg);
   cursor: pointer;
 }
 
-.mdfi-settings-menu-base .options .dropdown .list li:hover,
-.mdfi-settings-menu-base .options .dropdown .list li:focus-visible {
+.iv-token-remove:hover {
+  color: var(--iv-fg);
   background: var(--iv-accent);
-  color: var(--iv-accent-fg);
-  outline: none;
 }
 
-.mdfi-settings-menu-base .options .file .sample {
-  margin-top: 9px;
+.iv-token-sep {
+  height: 24px;
+  padding: 0 6px;
+  border-radius: var(--iv-r-sm);
+  background: var(--iv-popover);
+  border: 1px solid var(--iv-border);
+  color: var(--iv-muted-fg);
   font-family: var(--iv-font-mono);
   font-size: 12px;
-  line-height: 1.45;
+  font-weight: 500;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.iv-token-sep.iv-sep-illegal {
+  background: var(--iv-card);
+  border-color: var(--iv-warning);
+  color: var(--iv-warning);
+  gap: 3px;
+  padding-right: 4px;
+}
+
+.iv-token-sep.iv-sep-illegal .iv-token-remove {
+  color: var(--iv-warning);
+}
+
+.iv-token-empty-hint {
+  font-family: var(--iv-font-mono);
+  font-size: 12px;
   color: var(--iv-muted-fg);
+  white-space: nowrap;
+}
+
+/* Always-visible 3x2 Field Toggle Grid */
+.iv-field-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.iv-field-chip {
+  height: 28px;
+  padding: 0 8px;
+  margin: 0;
+  border-radius: var(--iv-r-sm);
+  border: 1px solid var(--iv-input);
+  background: var(--iv-muted);
+  color: var(--iv-fg);
+  font-family: var(--iv-font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+  cursor: pointer;
+  transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out;
+}
+
+.iv-field-chip:hover {
+  background: var(--iv-accent);
+}
+
+.iv-field-chip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.iv-field-chip svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  color: var(--iv-accent-brand);
+}
+
+.iv-field-chip[aria-pressed="true"] {
+  background: var(--iv-secondary-blue-bg);
+  border-color: var(--iv-secondary-blue-border);
+  color: var(--iv-secondary-blue-fg);
+}
+
+/* 46px 2-line scrollable Geist Mono Preview Well (never clips .mp4) */
+.iv-preview-well {
+  height: 46px;
+  min-height: 46px;
+  flex-shrink: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--iv-muted);
+  border: 1px solid var(--iv-border);
+  border-radius: var(--iv-r-sm);
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  scrollbar-width: thin;
+  scrollbar-color: var(--iv-input) transparent;
+}
+
+.iv-preview-well::-webkit-scrollbar { width: 5px; }
+.iv-preview-well::-webkit-scrollbar-thumb { background: var(--iv-input); border-radius: 9999px; }
+
+.iv-preview-text {
+  margin: 0;
+  font-family: var(--iv-font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--iv-fg);
   word-break: break-all;
 }
 
-.iv-settings-note {
-  margin: 6px 0 0;
-  font-size: 12px;
-  line-height: 1.45;
+.iv-preview-prefix {
   color: var(--iv-muted-fg);
+}
+
+/* Reserved 36px Helper / Error / Warning Slot (0px shift) */
+.iv-settings-msg-slot {
+  height: 36px;
+  min-height: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+.iv-settings-note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--iv-muted-fg);
+}
+
+.iv-settings-callout {
+  width: 100%;
+  height: 36px;
+  padding: 4px 10px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  border-radius: var(--iv-r-sm);
+  background: var(--iv-muted);
+  border: 1px solid var(--iv-border);
+  border-left-width: 2px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.25;
+  color: var(--iv-fg);
+}
+
+.iv-settings-callout.iv-is-error {
+  border-left-color: var(--iv-destructive);
+  color: var(--iv-destructive-text);
+  font-weight: 500;
+}
+
+.iv-settings-callout.iv-is-warning {
+  border-left-color: var(--iv-warning);
+  color: var(--iv-fg);
+}
+
+.iv-settings-callout .iv-warn-accent {
+  color: var(--iv-warning);
+  font-weight: 500;
+}
+
+.iv-settings-callout .iv-err-sq {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--iv-destructive);
+  flex-shrink: 0;
+}
+
+.iv-settings-callout svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: var(--iv-warning);
+}
+
+/* Unified Settings Footer */
+.iv-settings-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--iv-border);
+  background: var(--iv-popover);
+  flex-shrink: 0;
+}
+
+.mdfi-settings-dashboard-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 8px;
+  margin: 0;
+  border-radius: var(--iv-r-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--iv-muted-fg);
+  font-family: var(--iv-font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+
+.mdfi-settings-dashboard-link:hover {
+  background: var(--iv-accent);
+  color: var(--iv-fg);
 }
 
 .mdfi-settings-control {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
   gap: 8px;
-  margin-top: 16px;
+  margin: 0;
+  flex-shrink: 0;
 }
 
 .mdfi-settings-control .cancel,
 .mdfi-settings-control .save {
-  height: 36px;
-  padding: 0 14px;
+  height: 32px;
+  padding: 0 12px;
   margin: 0;
-  border-radius: var(--iv-r-md);
+  border-radius: var(--iv-r-sm);
   font-family: var(--iv-font-sans);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
   line-height: 1;
+  white-space: nowrap;
   cursor: pointer;
-  box-shadow: var(--iv-shadow-xs);
-  transition: background-color 120ms ease, opacity 120ms ease;
+  transition: background-color 150ms ease-out, opacity 150ms ease-out;
 }
 
 .mdfi-settings-control .cancel {
-  background: var(--iv-input-bg);
+  background: var(--iv-muted);
   border: 1px solid var(--iv-input);
   color: var(--iv-fg);
 }
@@ -1660,6 +2003,7 @@ dialog.mdfi-settings-menu-base::backdrop {
   border: 1px solid transparent;
   background: var(--iv-primary);
   color: var(--iv-primary-fg);
+  padding: 0 14px;
 }
 
 .mdfi-settings-control .save:hover:not(:disabled) {
@@ -1671,46 +2015,14 @@ dialog.mdfi-settings-menu-base::backdrop {
 }
 
 .mdfi-settings-control .save:disabled {
-  background: var(--iv-primary);
-  color: var(--iv-primary-fg);
-  opacity: 0.48;
+  background: var(--iv-primary-disabled-bg);
+  color: var(--iv-primary-disabled-fg);
+  border-color: var(--iv-border);
   cursor: not-allowed;
 }
 
-.iv-settings-dash-wrap {
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid var(--iv-border);
-}
-
-.mdfi-settings-dashboard-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  width: 100%;
-  height: 32px;
-  padding: 0 11px;
-  margin: 0;
-  border-radius: var(--iv-r-md);
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--iv-fg);
-  font-family: var(--iv-font-sans);
-  font-size: 13px;
-  font-weight: 500;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background-color 120ms ease;
-}
-
-.mdfi-settings-dashboard-link:hover {
-  background: var(--iv-accent);
-  color: var(--iv-accent-fg);
-}
-
 /* ==========================================================================
-   6. Progress, Complete & Notice Dialogs (lifted --iv-card, borderless Notice)
+   6. Progress, Complete & Notice Dialogs (Stitch 09 / 17: 360px Option A)
    ========================================================================== */
 .mdfi-interceptor-loader-base {
   position: fixed;
@@ -1721,7 +2033,7 @@ dialog.mdfi-settings-menu-base::backdrop {
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   z-index: 2147483645;
-  animation: ivFadeIn 160ms ease-out;
+  animation: ivFadeIn 150ms ease-out;
 }
 
 dialog.mdfi-dialog-base,
@@ -1734,20 +2046,20 @@ dialog.mdfi-dialog-base,
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
   height: fit-content;
-  padding: 18px 20px;
+  padding: 16px;
   box-sizing: border-box;
-  border-radius: var(--iv-r-xl);
-  border: 1px solid var(--iv-border);
+  border-radius: var(--iv-r-sm);
+  border: 1px solid var(--iv-input);
   background: var(--iv-card);
   box-shadow: var(--iv-shadow-lg);
   color: var(--iv-card-fg);
   font-family: var(--iv-font-sans);
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
   color-scheme: var(--iv-color-scheme);
   z-index: 2147483646;
-  animation: ivDialogIn 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: ivDialogIn 150ms ease-out;
 }
 
 dialog.mdfi-dialog-base:not([open]) {
@@ -1770,8 +2082,8 @@ dialog.mdfi-dialog-base::backdrop {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
+  gap: 8px;
+  margin-bottom: 14px;
 }
 
 .mdfi-dialog-brand {
@@ -1781,14 +2093,15 @@ dialog.mdfi-dialog-base::backdrop {
   min-width: 0;
 }
 
-.mdfi-dialog-logo-base {
-  width: 18px;
-  height: 18px;
+.mdfi-dialog-brand-ico {
+  width: 16px;
+  height: 16px;
   flex-shrink: 0;
-  background-image: var(--iv-mark-svg);
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: center;
+  color: var(--iv-accent-brand);
+}
+
+.mdfi-dialog-complete .mdfi-dialog-brand-ico {
+  color: var(--iv-ok);
 }
 
 .mdfi-dialog-title-base {
@@ -1796,17 +2109,17 @@ dialog.mdfi-dialog-base::backdrop {
   font-family: var(--iv-font-sans);
   font-size: 15.5px;
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.3;
   letter-spacing: -0.02em;
   color: var(--iv-fg);
 }
 
 .mdfi-dialog-progress-percantage-base {
-  font-family: var(--iv-font-sans);
+  font-family: var(--iv-font-mono);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
-  color: var(--iv-muted-fg);
+  color: var(--iv-fg);
   flex-shrink: 0;
 }
 
@@ -1818,7 +2131,7 @@ dialog.mdfi-dialog-base::backdrop {
   display: flex;
   flex-direction: column;
   width: 100%;
-  gap: 12px;
+  gap: 14px;
 }
 
 .mdfi-dialog-status-row {
@@ -1827,24 +2140,9 @@ dialog.mdfi-dialog-base::backdrop {
   gap: 9px;
 }
 
-.mdfi-dialog-status-text {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--iv-muted-fg);
-}
-
-.mdfi-dialog-complete .mdfi-dialog-status-text {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--iv-ok);
-}
-
 .mdfi-dialog-message-base {
   font-size: 13px;
-  line-height: 1.5;
+  line-height: 1.45;
   color: var(--iv-muted-fg);
 }
 
@@ -1856,44 +2154,54 @@ dialog.mdfi-dialog-base::backdrop {
   flex-shrink: 0;
 }
 
-/* Native <progress> — verbatim shadcn h-2 pill bar */
+/* Native <progress> — 8px pill bar matching Stitch 09 / 17 */
 progress.mdfi-dialog-progress-full-base {
   appearance: none;
   -webkit-appearance: none;
+  display: block;
   width: 100%;
   height: 8px;
   margin: 0;
   border: none;
   border-radius: var(--iv-r-pill);
   overflow: hidden;
-  background: var(--iv-progress-track);
+  background: var(--iv-muted);
 }
 
 progress.mdfi-dialog-progress-full-base::-webkit-progress-bar {
-  background: var(--iv-progress-track);
+  background: var(--iv-muted);
   border-radius: var(--iv-r-pill);
 }
 
 progress.mdfi-dialog-progress-full-base::-webkit-progress-value {
-  background: var(--iv-primary);
+  background: var(--iv-accent-brand);
   border-radius: var(--iv-r-pill);
-  transition: width 200ms ease;
+  transition: width 220ms ease-in-out;
 }
 
 .mdfi-dialog-complete progress.mdfi-dialog-progress-full-base,
 .mdfi-dialog-complete progress.mdfi-dialog-progress-full-base::-webkit-progress-bar {
-  background: var(--iv-progress-track-done);
+  background: var(--iv-muted);
 }
 
 .mdfi-dialog-complete progress.mdfi-dialog-progress-full-base::-webkit-progress-value {
   background: var(--iv-ok);
 }
 
+.mdfi-dialog-subtext {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--iv-muted-fg);
+  font-variant-numeric: tabular-nums;
+}
+
 .mdfi-dialog-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 6px;
+  padding-top: 4px;
 }
 
 .mdfi-dialog-footer-end {
@@ -1901,28 +2209,29 @@ progress.mdfi-dialog-progress-full-base::-webkit-progress-value {
   gap: 8px;
 }
 
-.mdfi-dialog-subtext {
-  font-size: 12px;
-  line-height: 1.35;
-  color: var(--iv-muted-fg);
+.mdfi-dialog-footer-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
 }
 
 .mdfi-dialog-cancel-base {
   height: 32px;
-  padding: 0 12px;
-  border-radius: var(--iv-r-md);
-  border: 1px solid var(--iv-input);
-  background: var(--iv-input-bg);
+  padding: 0 10px;
+  border-radius: var(--iv-r-sm);
+  border: 1px solid var(--iv-border);
+  background: var(--iv-muted);
   color: var(--iv-fg);
   font-family: var(--iv-font-sans);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
-  box-shadow: var(--iv-shadow-xs);
+  white-space: nowrap;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: background-color 120ms ease;
+  transition: background-color 150ms ease-out;
 }
 
 .mdfi-dialog-cancel-base:hover {
@@ -2371,9 +2680,7 @@ progress.mdfi-dialog-progress-full-base::-webkit-progress-value {
   }
 
   .mdfi-new-menu-div-base,
-  .mdfi-new-menu-div-base.iv-edge-drawer,
-  dialog.mdfi-settings-menu-base,
-  .mdfi-settings-menu-base {
+  .mdfi-new-menu-div-base.iv-edge-drawer {
     top: auto;
     left: 10px;
     right: 10px;
@@ -2384,6 +2691,50 @@ progress.mdfi-dialog-progress-full-base::-webkit-progress-value {
     max-height: 70dvh;
     transform: none;
   }
+
+  /* Stitch 19 Case 06: 390px Mobile Settings >=488px with EVERY control >=40px */
+  dialog.mdfi-settings-menu-base,
+  .mdfi-settings-menu-base {
+    top: auto;
+    left: 10px;
+    right: 10px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    height: auto;
+    min-height: min(488px, calc(100dvh - 24px));
+    max-width: none;
+    max-height: calc(100dvh - 24px);
+    transform: none;
+  }
+
+  dialog.mdfi-settings-menu-base .iv-settings-close,
+  .mdfi-settings-menu-base .iv-settings-close {
+    width: 40px;
+    height: 40px;
+  }
+
+  .mdfi-settings-field-head .restore,
+  .iv-field-chip,
+  .mdfi-settings-dashboard-link,
+  .mdfi-settings-control .cancel,
+  .mdfi-settings-control .save,
+  .mdfi-dialog-cancel-base {
+    min-height: 40px;
+    height: 40px;
+  }
+
+  .iv-reset-full { display: none; }
+  .iv-reset-short { display: inline; }
+  .iv-dash-full { display: none; }
+  .iv-dash-short { display: inline; }
+  .iv-settings-footer { padding: 12px; gap: 6px; }
+  .mdfi-settings-dashboard-link { padding: 0 8px; font-size: 12px; }
+  .iv-token-strip { height: 44px; min-height: 44px; }
+  .iv-token-chip, .iv-token-sep.iv-sep-illegal { height: 34px; }
+  .iv-token-remove { position: relative; min-width: 30px; min-height: 30px; }
+  .iv-token-remove::before { content: ""; position: absolute; inset: -5px; }
+  .iv-settings-thumb-card { min-height: 44px; }
+  .iv-settings-thumb-card .iv-switch::before { content: ""; position: absolute; inset: -11px -4px; }
 
   .iv-launcher-dock.iv-drawer-open {
     opacity: 0;
@@ -2487,7 +2838,9 @@ progress.mdfi-dialog-progress-full-base::-webkit-progress-value {
   .iv-post-caret-btn,
   .iv-split-menu-item,
   .mdfi-dialog-cancel-base,
-  .iv-dropdown-trigger,
+  .mdfi-settings-field-head .restore,
+  .iv-field-chip,
+  .mdfi-settings-dashboard-link,
   .mdfi-settings-control .cancel,
   .mdfi-settings-control .save { min-height: 40px; }
   .iv-post-caret-btn,
@@ -2498,7 +2851,18 @@ progress.mdfi-dialog-progress-full-base::-webkit-progress-value {
   .iv-ps-num { height: 100%; min-height: 0; }
   .iv-toggle-row { min-height: 40px; gap: 0; }
   .iv-toggle-row .iv-switch-label { flex: 1; display: inline-flex; align-items: center; min-height: 40px; padding-right: 12px; }
-  .iv-toggle-row .iv-switch::before { content: ""; position: absolute; inset: -11px -4px; }
+  .iv-toggle-row .iv-switch::before,
+  .iv-settings-thumb-card .iv-switch::before { content: ""; position: absolute; inset: -11px -4px; }
+  dialog.mdfi-settings-menu-base,
+  .mdfi-settings-menu-base {
+    height: auto;
+    min-height: min(488px, calc(100dvh - 24px));
+    max-height: calc(100dvh - 24px);
+  }
+  .iv-token-strip { height: 44px; min-height: 44px; }
+  .iv-token-chip, .iv-token-sep.iv-sep-illegal { height: 34px; }
+  .iv-token-remove { position: relative; min-width: 30px; min-height: 30px; }
+  .iv-token-remove::before { content: ""; position: absolute; inset: -5px; }
 }
 
 /* ==========================================================================
@@ -2537,8 +2901,29 @@ progress.mdfi-dialog-progress-full-base::-webkit-progress-value {
   .iv-btn-group,
   .iv-daemon-chip,
   .iv-ps-num,
-  .iv-inline-alert {
+  .iv-inline-alert,
+  .iv-token-strip,
+  .iv-token-chip,
+  .iv-field-chip,
+  .iv-preview-well,
+  .iv-settings-callout,
+  .iv-settings-close,
+  .iv-edge-badge.iv-bg-progress,
+  .iv-edge-badge.iv-bg-done {
     border: 1px solid CanvasText;
+  }
+
+  .iv-edge-badge.iv-bg-progress,
+  .iv-edge-badge.iv-bg-done {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .iv-field-chip[aria-pressed="true"] {
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
   }
 
   .iv-story-caret-btn,

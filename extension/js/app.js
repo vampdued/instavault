@@ -289,7 +289,7 @@
       fileExt: meta.fileExt,
       takenAt: meta.takenAt,
       collectionName: meta._collectionName || meta.collectionName || null,
-      shortcode: meta.shortcode || meta.code || meta.id || meta.pk || null,
+      shortcode: raw.code || raw.shortcode || meta.shortcode || meta.code || meta.id || meta.pk || null,
       y: meta.creationTime.getFullYear().toString(),
       m: (meta.creationTime.getMonth() + 1).toString().padStart(2, "0"),
       d: meta.creationTime.getDate().toString().padStart(2, "0"),
@@ -349,13 +349,18 @@
       class c {
         static isCancelState = !1;
         static isLoaderActive = !1;
+        static isMinimized = !1;
+        static lastPercent = 0;
+        static lastSummary = null;
         static autoDismissTimeout = null;
         static $t() {
           if (c.autoDismissTimeout) {
             clearTimeout(c.autoDismissTimeout);
             c.autoDismissTimeout = null;
           }
-          ((O.downloadingFlag = !1), (c.isLoaderActive = !1), (c.isCancelState = !0));
+          ((O.downloadingFlag = !1), (c.isLoaderActive = !1), (c.isMinimized = !1), (c.isCancelState = !0));
+          c.lastPercent = 0;
+          c.lastSummary = null;
           let t = document.querySelector(".mdfi-dialog-base"),
             e = document.querySelector(".mdfi-interceptor-loader-base");
           if (t) {
@@ -365,6 +370,68 @@
             t.remove();
           }
           e && e.remove();
+          if (typeof E !== "undefined" && typeof E.updateEdgeBadge === "function") {
+            E.updateEdgeBadge();
+          }
+        }
+        static minimize() {
+          if (!c.isLoaderActive) return;
+          c.isMinimized = !0;
+          const dialog = document.querySelector(".mdfi-dialog-base");
+          const backdrop = document.querySelector(".mdfi-interceptor-loader-base");
+          if (dialog) {
+            if (typeof dialog.close === "function" && dialog.open) {
+              try { dialog.close(); } catch (_) {}
+            }
+            dialog.hidden = true;
+          }
+          if (backdrop) backdrop.hidden = true;
+          if (typeof E !== "undefined" && typeof E.updateEdgeBadge === "function") {
+            E.updateEdgeBadge();
+          }
+          const launcherBtn = document.querySelector(".mdfi-new-main-btn-div-base");
+          if (launcherBtn) launcherBtn.focus();
+        }
+        static restore() {
+          const dialog = document.querySelector(".mdfi-dialog-base");
+          const backdrop = document.querySelector(".mdfi-interceptor-loader-base");
+          if (!dialog) {
+            c.isMinimized = !1;
+            return !1;
+          }
+          c.isMinimized = !1;
+          dialog.hidden = false;
+          if (backdrop) backdrop.hidden = false;
+          if (typeof dialog.showModal === "function" && !dialog.open) {
+            try {
+              dialog.showModal();
+            } catch (_) {
+              dialog.setAttribute("open", "");
+            }
+          } else {
+            dialog.setAttribute("open", "");
+          }
+          const focusBtn = dialog.querySelector(".mdfi-btn-complete, .iv-bg-btn, .mdfi-dialog-cancel-base");
+          if (focusBtn) focusBtn.focus();
+          if (typeof E !== "undefined" && typeof E.updateEdgeBadge === "function") {
+            E.updateEdgeBadge();
+          }
+          return !0;
+        }
+        static formatSummary(summary) {
+          if (!summary) return "Saved locally on your device";
+          const parts = [];
+          const saved = Number(summary.saved) || 0;
+          const skipped = Number(summary.skipped) || 0;
+          const failed = Number(summary.failed) || 0;
+          parts.push(`${saved} saved`);
+          if (skipped > 0) {
+            parts.push(`${skipped} ${skipped === 1 ? "duplicate" : "duplicates"} skipped`);
+          }
+          if (failed > 0) {
+            parts.push(`${failed} failed`);
+          }
+          return parts.join(" · ");
         }
         static xt(t) {
           let dialog = document.querySelector(".mdfi-dialog-base");
@@ -377,7 +444,7 @@
           row.className = "mdfi-dialog-status-row";
           const iconWrap = document.createElement("span");
           iconWrap.setAttribute("aria-hidden", "true");
-          iconWrap.innerHTML = `<svg class="mdfi-dialog-notice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`;
+          iconWrap.innerHTML = `<svg class="mdfi-dialog-notice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`;
           const msg = document.createElement("span");
           msg.className = "mdfi-dialog-message-base";
           msg.setAttribute("role", "alert");
@@ -387,7 +454,7 @@
           const footer = document.createElement("div");
           footer.className = "mdfi-dialog-footer mdfi-dialog-footer-end";
           const msgText = typeof t === "string" ? t : String(t || "");
-          if (/offline|not responding|running/i.test(msgText)) {
+          if (/offline|unreachable|not responding|running/i.test(msgText)) {
             const retryBtn = document.createElement("button");
             retryBtn.type = "button";
             retryBtn.className = "mdfi-dialog-cancel-base";
@@ -413,34 +480,37 @@
         static Et(t) {
           ((O.downloadingFlag = !1), c.$t(), c.Tt("notice"), c.xt(t));
         }
-        static Pt(t) {
+        static Pt(t, summary = null) {
           if (c.isCancelState) return;
+          if (summary) c.lastSummary = summary;
           if (!c.isLoaderActive) {
             if (window.InstaVaultClient) window.InstaVaultClient.notifySyncStart("", "preparing");
             c.Tt("progress");
             let loader = document.createElement("div");
             loader.className = "mdfi-dialog-loader-base";
             loader.innerHTML = `
-              <div class="mdfi-dialog-status-row">
-                <span class="mdfi-dialog-status-text" role="status">${chrome.i18n.getMessage("dialogArchiving") || "Saving media to InstaVault…"}</span>
-              </div>
               <progress class="mdfi-dialog-progress-full-base" max="100" value="0" aria-label="Save progress"></progress>
-              <div class="mdfi-dialog-footer">
-                <span class="mdfi-dialog-subtext">${chrome.i18n.getMessage("dialogSubtext") || "Saved locally on your device"}</span>
-                <button type="button" class="mdfi-dialog-cancel-base">${chrome.i18n.getMessage("dialogCancel") || "Cancel"}</button>
+              <p class="mdfi-dialog-subtext" role="status">${chrome.i18n.getMessage("dialogSubtext") || "Saved locally on your device"}</p>
+              <div class="mdfi-dialog-footer mdfi-dialog-footer-end">
+                <button type="button" class="mdfi-dialog-cancel-base iv-bg-btn">Run in background</button>
+                <button type="button" class="mdfi-dialog-cancel-base iv-cancel-btn">${chrome.i18n.getMessage("dialogCancel") || "Cancel"}</button>
               </div>
             `;
             let dialog = document.querySelector(".mdfi-dialog-base");
             if (dialog) dialog.appendChild(loader);
-            let btn = document.querySelector(".mdfi-dialog-cancel-base");
-            if (btn) btn.addEventListener("click", u);
+            const bgBtn = dialog && dialog.querySelector(".iv-bg-btn");
+            if (bgBtn) bgBtn.addEventListener("click", () => c.minimize());
+            const cancelBtn = dialog && dialog.querySelector(".iv-cancel-btn");
+            if (cancelBtn) cancelBtn.addEventListener("click", u);
           }
-          let pct = Math.min(100, Math.max(0, parseInt(t) || 0));
+          let pct = Math.min(100, Math.max(0, parseInt(t, 10) || 0));
+          c.lastPercent = pct;
           let percEl = document.querySelector(".mdfi-dialog-progress-percantage-base");
           let barEl = document.querySelector(".mdfi-dialog-progress-full-base");
-          let statusEl = document.querySelector(".mdfi-dialog-status-text");
+          let subEl = document.querySelector(".mdfi-dialog-subtext");
           let titleEl = document.querySelector(".mdfi-dialog-title-base");
-          let cancelBtn = document.querySelector(".mdfi-dialog-cancel-base");
+          let brandIco = document.querySelector(".mdfi-dialog-brand-ico");
+          let footerEl = document.querySelector(".mdfi-dialog-base .mdfi-dialog-footer");
           let dialogEl = document.querySelector(".mdfi-dialog-base");
 
           if (barEl) {
@@ -454,32 +524,62 @@
             percEl.textContent = pct + "%";
           }
           if (pct >= 100) {
-            if (dialogEl) dialogEl.classList.add("mdfi-dialog-complete");
+            if (dialogEl) {
+              dialogEl.classList.add("mdfi-dialog-complete");
+              dialogEl.setAttribute("aria-label", "Saved to InstaVault");
+            }
             if (titleEl) {
               titleEl.textContent =
                 chrome.i18n.getMessage("dialogCompleteTitle") || "Saved to InstaVault";
             }
-            if (statusEl) {
-              statusEl.innerHTML = `
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polyline points="20 6 9 17 4 12"></polyline>
-                </svg>
-                <span>${chrome.i18n.getMessage("downloadDoneSuccess") || "Saved successfully"}</span>
-              `;
+            if (brandIco) {
+              brandIco.outerHTML = `<svg class="mdfi-dialog-brand-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>`;
             }
-            if (cancelBtn) {
-              if (!cancelBtn.classList.contains("mdfi-btn-complete")) {
-                cancelBtn.textContent = "Done";
-                cancelBtn.classList.add("mdfi-btn-complete");
-                cancelBtn.removeEventListener("click", u);
-                cancelBtn.addEventListener("click", a);
-                cancelBtn.focus();
+            if (subEl) {
+              subEl.textContent = c.formatSummary(c.lastSummary);
+            }
+            if (footerEl && !footerEl.dataset.complete) {
+              footerEl.dataset.complete = "1";
+              footerEl.classList.remove("mdfi-dialog-footer-end");
+              footerEl.innerHTML = `
+                <div class="mdfi-dialog-footer-left">
+                  <button type="button" class="mdfi-dialog-cancel-base iv-open-dash-btn">Open in Dashboard</button>
+                  <button type="button" class="mdfi-dialog-cancel-base iv-show-folder-btn" title="Open storage folder settings in Dashboard">Storage Settings</button>
+                </div>
+                <button type="button" class="mdfi-dialog-cancel-base mdfi-btn-complete">Close</button>
+              `;
+              const dashBtn = footerEl.querySelector(".iv-open-dash-btn");
+              const folderBtn = footerEl.querySelector(".iv-show-folder-btn");
+              const closeBtn = footerEl.querySelector(".mdfi-btn-complete");
+              if (dashBtn) {
+                dashBtn.addEventListener("click", () => {
+                  if (window.InstaVaultClient && window.InstaVaultClient.getDashboardUrl) {
+                    window.InstaVaultClient.getDashboardUrl("").then((url) => window.open(url, "_blank", "noopener"));
+                  }
+                });
+              }
+              if (folderBtn) {
+                folderBtn.addEventListener("click", () => {
+                  if (window.InstaVaultClient && window.InstaVaultClient.getDashboardUrl) {
+                    window.InstaVaultClient.getDashboardUrl("#settings").then((url) => window.open(url, "_blank", "noopener"));
+                  }
+                });
+              }
+              if (closeBtn) {
+                closeBtn.addEventListener("click", a);
+                if (!c.isMinimized) closeBtn.focus();
               }
             }
+          }
+          if (c.isMinimized && typeof E !== "undefined" && typeof E.updateEdgeBadge === "function") {
+            E.updateEdgeBadge();
           }
         }
         static Tt(mode = "progress") {
           c.isLoaderActive = !0;
+          c.isMinimized = !1;
+          c.lastPercent = 0;
+          c.lastSummary = null;
           if (c.autoDismissTimeout) {
             clearTimeout(c.autoDismissTimeout);
             c.autoDismissTimeout = null;
@@ -488,14 +588,17 @@
           const isNotice = mode === "notice";
           const titleText = isNotice
             ? chrome.i18n.getMessage("dialogNoticeTitle") || "Notice"
-            : chrome.i18n.getMessage("dialogTitle") || "Saving to InstaVault";
+            : chrome.i18n.getMessage("dialogTitle") || "Saving to InstaVault…";
           const e = document.createElement("dialog");
           e.className = "mdfi-dialog-base";
           e.setAttribute("aria-labelledby", "ivModalTitle");
+          const brandIcon = isNotice
+            ? ""
+            : `<svg class="mdfi-dialog-brand-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/><path d="m9 10 2 2 4-4"/></svg>`;
           e.innerHTML = `
             <div class="mdfi-dialog-header">
               <div class="mdfi-dialog-brand">
-                <div class="mdfi-dialog-logo-base" aria-hidden="true"></div>
+                ${brandIcon}
                 <h2 id="ivModalTitle" class="mdfi-dialog-title-base">${titleText}</h2>
               </div>
               ${isNotice ? "" : '<span class="mdfi-dialog-progress-percantage-base">0%</span>'}
@@ -504,7 +607,7 @@
           e.addEventListener("cancel", function (ev) {
             ev.preventDefault();
             if (isNotice || e.classList.contains("mdfi-dialog-complete")) a();
-            else u();
+            else c.minimize();
           });
           e.addEventListener("click", function (ev) {
             if (ev.target !== e) return;
@@ -558,7 +661,7 @@
         Nt: "_",
         Dt: {
           isDwThumb: !1,
-          fileNamePattern: "<username>/<id>",
+          fileNamePattern: "<username>_<date>_<shortcode>",
         },
         Ut: null,
         Ct() {
@@ -1023,6 +1126,7 @@
                     .then(function (t) {
                       t &&
                         t.notAllDw &&
+                        !(t.saved > 0 || t.skipped > 0) &&
                         c.Et(chrome.i18n.getMessage("notAllDwErr"));
                     })
                     .catch(function (t) {
@@ -1051,6 +1155,7 @@
                       .then(function (t) {
                         t &&
                           t.notAllDw &&
+                          !(t.saved > 0 || t.skipped > 0) &&
                           c.Et(chrome.i18n.getMessage("notAllDwErr"));
                       })
                       .catch(function (t) {
@@ -1097,6 +1202,7 @@
                     .then(function (t) {
                       t &&
                         t.notAllDw &&
+                        !(t.saved > 0 || t.skipped > 0) &&
                         c.Et(chrome.i18n.getMessage("notAllDwErr"));
                     })
                     .catch(function (t) {
@@ -1132,6 +1238,7 @@
                                       .then(function (t) {
                                         t &&
                                           t.notAllDw &&
+                                          !(t.saved > 0 || t.skipped > 0) &&
                                           c.Et(
                                             chrome.i18n.getMessage(
                                               "notAllDwErr",
@@ -1150,452 +1257,7 @@
               : (c.Et(chrome.i18n.getMessage("wrongPageType")), t());
         });
       }
-      const k = {
-          me: -1,
-          pe(t) {
-            const e = window.getSelection();
-            if (!e || 0 === e.rangeCount) return;
-            const i = e.getRangeAt(0);
-            if (!t.contains(i.startContainer)) return;
-            while (
-              i.commonAncestorContainer &&
-              i.commonAncestorContainer.parentNode &&
-              i.commonAncestorContainer.parentNode.nodeName &&
-              "tag" === i.commonAncestorContainer.parentNode.nodeName.toLowerCase() &&
-              i.endOffset < t.childNodes.length
-            ) {
-              let e = i.startOffset;
-              (i.setStart(t, e++), i.setEnd(t, Math.min(e, t.childNodes.length)));
-            }
-            const n = i.cloneRange();
-            (n.selectNodeContents(t), n.setEnd(i.endContainer, i.endOffset));
-            let r = n.toString().length;
-            if (
-              n.startContainer &&
-              n.startContainer.nodeType === Node.TEXT_NODE &&
-              !n.startContainer.textContent.trim().length
-            ) {
-              n.startContainer.textContent = "";
-              r = 0;
-            }
-            this.me = r;
-          },
-          _e(t) {
-            const e = document.createRange(),
-              i = window.getSelection();
-            if (t && t.childNodes.length > 0) {
-              let i = t.lastChild;
-              for (
-                ;
-                i &&
-                i.nodeType === Node.ELEMENT_NODE &&
-                "tag" === i.tagName.toLowerCase();
-              )
-                i = i.previousSibling;
-              i && i.nodeType === Node.TEXT_NODE
-                ? (e.setStart(i, i.textContent.length),
-                  e.setEnd(i, i.textContent.length))
-                : i
-                  ? (e.setStartAfter(i), e.setEndAfter(i))
-                  : (e.setStart(t, 0), e.setEnd(t, 0));
-            } else (e.setStart(t, 0), e.setEnd(t, 0));
-            (i.removeAllRanges(), i.addRange(e), t.focus(), this.pe(t));
-          },
-          we(t, e, i) {
-            const n = window.getSelection(),
-              r = document.createRange();
-            const len = (t.textContent || "").length;
-            const pos = typeof i === "number" && i >= 0 ? Math.min(i, len) : len;
-            if (pos === 0 && t.childNodes.length === 0) {
-              t.appendChild(e);
-            } else if (pos >= len && t.childNodes.length > 0) {
-              t.appendChild(e);
-              r.setStartAfter(e);
-              r.collapse(!0);
-              n.removeAllRanges();
-              n.addRange(r);
-            } else if (pos > 0) {
-              let s = 0;
-              const o = [t];
-              let placed = false;
-              for (; o.length > 0; ) {
-                const cur = o.pop();
-                if (cur.nodeType === Node.TEXT_NODE) {
-                  const textLen = cur.textContent.length;
-                  if (s + textLen >= pos) {
-                    (r.setStart(cur, pos - s), r.setEnd(cur, pos - s));
-                    placed = true;
-                    break;
-                  }
-                  s += textLen;
-                } else if (
-                  cur.nodeType === Node.ELEMENT_NODE &&
-                  "tag" !== cur.tagName.toLowerCase()
-                )
-                  for (let idx = cur.childNodes.length - 1; idx >= 0; idx--)
-                    o.push(cur.childNodes[idx]);
-                else s += cur.textContent.length;
-              }
-              if (placed) {
-                (n.removeAllRanges(),
-                  n.addRange(r),
-                  r.insertNode(e),
-                  r.setStartAfter(e),
-                  r.collapse(!0),
-                  n.removeAllRanges(),
-                  n.addRange(r));
-              } else {
-                t.appendChild(e);
-              }
-            } else {
-              t.insertBefore(e, t.firstChild);
-            }
-          },
-          be(t) {
-            let e = this;
-            (t.addEventListener("keydown", (t) => e.pe.call(e, t.target)),
-              t.addEventListener("keyup", (t) => e.pe.call(e, t.target)),
-              t.addEventListener("beforeinput", (t) => e.pe.call(e, t.target)),
-              t.addEventListener("click", (t) => e.pe.call(e, t.target)),
-              t.addEventListener("focus", (t) => e.pe.call(e, t.target)));
-          },
-        },
-        y = {
-          ge(t) {
-            x.closeSettingsAndRestore();
-          },
-          ye(t) {
-            let e = t.target.closest(".mdfi-settings-menu-base"),
-              thumbEl = e.querySelector("#ivSettingsDwThumb") || e.querySelector("input"),
-              i = thumbEl
-                ? thumbEl.getAttribute("role") === "switch"
-                  ? thumbEl.getAttribute("aria-checked") === "true"
-                  : Boolean(thumbEl.checked)
-                : !1,
-              n = e.querySelector(".file .input-view .wrap");
-            const valid = Boolean(
-              n &&
-                (n.childElementCount > 0 ||
-                  n.textContent.replace(/\u00a0/g, "").trim().length > 0),
-            );
-            const errEl = e.querySelector("#ivFilePatternErr");
-            if (!valid) {
-              if (n) {
-                n.classList.add("warn");
-                n.setAttribute("aria-invalid", "true");
-              }
-              if (errEl) errEl.hidden = false;
-              t.target.disabled = !0;
-              return;
-            }
-            n.classList.remove("warn");
-            n.removeAttribute("aria-invalid");
-            if (errEl) errEl.hidden = true;
-            t.target.disabled = !1;
-            f.Ut = i;
-            f.Rt({
-              isDwThumb: i,
-              fileNamePattern: $.$e(n.innerHTML),
-            });
-            x.closeSettingsAndRestore();
-          },
-          xe(t) {
-            if (
-              t &&
-              t.target &&
-              t.target.closest &&
-              t.target.closest("#ivSettingsDwThumb, label.mdfi-checkbox-container-settings, label.dw-thumb")
-            ) {
-              return;
-            }
-            const host =
-              t && t.target && t.target.className === "dw-thumb"
-                ? t.target
-                : t && t.target && t.target.closest
-                  ? t.target.closest(".dw-thumb")
-                  : null;
-            if (!host) return;
-            const sw = host.querySelector("#ivSettingsDwThumb");
-            if (sw && sw.getAttribute("role") === "switch") {
-              sw.setAttribute(
-                "aria-checked",
-                String(sw.getAttribute("aria-checked") !== "true"),
-              );
-              return;
-            }
-            const i = host.querySelector("input");
-            if (!i) return;
-            i.checked = !i.checked;
-          },
-          Ee(t) {
-            if (!t || typeof t.data !== "string" || !t.data) return;
-            const e = t.target;
-            const sel = window.getSelection();
-            if (!sel || !sel.rangeCount) return;
-            const range = sel.getRangeAt(0);
-            const node = range.startContainer;
-            if (node && node.nodeType === Node.TEXT_NODE) {
-              const prev = node.previousSibling;
-              const isAfterTag =
-                prev &&
-                prev.nodeType === Node.ELEMENT_NODE &&
-                prev.tagName.toLowerCase() === "tag";
-              const raw = node.textContent;
-              if (
-                isAfterTag &&
-                (raw === "\u00a0" + t.data || raw === " " + t.data)
-              ) {
-                node.textContent = f.Nt + t.data;
-                range.setStart(node, node.textContent.length);
-                range.collapse(true);
-                sel.removeAllRanges();
-                sel.addRange(range);
-              }
-            }
-            x.Te(e);
-            y.Ae(e);
-          },
-          Pe(t) {
-            let e = t.target;
-            const i =
-              (e.hasAttribute("template") && e.getAttribute("template")) ||
-              null;
-            const dropdown = e.closest(".dropdown");
-            let n =
-              (dropdown &&
-                dropdown.parentNode.querySelector(".input-view .wrap")) ||
-              null;
-            (x.Ie(e.textContent, i, e), x.Te(n));
-            if (n) y.Ae(n);
-            if (dropdown) {
-              const list = dropdown.querySelector(".list");
-              const trigger = dropdown.querySelector(".iv-dropdown-trigger");
-              if (list) list.classList.remove("iv-open");
-              if (trigger) {
-                trigger.setAttribute("aria-expanded", "false");
-                trigger.focus();
-              }
-            }
-          },
-          Ae(t) {
-            let e = document.querySelector(
-              ".mdfi-settings-menu-base .mdfi-settings-control .save",
-            );
-            const errEl = document.querySelector("#ivFilePatternErr");
-            const valid = Boolean(
-              t &&
-                (t.childElementCount > 0 ||
-                  t.textContent.replace(/\u00a0/g, "").trim().length > 0),
-            );
-            if (t) {
-              t.classList.toggle("warn", !valid);
-              if (valid) t.removeAttribute("aria-invalid");
-              else t.setAttribute("aria-invalid", "true");
-            }
-            if (errEl) errEl.hidden = valid;
-            if (e) e.disabled = !valid;
-          },
-          Se(t) {
-            let e = this;
-            (t.addEventListener("keydown", e.Ne),
-              t.addEventListener("beforeinput", e.Ne),
-              t.addEventListener("input", () => e.Ae(t)),
-              t.addEventListener("keyup", () => e.Ae(t)),
-              t.addEventListener("click", () => e.Ae(t)),
-              t.addEventListener("focus", () => e.Ae(t)));
-          },
-          Ne(t) {
-            if (t.type === "keydown" && t.key === "Enter") {
-              t.preventDefault();
-              const dlg = t.target && t.target.closest && t.target.closest(".mdfi-settings-menu-base");
-              const saveBtn = dlg && dlg.querySelector(".mdfi-settings-control .save");
-              if (saveBtn && !saveBtn.disabled) {
-                y.ye({ target: saveBtn });
-              }
-              return;
-            }
-            const sel = window.getSelection();
-            if (!sel || !sel.rangeCount) return;
-            const range = sel.getRangeAt(0);
-            const isDelete =
-              t.type === "keydown" &&
-              (t.key === "Backspace" || t.key === "Delete");
-            const isNavKey =
-              t.type === "keydown" &&
-              (t.key === "ArrowLeft" ||
-                t.key === "ArrowRight" ||
-                t.key === "ArrowUp" ||
-                t.key === "ArrowDown" ||
-                t.key === "Home" ||
-                t.key === "End" ||
-                t.key === "Tab" ||
-                t.key === "Escape");
-            const parent = range.startContainer && range.startContainer.parentNode;
-            if (
-              parent &&
-              parent.tagName &&
-              parent.tagName.toLowerCase() === "tag"
-            ) {
-              if (!isNavKey) t.preventDefault();
-              if (isDelete) {
-                parent.remove();
-                x.Te(t.target);
-                y.Ae(t.target);
-              }
-              return;
-            }
-            const cur = range.startContainer;
-            if (
-              cur &&
-              cur.nodeType === Node.ELEMENT_NODE &&
-              cur.tagName.toLowerCase() === "tag" &&
-              isDelete
-            ) {
-              t.preventDefault();
-              cur.remove();
-              x.Te(t.target);
-              y.Ae(t.target);
-            }
-          },
-          De(t) {
-            const dlg = document.querySelector(".mdfi-settings-menu-base");
-            const wrap = dlg && dlg.querySelector(".file .input-view .wrap");
-            if (!wrap) return;
-            k.me = -1;
-            wrap.textContent = "";
-            wrap.appendChild($.Le(f.Dt.fileNamePattern));
-            x.Te(wrap);
-            y.Ae(wrap);
-          },
-        },
-        $ = {
-          Re: {
-            username: "username",
-            tm: "timestamp",
-            dm: "datestamp",
-            id: "file id",
-            q: "quality",
-            desc: "description",
-            lc: "likes count",
-            pc: "play count",
-            cc: "comments count",
-            loc: "location",
-            prefix: "mass prefix",
-            y: "year",
-            m: "month",
-            d: "day",
-            time: "time",
-          },
-          ze(t, e) {
-            let i = [];
-            for (const [e, n] of Object.entries(t)) {
-              let t = document.createElement("li");
-              ((t.textContent = n.toString()),
-                t.setAttribute("template", e),
-                t.setAttribute("role", "menuitem"),
-                t.setAttribute("tabindex", "0"),
-                t.addEventListener("click", y.Pe),
-                t.addEventListener("keydown", function (ev) {
-                  if (ev.key === "Enter" || ev.key === " ") {
-                    ev.preventDefault();
-                    y.Pe({ target: t });
-                  } else if (ev.key === "ArrowDown") {
-                    ev.preventDefault();
-                    const next = t.nextElementSibling || t.parentElement.firstElementChild;
-                    if (next) next.focus();
-                  } else if (ev.key === "ArrowUp") {
-                    ev.preventDefault();
-                    const prev = t.previousElementSibling || t.parentElement.lastElementChild;
-                    if (prev) prev.focus();
-                  } else if (ev.key === "Home") {
-                    ev.preventDefault();
-                    const first = t.parentElement.firstElementChild;
-                    if (first) first.focus();
-                  } else if (ev.key === "End") {
-                    ev.preventDefault();
-                    const last = t.parentElement.lastElementChild;
-                    if (last) last.focus();
-                  }
-                }),
-                i.push(t));
-            }
-            return i;
-          },
-          Fe(t) {
-            let e = this,
-              i = t.replace(/&nbsp;/g, "");
-            return (
-              (i = i.replace(/<tag template="(.*?)">.*?<\/tag>/g, (t, i) =>
-                e.Oe(i),
-              )),
-              i
-            );
-          },
-          Le(t) {
-            const frag = document.createDocumentFragment();
-            const parts = this.We(String(t || ""));
-            for (const part of parts) {
-              if (part.type === "field") {
-                const tag = document.createElement("tag");
-                tag.setAttribute("template", part.value);
-                tag.textContent = this.Me(part.value) || part.value;
-                frag.appendChild(tag);
-              } else if (part.type === "static") {
-                frag.appendChild(document.createTextNode(part.value));
-              }
-            }
-            frag.appendChild(document.createTextNode("\u00a0"));
-            return frag;
-          },
-          $e(t) {
-            let e = t.replace(
-              /<tag template="(.*?)">.*?<\/tag>/g,
-              (t, e) => `<${e}>`,
-            );
-            return ((e = e.replace(/&nbsp;/g, "")), e);
-          },
-          Me(t) {
-            return this.Re[t] || null;
-          },
-          Oe(t) {
-            const e = new Date();
-            switch (t) {
-              case "y":
-                return e.getFullYear().toString();
-              case "m":
-                return (e.getMonth() + 1).toString().padStart(2, "0");
-              case "d":
-                return e.getDate().toString().padStart(2, "0");
-              case "time":
-                return e.toTimeString().slice(0, 8).replace(/:/g, "");
-              case "tm":
-                return e.getTime().toString();
-              case "dm":
-                return e.toISOString().split("T")[0];
-              case "q":
-                return "4096x2160";
-              case "desc":
-                return "post description";
-              case "lc":
-                return Math.floor(1e3 * Math.random()).toString();
-              case "pc":
-                return Math.floor(1e4 * Math.random()).toString();
-              case "cc":
-                return Math.floor(500 * Math.random()).toString();
-              case "pt":
-                return getCurrentRoute().type;
-              case "loc":
-                return "New York";
-              case "id":
-                return "1234567890";
-              case "username":
-                return "john_doe";
-              case "prefix":
-                return "mass";
-              default:
-                return "";
-            }
-          },
+      const $ = {
           We(t) {
             const e = /<([^>]+)>|([^<]+)/g,
               i = [];
@@ -1608,6 +1270,9 @@
           },
         },
         x = {
+          settingsFields: ["username", "date", "shortcode", "index", "caption", "media_type"],
+          currentParts: [],
+          openSeq: 0,
           closeSettingsAndRestore() {
             const restoreDrawer = Boolean(E.returnToDrawerAfterSettings);
             E.returnToDrawerAfterSettings = !1;
@@ -1619,17 +1284,266 @@
               if (trigger) trigger.focus();
             }
           },
+          parsePattern(raw) {
+            return $.We(String(raw || ""));
+          },
+          sanitizeStatic(val) {
+            return String(val || "").replace(/[\/\\:*?"<>|\x00-\x1F]+/g, "_");
+          },
+          serializeParts(parts) {
+            return parts
+              .map((p) => (p.type === "field" ? `<${p.value}>` : x.sanitizeStatic(p.value)))
+              .join("");
+          },
+          analyzeParts(parts) {
+            const hasField = parts.some((p) => p.type === "field");
+            const hasText = parts.some(
+              (p) => p.type === "static" && p.value.replace(/\s+/g, "").length > 0,
+            );
+            const isEmpty = !hasField && !hasText;
+            const illegalSet = new Set();
+            for (const p of parts) {
+              if (p.type !== "static") continue;
+              const matches = p.value.match(/[\/\\:*?"<>|]/g);
+              if (matches) matches.forEach((ch) => illegalSet.add(ch));
+            }
+            const fieldSet = new Set(
+              parts.filter((p) => p.type === "field").map((p) => p.value),
+            );
+            const hasUniqueId =
+              fieldSet.has("shortcode") || fieldSet.has("id") || fieldSet.has("index") || fieldSet.has("tm");
+            const needsCollisionWarn = !isEmpty && !hasUniqueId;
+            return {
+              isEmpty,
+              illegalChars: Array.from(illegalSet),
+              needsCollisionWarn,
+              fieldSet,
+            };
+          },
+          buildPreview(parts) {
+            const sampleMap = {
+              username: "studio.noir",
+              date: "2026-12-30",
+              shortcode: "DC9xK2p",
+              index: "01",
+              caption: "architectural-light-rain-and-quiet-geometry",
+              media_type: "video",
+              tm: String(Date.now()),
+              dm: "2026-12-30",
+              id: "1234567890",
+              q: "1080x1920",
+              desc: "architectural-light",
+              lc: "1482",
+              pc: "89400",
+              cc: "42",
+              loc: "tokyo",
+              prefix: "mass",
+              y: "2026",
+              m: "12",
+              d: "30",
+              time: "120000",
+            };
+            const raw = parts
+              .map((p) =>
+                p.type === "field" ? sampleMap[p.value] || p.value : p.value,
+              )
+              .join("");
+            const sanitized = raw.replace(/[\/\\:*?"<>|\x00-\x1F]+/g, "_");
+            return sanitized ? `${sanitized}.mp4` : "";
+          },
+          renderSettingsState(dlg) {
+            const strip = dlg.querySelector("#ivTokenStrip");
+            const previewEl = dlg.querySelector("#ivPreviewText");
+            const msgSlot = dlg.querySelector("#ivSettingsMsgSlot");
+            const saveBtn = dlg.querySelector(".mdfi-settings-control .save");
+            if (!strip || !previewEl || !msgSlot) return;
+
+            const analysis = x.analyzeParts(x.currentParts);
+            strip.innerHTML = "";
+            if (analysis.isEmpty) {
+              const empty = document.createElement("span");
+              empty.className = "iv-token-empty-hint";
+              empty.textContent = "Empty template — click a field below";
+              strip.appendChild(empty);
+            } else {
+              x.currentParts.forEach((part, idx) => {
+                if (part.type === "field") {
+                  const chip = document.createElement("span");
+                  chip.className = "iv-token-chip";
+                  const txt = document.createElement("span");
+                  txt.textContent = part.value;
+                  const rm = document.createElement("button");
+                  rm.type = "button";
+                  rm.className = "iv-token-remove";
+                  rm.setAttribute("aria-label", `Remove ${part.value} token`);
+                  rm.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
+                  rm.addEventListener("click", () => {
+                    x.removePartAt(dlg, idx);
+                  });
+                  chip.appendChild(txt);
+                  chip.appendChild(rm);
+                  strip.appendChild(chip);
+                } else if (part.value) {
+                  const sep = document.createElement("span");
+                  const hasIllegal = /[\/\\:*?"<>|]/.test(part.value);
+                  sep.className = `iv-token-sep${hasIllegal ? " iv-sep-illegal" : ""}`;
+                  if (hasIllegal) {
+                    const txt = document.createElement("span");
+                    txt.textContent = part.value;
+                    const rm = document.createElement("button");
+                    rm.type = "button";
+                    rm.className = "iv-token-remove";
+                    rm.setAttribute("aria-label", `Remove illegal separator ${part.value}`);
+                    rm.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
+                    rm.addEventListener("click", () => {
+                      x.removePartAt(dlg, idx);
+                    });
+                    sep.appendChild(txt);
+                    sep.appendChild(rm);
+                  } else {
+                    sep.textContent = part.value;
+                  }
+                  strip.appendChild(sep);
+                }
+              });
+            }
+
+            strip.classList.toggle("iv-is-error", analysis.isEmpty);
+            strip.classList.toggle(
+              "iv-is-warning",
+              !analysis.isEmpty && (analysis.illegalChars.length > 0 || analysis.needsCollisionWarn),
+            );
+
+            // Sync 3x2 field toggle buttons
+            const checkSvg = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
+            const plusSvg = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>`;
+            dlg.querySelectorAll(".iv-field-chip").forEach((btn) => {
+              const field = btn.dataset.field;
+              const active = analysis.fieldSet.has(field);
+              btn.setAttribute("aria-pressed", String(active));
+              btn.innerHTML = `<span>${field}</span>${active ? checkSvg : plusSvg}`;
+            });
+
+            // Sync 2-line preview well
+            const preview = x.buildPreview(x.currentParts);
+            previewEl.innerHTML = "";
+            const pref = document.createElement("span");
+            pref.className = "iv-preview-prefix";
+            pref.textContent = "Preview: ";
+            previewEl.appendChild(pref);
+            previewEl.appendChild(document.createTextNode(preview || "—"));
+
+            // Sync reserved 36px message slot (0px vertical shift)
+            msgSlot.innerHTML = "";
+            if (analysis.isEmpty) {
+              const box = document.createElement("div");
+              box.className = "iv-settings-callout iv-is-error";
+              box.setAttribute("role", "alert");
+              box.innerHTML = `<span class="iv-err-sq" aria-hidden="true"></span><span>Template cannot be empty. Add a field or reset.</span>`;
+              msgSlot.appendChild(box);
+            } else if (analysis.illegalChars.length > 0 || analysis.needsCollisionWarn) {
+              const box = document.createElement("div");
+              box.className = "iv-settings-callout iv-is-warning";
+              box.setAttribute("role", "status");
+              const tri = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>`;
+              const partsMsg = [];
+              if (analysis.illegalChars.length > 0) {
+                const charsSpan = document.createElement("span");
+                charsSpan.className = "iv-warn-accent";
+                charsSpan.textContent = `${analysis.illegalChars.join(" ")} → _`;
+                partsMsg.push(charsSpan, document.createTextNode(" on save."));
+              }
+              if (analysis.needsCollisionWarn) {
+                if (partsMsg.length) partsMsg.push(document.createTextNode(" "));
+                partsMsg.push(
+                  document.createTextNode("Add "),
+                  (() => {
+                    const code = document.createElement("code");
+                    code.style.fontFamily = "var(--iv-font-mono)";
+                    code.textContent = "shortcode";
+                    return code;
+                  })(),
+                  document.createTextNode(" to avoid overwrites."),
+                );
+              }
+              box.innerHTML = tri;
+              const textSpan = document.createElement("span");
+              partsMsg.forEach((n) => textSpan.appendChild(n));
+              box.appendChild(textSpan);
+              msgSlot.appendChild(box);
+            } else {
+              const note = document.createElement("p");
+              note.className = "iv-settings-note";
+              note.textContent =
+                "Folder layout is set in Dashboard Settings. Duplicates skip automatically.";
+              msgSlot.appendChild(note);
+            }
+
+            const resetBtnEl = dlg.querySelector(".restore");
+            if (resetBtnEl) resetBtnEl.classList.toggle("iv-emphasize", analysis.isEmpty);
+            if (saveBtn) saveBtn.disabled = analysis.isEmpty;
+          },
+          cleanupSeparators(parts) {
+            const out = [];
+            for (const p of parts) {
+              if (p.type === "static" && !p.value) continue;
+              if (p.type === "static" && out.length && out[out.length - 1].type === "static") {
+                out[out.length - 1] = { type: "static", value: "_" };
+              } else {
+                out.push(p);
+              }
+            }
+            while (out.length && out[0].type === "static" && /^_+$/.test(out[0].value)) out.shift();
+            while (out.length && out[out.length - 1].type === "static" && /^_+$/.test(out[out.length - 1].value)) out.pop();
+            return out;
+          },
+          removePartAt(dlg, idx) {
+            const removed = x.currentParts[idx];
+            const next = x.currentParts.slice();
+            next.splice(idx, 1);
+            x.currentParts = x.cleanupSeparators(next);
+            x.renderSettingsState(dlg);
+            const rmBtns = dlg.querySelectorAll("#ivTokenStrip .iv-token-remove");
+            if (rmBtns.length) {
+              const targetIdx = Math.min(Math.max(0, idx), rmBtns.length - 1);
+              rmBtns[targetIdx].focus();
+            } else if (removed && removed.type === "field") {
+              const chip = dlg.querySelector(`.iv-field-chip[data-field="${removed.value}"]`);
+              if (chip) chip.focus();
+            } else {
+              const resetBtn = dlg.querySelector(".restore");
+              if (resetBtn) resetBtn.focus();
+            }
+          },
+          toggleField(dlg, field) {
+            const has = x.currentParts.some((p) => p.type === "field" && p.value === field);
+            if (has) {
+              x.currentParts = x.cleanupSeparators(
+                x.currentParts.filter((p) => !(p.type === "field" && p.value === field)),
+              );
+            } else {
+              const next = x.currentParts.slice();
+              if (next.length > 0 && next[next.length - 1].type === "field") {
+                next.push({ type: "static", value: "_" });
+              }
+              next.push({ type: "field", value: field });
+              x.currentParts = next;
+            }
+            x.renderSettingsState(dlg);
+          },
           je() {
             let t = this;
-            k.me = -1;
             f.zt();
+            x.currentParts = [];
             let e = document.querySelector(".mdfi-settings-menu-base");
             e && x.ke();
             e = document.createElement("dialog");
             e.className = "mdfi-settings-menu-base";
+            e.setAttribute("aria-modal", "true");
             e.setAttribute("aria-labelledby", "ivSettingsHeading");
             e.innerHTML = t.Ze();
-            e.querySelector(".file .dropdown .list").append(...$.ze($.Re));
+            const initSave = e.querySelector(".mdfi-settings-control .save");
+            if (initSave) initSave.disabled = true;
             (document.body || document.documentElement).appendChild(e);
             let isModal = false;
             if (typeof e.showModal === "function") {
@@ -1643,7 +1557,11 @@
               e.setAttribute("open", "");
             }
             t.Ge(e, isModal);
-            f.Ct().then(t.Ue.bind(t));
+            const seq = ++x.openSeq;
+            f.Ct().then((res) => {
+              if (seq !== x.openSeq || !e.isConnected) return;
+              t.Ue(res);
+            });
             const closeBtn = e.querySelector(".iv-settings-close");
             if (closeBtn) closeBtn.focus();
           },
@@ -1666,22 +1584,14 @@
             const sw = e.querySelector("#ivSettingsDwThumb");
             if (sw) {
               const checked = Boolean(t && t.isDwThumb);
-              if (sw.getAttribute("role") === "switch") {
-                sw.setAttribute("aria-checked", String(checked));
-              } else {
-                sw.checked = checked;
-              }
+              sw.setAttribute("aria-checked", String(checked));
             }
-            let n = e.querySelector(".file .input-view .wrap");
-            if (!n) return;
-            n.textContent = "";
-            n.appendChild($.Le((t && t.fileNamePattern) || f.Dt.fileNamePattern));
-            this.Te(n);
-            y.Ae(n);
+            const rawPattern = (t && t.fileNamePattern) || f.Dt.fileNamePattern;
+            x.currentParts = x.parsePattern(rawPattern);
+            x.renderSettingsState(e);
           },
           Ge(t, isModal = false) {
-            let e;
-            let dashLink = t.querySelector(".mdfi-settings-dashboard-link");
+            const dashLink = t.querySelector(".mdfi-settings-dashboard-link");
             if (dashLink) {
               dashLink.addEventListener("click", function () {
                 if (window.InstaVaultClient && window.InstaVaultClient.getDashboardUrl) {
@@ -1689,185 +1599,133 @@
                     window.open(url, "_blank", "noopener");
                   });
                 } else {
-                  c.Et("Could not open Dashboard settings. Make sure InstaVault is running.");
+                  c.Et("Local app unreachable on :19201. Start InstaVault to open Dashboard settings.");
                 }
               });
             }
-            const ddWrap = t.querySelector(".dropdown");
-            const ddTrigger = t.querySelector(".iv-dropdown-trigger");
-            const ddList = t.querySelector(".dropdown .list");
-            const closeDropdown = () => {
-              if (ddList) ddList.classList.remove("iv-open");
-              if (ddTrigger) ddTrigger.setAttribute("aria-expanded", "false");
-            };
-            if (ddTrigger && ddList) {
-              ddTrigger.addEventListener("click", function () {
-                const isOpen = ddList.classList.toggle("iv-open");
-                ddTrigger.setAttribute("aria-expanded", String(isOpen));
-                if (isOpen) {
-                  const firstOpt = ddList.querySelector('li[role="menuitem"]');
-                  if (firstOpt) firstOpt.focus();
-                }
-              });
-              t.addEventListener("click", function (ev) {
-                if (ev.target === t) {
-                  const r = t.getBoundingClientRect();
-                  const inside =
-                    ev.clientX >= r.left &&
-                    ev.clientX <= r.right &&
-                    ev.clientY >= r.top &&
-                    ev.clientY <= r.bottom;
-                  if (!inside) {
-                    if (ddList && ddList.classList.contains("iv-open")) {
-                      closeDropdown();
-                      if (ddTrigger) ddTrigger.focus();
-                      return;
-                    }
-                    x.closeSettingsAndRestore();
-                    return;
-                  }
-                }
-                if (!ev.target || !ev.target.closest || !ev.target.closest(".dropdown")) closeDropdown();
-              });
-              if (ddWrap) {
-                ddWrap.addEventListener("focusout", function (ev) {
-                  if (ev.relatedTarget && !ddWrap.contains(ev.relatedTarget)) {
-                    closeDropdown();
-                  }
-                });
+            t.addEventListener("click", function (ev) {
+              if (ev.target === t) {
+                const r = t.getBoundingClientRect();
+                const inside =
+                  ev.clientX >= r.left &&
+                  ev.clientX <= r.right &&
+                  ev.clientY >= r.top &&
+                  ev.clientY <= r.bottom;
+                if (!inside) x.closeSettingsAndRestore();
               }
-            }
-            let closeBtn = t.querySelector(".iv-settings-close");
-            closeBtn && closeBtn.addEventListener("click", y.ge);
+            });
+            const closeBtn = t.querySelector(".iv-settings-close");
+            if (closeBtn) closeBtn.addEventListener("click", () => x.closeSettingsAndRestore());
             const thumbSwitch = t.querySelector("#ivSettingsDwThumb");
-            if (thumbSwitch && thumbSwitch.getAttribute("role") === "switch") {
+            if (thumbSwitch) {
               thumbSwitch.addEventListener("click", () => {
                 thumbSwitch.setAttribute(
                   "aria-checked",
                   String(thumbSwitch.getAttribute("aria-checked") !== "true"),
                 );
               });
-              const thumbLbl = t.querySelector(".dw-thumb .title");
-              if (thumbLbl) {
-                thumbLbl.addEventListener("click", () => thumbSwitch.click());
-              }
+            }
+            t.querySelectorAll(".iv-field-chip").forEach((btn) => {
+              btn.addEventListener("click", () => x.toggleField(t, btn.dataset.field));
+            });
+            const resetBtn = t.querySelector(".restore");
+            if (resetBtn) {
+              resetBtn.addEventListener("click", () => {
+                x.currentParts = x.parsePattern(f.Dt.fileNamePattern);
+                x.renderSettingsState(t);
+              });
+            }
+            const cancelBtn = t.querySelector(".mdfi-settings-control .cancel");
+            if (cancelBtn) cancelBtn.addEventListener("click", () => x.closeSettingsAndRestore());
+            const saveBtn = t.querySelector(".mdfi-settings-control .save");
+            if (saveBtn) {
+              saveBtn.addEventListener("click", () => {
+                const analysis = x.analyzeParts(x.currentParts);
+                if (analysis.isEmpty) {
+                  x.renderSettingsState(t);
+                  return;
+                }
+                const isThumbOn = Boolean(
+                  thumbSwitch && thumbSwitch.getAttribute("aria-checked") === "true",
+                );
+                const sanitizedPattern = x.serializeParts(x.currentParts);
+                f.Ut = isThumbOn;
+                f.Rt({
+                  isDwThumb: isThumbOn,
+                  fileNamePattern: sanitizedPattern,
+                });
+                x.closeSettingsAndRestore();
+              });
             }
             if (x.escKey_event) {
               document.removeEventListener("keydown", x.escKey_event);
               x.escKey_event = null;
             }
-            t.addEventListener("keydown", (ev) => {
-              if (ev.key === "Escape" && ddList && ddList.classList.contains("iv-open")) {
-                ev.preventDefault();
-                ev.stopPropagation();
-                closeDropdown();
-                if (ddTrigger) ddTrigger.focus();
-              }
-            });
             t.addEventListener("cancel", (ev) => {
-              if (ddList && ddList.classList.contains("iv-open")) {
-                ev.preventDefault();
-                closeDropdown();
-                if (ddTrigger) ddTrigger.focus();
-                return;
-              }
               ev.preventDefault();
               x.closeSettingsAndRestore();
             });
             if (!isModal) {
               const onSettingsEsc = (ev) => {
-                if (ev.key === "Escape") {
-                  if (ddList && ddList.classList.contains("iv-open")) {
-                    ev.preventDefault();
-                    ev.stopPropagation();
-                    closeDropdown();
-                    if (ddTrigger) ddTrigger.focus();
-                    return;
-                  }
-                  x.closeSettingsAndRestore();
-                }
+                if (ev.key === "Escape") x.closeSettingsAndRestore();
               };
               document.addEventListener("keydown", onSettingsEsc);
               x.escKey_event = onSettingsEsc;
             }
-            let i = t.querySelector(".mdfi-settings-control .cancel");
-            i && i.addEventListener("click", y.ge);
-            let n = t.querySelector(".mdfi-settings-control .save"),
-              r,
-              s,
-              o,
-              a;
-            (n && n.addEventListener("click", y.ye),
-              t
-                .querySelector(".options .file")
-                .querySelector(".wrap")
-                .addEventListener("input", y.Ee));
-            let u = t.querySelector(".file .input-view .wrap");
-            u.addEventListener("paste", function (ev) {
-              ev.preventDefault();
-              const raw =
-                (ev.clipboardData && ev.clipboardData.getData("text/plain")) || "";
-              const clean = raw.replace(/[\r\n]+/g, " ");
-              if (!clean) return;
-              if (typeof document.execCommand === "function") {
-                try {
-                  document.execCommand("insertText", false, clean);
-                  return;
-                } catch (_) {}
-              }
-              const sel = window.getSelection();
-              if (sel && sel.rangeCount) {
-                const range = sel.getRangeAt(0);
-                range.deleteContents();
-                range.insertNode(document.createTextNode(clean));
-                range.collapse(false);
-              }
-            });
-            (k.be(u),
-              y.Se(u),
-              t.querySelector(".file .restore").addEventListener("click", y.De));
           },
-          Te(t) {
-            let e = t.parentNode,
-              i = t.innerHTML,
-              n = e.parentNode.querySelector(".sample"),
-              r = $.Fe(i);
-            n.textContent = `${chrome.i18n.getMessage("settingsExample")} ${r}`;
-          },
-          Ie(t, e, i) {
-            const r = i
-              .closest(".dropdown")
-              .parentNode.querySelector(".input-view .wrap");
-            if (!r) return;
-            const s = this.He(t, e);
-            const curLen = (r.textContent || "").length;
-            let o = k.me >= 0 ? Math.min(k.me, curLen) : curLen;
-            const prevChar = o > 0 ? r.textContent[o - 1] : "";
-            if (o > 0 && prevChar === "\u00a0") {
-              const trimmed = r.textContent.slice(0, o).replace(/\u00a0+$/, "");
-              if (trimmed.length > 0 && trimmed[trimmed.length - 1] !== f.Nt) {
-                k.we(r, document.createTextNode(f.Nt), o);
-                o++;
-              }
-            } else if (o > 0 && prevChar !== f.Nt) {
-              k.we(r, document.createTextNode(f.Nt), o);
-              o++;
-            }
-            k.we(r, s, o);
-            o += s.textContent.length;
-            if (o >= (r.textContent || "").length) {
-              r.appendChild(document.createTextNode("\u00a0"));
-            } else if (r.textContent[o] !== f.Nt && r.textContent[o] !== "\u00a0") {
-              k.we(r, document.createTextNode(f.Nt), o);
-            }
-            k._e(r);
-          },
-          He(t, e) {
-            let i = document.createElement("tag");
-            return ((i.textContent = t), i.setAttribute("template", e), i);
-          },
-          Ze: () =>
-            `\n\t\t<div class="mdfi-settings-title">\n\t\t\t<div>\n\t\t\t\t<h2 id="ivSettingsHeading" class="iv-settings-heading">${chrome.i18n.getMessage("settingsTitle") || "Settings"}</h2>\n\t\t\t\t<p class="iv-settings-desc">File naming and thumbnail defaults.</p>\n\t\t\t</div>\n\t\t\t<button type="button" class="iv-settings-close" aria-label="Close settings" title="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>\n\t\t</div>\n\t\t<div class="options">\n\t\t\t<div class="dw-thumb">\n\t\t\t\t<span class="title" id="ivSettingsDwThumbLbl">${chrome.i18n.getMessage("dwThumbTitle") || "Save video thumbnail"}</span>\n\t\t\t\t<button type="button" id="ivSettingsDwThumb" class="iv-switch" role="switch" aria-checked="false" aria-labelledby="ivSettingsDwThumbLbl"></button>\n\t\t\t</div>\n\t\t\t<div class="file">\n\t\t\t\t<div class="mdfi-delim"></div>\n\t\t\t\t<div class="mdfi-settings-field-head">\n\t\t\t\t\t<span class="title">${chrome.i18n.getMessage("fileTitle") || "File naming template"}</span>\n\t\t\t\t\t<button type="button" class="restore">\n\t\t\t\t\t\t<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>\n\t\t\t\t\t\t<span class="text">Reset</span>\n\t\t\t\t\t</button>\n\t\t\t\t</div>\n\t\t\t\t<div class="input-view">\n\t\t\t\t\t<span id="fileInput" class="wrap" contenteditable="true" role="textbox" aria-multiline="false" aria-label="${chrome.i18n.getMessage("fileTitle") || "File naming template"}" aria-describedby="ivFilePatternErr">&nbsp;</span>\n\t\t\t\t</div>\n\t\t\t\t<p id="ivFilePatternErr" class="iv-field-error" role="alert" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>Add at least one naming field or character.</span></p>\n\t\t\t\t<div class="dropdown">\n\t\t\t\t\t<button type="button" class="iv-dropdown-trigger" aria-haspopup="menu" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span>${chrome.i18n.getMessage("addItem") || "Add field"}</span><svg class="iv-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>\n\t\t\t\t\t<ul class="list" role="menu" aria-label="${chrome.i18n.getMessage("addItem") || "Add field"}"></ul>\n\t\t\t\t</div>\n\t\t\t\t<span class="sample">${chrome.i18n.getMessage("settingsExample") || "Example: "}</span>\n\t\t\t\t<p class="iv-settings-note">Folder layout is set in Dashboard settings. Duplicates are skipped automatically.</p>\n\t\t\t</div>\n\t\t</div>\n\t\t<div class="mdfi-settings-control">\n\t\t\t<button type="button" class="cancel">${chrome.i18n.getMessage("settingsCancel") || "Cancel"}</button>\n\t\t\t<button type="button" class="save">Save changes</button>\n\t\t</div>\n\t\t<div class="iv-settings-dash-wrap">\n\t\t\t<button type="button" class="mdfi-settings-dashboard-link" aria-label="Folder &amp; storage settings (opens in new tab)"><span>Folder &amp; storage settings</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></button>\n\t\t</div>`,
+          Ze: () => `
+            <header class="mdfi-settings-title">
+              <div class="iv-settings-title-group">
+                <h2 id="ivSettingsHeading" class="iv-settings-heading">Settings</h2>
+                <span class="iv-settings-desc">· Naming &amp; media</span>
+              </div>
+              <button type="button" class="iv-settings-close" aria-label="Close settings" title="Close">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              </button>
+            </header>
+            <div class="iv-settings-body">
+              <div class="iv-settings-thumb-card">
+                <div class="iv-settings-thumb-copy">
+                  <label class="title" id="ivSettingsDwThumbLbl" for="ivSettingsDwThumb">Save video thumbnail</label>
+                  <span class="iv-settings-thumb-sub">Saves cover frame alongside Reels &amp; videos</span>
+                </div>
+                <button type="button" id="ivSettingsDwThumb" class="iv-switch" role="switch" aria-checked="false" aria-labelledby="ivSettingsDwThumbLbl"></button>
+              </div>
+              <div class="iv-settings-naming">
+                <div class="mdfi-settings-field-head">
+                  <label class="title">File naming template</label>
+                  <button type="button" class="restore">
+                    <span class="iv-reset-full">Reset to default</span>
+                    <span class="iv-reset-short">Reset</span>
+                  </button>
+                </div>
+                <div id="ivTokenStrip" class="iv-token-strip" role="group" aria-label="File naming template tokens"></div>
+                <div class="iv-field-grid" role="group" aria-label="Template fields">
+                  <button type="button" class="iv-field-chip" data-field="username" aria-pressed="false"><span>username</span></button>
+                  <button type="button" class="iv-field-chip" data-field="date" aria-pressed="false"><span>date</span></button>
+                  <button type="button" class="iv-field-chip" data-field="shortcode" aria-pressed="false"><span>shortcode</span></button>
+                  <button type="button" class="iv-field-chip" data-field="index" aria-pressed="false"><span>index</span></button>
+                  <button type="button" class="iv-field-chip" data-field="caption" aria-pressed="false"><span>caption</span></button>
+                  <button type="button" class="iv-field-chip" data-field="media_type" aria-pressed="false"><span>media_type</span></button>
+                </div>
+                <div class="iv-preview-well">
+                  <p id="ivPreviewText" class="iv-preview-text"><span class="iv-preview-prefix">Preview: </span>—</p>
+                </div>
+                <div id="ivSettingsMsgSlot" class="iv-settings-msg-slot">
+                  <p class="iv-settings-note">Folder layout is set in Dashboard Settings. Duplicates skip automatically.</p>
+                </div>
+              </div>
+            </div>
+            <footer class="iv-settings-footer">
+              <button type="button" class="mdfi-settings-dashboard-link" aria-label="Dashboard Settings (opens in new tab)">
+                <span class="iv-dash-full">Dashboard Settings</span><span class="iv-dash-short">Dashboard</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+              </button>
+              <div class="mdfi-settings-control">
+                <button type="button" class="cancel">Cancel</button>
+                <button type="button" class="save">Save</button>
+              </div>
+            </footer>`,
         };
       class E {
         static findInstTitle_interval;
@@ -1933,8 +1791,17 @@
           const n = typeof count === "number" ? count : C.ci();
           const edgeBadge = document.getElementById("ivEdgeCount");
           if (edgeBadge) {
-            edgeBadge.textContent = String(n);
-            edgeBadge.classList.toggle("iv-show", n > 0);
+            if (c.isMinimized && c.isLoaderActive) {
+              const pctText = `${c.lastPercent}%`;
+              edgeBadge.textContent = pctText;
+              edgeBadge.classList.add("iv-show");
+              edgeBadge.classList.toggle("iv-bg-progress", c.lastPercent < 100);
+              edgeBadge.classList.toggle("iv-bg-done", c.lastPercent >= 100);
+            } else {
+              edgeBadge.classList.remove("iv-bg-progress", "iv-bg-done");
+              edgeBadge.textContent = String(n);
+              edgeBadge.classList.toggle("iv-show", n > 0);
+            }
           }
           const launcherBtn = document.querySelector(".mdfi-new-main-btn-div-base");
           if (launcherBtn) {
@@ -1971,10 +1838,23 @@
           const caps = getCurrentCapabilities();
           const drawerCount = document.getElementById("ivDrawerSelCount");
           if (drawerCount) {
+            drawerCount.classList.remove("iv-is-invalid");
+            const rangeErrEl = drawer && drawer.querySelector("#ivRangeErr");
+            const dateErrEl = drawer && drawer.querySelector("#ivDateErr");
             if (mode === "amount") {
-              drawerCount.textContent = "Uses post range";
+              if (rangeErrEl && !rangeErrEl.hidden) {
+                drawerCount.textContent = "Invalid range";
+                drawerCount.classList.add("iv-is-invalid");
+              } else {
+                drawerCount.textContent = "Uses post range";
+              }
             } else if (mode === "date") {
-              drawerCount.textContent = "Uses date range";
+              if (dateErrEl && !dateErrEl.hidden) {
+                drawerCount.textContent = "Invalid date";
+                drawerCount.classList.add("iv-is-invalid");
+              } else {
+                drawerCount.textContent = "Uses date range";
+              }
             } else if (n > 0) {
               drawerCount.textContent = `${n} selected`;
             } else if (E.postShortcode()) {
@@ -1987,10 +1867,16 @@
             }
           }
           if (drawer) {
+            const isChecking = drawer.classList.contains("iv-is-checking");
+            const isOffline = drawer.classList.contains("iv-is-offline");
+            const thumbSwitch = drawer.querySelector("#ivThumbToggle");
+            if (thumbSwitch) thumbSwitch.disabled = isOffline || isChecking;
             const dlBtn = drawer.querySelector(".mdfi-btn-download");
             const ctaLbl = drawer.querySelector("#ivCtaLabel");
             if (ctaLbl) {
-              if (mode === "amount") {
+              if (isChecking) {
+                ctaLbl.textContent = "Connecting…";
+              } else if (mode === "amount") {
                 ctaLbl.textContent = "Save range";
               } else if (mode === "date") {
                 ctaLbl.textContent = "Save by date";
@@ -2004,7 +1890,9 @@
               }
             }
             if (dlBtn) {
-              if (mode === "mark") {
+              if (isChecking || isOffline) {
+                dlBtn.disabled = true;
+              } else if (mode === "mark") {
                 dlBtn.disabled =
                   Boolean(caps.isGuide) || (n === 0 && !E.postShortcode());
               } else if (mode === "amount") {
@@ -2112,12 +2000,23 @@
           document.querySelectorAll(".iv-daemon-label").forEach((el) => {
             el.textContent = label;
           });
+          const drawerEl = document.querySelector(".iv-edge-drawer");
+          if (drawerEl) {
+            drawerEl.classList.remove("iv-is-checking");
+            drawerEl.classList.toggle("iv-is-offline", !online);
+          }
           const offlineBanner = document.getElementById("ivOfflineBanner");
           if (offlineBanner) {
             offlineBanner.hidden = online;
             const msgEl = offlineBanner.querySelector(".iv-offline-msg");
             if (msgEl) {
-              msgEl.textContent = `Local app unreachable on ${displayPort}. Start InstaVault to save media.`;
+              msgEl.innerHTML = "";
+              msgEl.appendChild(document.createTextNode("Local app unreachable on "));
+              const portCode = document.createElement("span");
+              portCode.style.fontFamily = "var(--iv-font-mono)";
+              portCode.textContent = displayPort;
+              msgEl.appendChild(portCode);
+              msgEl.appendChild(document.createTextNode(". Start InstaVault to save media."));
             }
           }
           E.updateEdgeBadge();
@@ -2148,6 +2047,10 @@
           let e = document.querySelector(".mdfi-new-main-btn-div-base");
           if (!e) return;
           if (document.querySelector(".mdfi-settings-menu-base")) return;
+          if (c.isMinimized && c.isLoaderActive) {
+            c.restore();
+            return;
+          }
           let r = isDarkTheme();
           if (await getDownloadStatus())
             return c.Et(chrome.i18n.getMessage("waitDownloadingEnd"));
@@ -2166,6 +2069,10 @@
               a.style.display = "flex";
               requestAnimationFrame(() => a.classList.add("iv-open"));
               E.syncLauncherExpanded(true);
+              a.classList.add("iv-is-checking");
+              a.classList.remove("iv-is-offline");
+              const thumbSwInit = a.querySelector("#ivThumbToggle");
+              if (thumbSwInit) thumbSwInit.disabled = true;
               E.refreshDaemonStatus();
               const freshTotal = getCurrentCapabilities().isSaved
                 ? null
@@ -2205,7 +2112,7 @@
             let i = null;
             try {
             i = document.createElement("div");
-            i.className = "mdfi-new-menu-div-base iv-edge-drawer";
+            i.className = "mdfi-new-menu-div-base iv-edge-drawer iv-is-checking";
             i.setAttribute("role", "dialog");
             i.setAttribute("aria-modal", "false");
             i.setAttribute("aria-label", "InstaVault archive drawer");
@@ -2288,12 +2195,40 @@
                 </div>
               </div>
               <div class="iv-drawer-body">
-                <div id="ivOfflineBanner" class="iv-inline-alert iv-alert-offline" role="alert" hidden>
+                <div class="iv-drawer-skeleton" aria-hidden="true">
+                  <div class="iv-skel-top">
+                    <div class="iv-skel-tabs">
+                      <div class="iv-skel-tab-active"></div>
+                      <div class="iv-skel-tab-idle"></div>
+                      <div class="iv-skel-tab-idle"></div>
+                    </div>
+                    <div class="iv-skel-row">
+                      <div class="iv-skel iv-skel-h8"></div>
+                      <div class="iv-skel iv-skel-h8"></div>
+                    </div>
+                    <div class="iv-skel-stepper">
+                      <div class="iv-skel iv-skel-h9"></div>
+                      <div class="iv-skel iv-skel-h9"></div>
+                    </div>
+                    <div class="iv-skel iv-skel-sm"></div>
+                  </div>
+                  <div class="iv-skel-toggle-row">
+                    <div class="iv-skel iv-skel-lbl"></div>
+                    <div class="iv-skel iv-skel-sw"></div>
+                  </div>
+                </div>
+                <div class="iv-drawer-live">
+                <div id="ivOfflineBanner" class="iv-inline-alert iv-alert-offline iv-offline-alert-stack" role="alert" hidden>
                   <div class="iv-inline-alert-left">
-                    ${alertIconSvg}
+                    <span class="iv-offline-sq" aria-hidden="true"></span>
                     <span class="iv-offline-msg">Local app unreachable on :19201. Start InstaVault to save media.</span>
                   </div>
-                  <button type="button" class="iv-alert-retry">Retry</button>
+                  <div class="iv-offline-retry-wrap">
+                    <button type="button" class="iv-alert-retry">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+                      <span>Retry</span>
+                    </button>
+                  </div>
                 </div>
                 <div class="iv-seg-tabs" role="tablist" aria-label="Selection mode">
                   <button type="button" role="tab" id="iv-tab-mark" aria-controls="iv-panel-mark" class="iv-seg-tab" data-mode="mark" ${isMarkDisabled ? `disabled title="${disabledTip}"` : ""} aria-selected="false" tabindex="-1">Select</button>
@@ -2346,8 +2281,10 @@
                     <button type="button" class="iv-switch" id="ivThumbToggle" role="switch" aria-checked="${isThumbOn}" aria-labelledby="ivThumbToggleLbl"></button>
                   </div>
                 </div>
+                </div>
               </div>
               <div class="iv-drawer-footer">
+                <div class="iv-skel-meta" aria-hidden="true"><div class="iv-skel iv-skel-meta-l"></div><div class="iv-skel iv-skel-meta-r"></div></div>
                 <div class="iv-drawer-meta">
                   <span class="iv-route-pill"></span>
                   <span class="iv-sel-count" id="ivDrawerSelCount">${C.ci() === 0 ? "None selected" : `${C.ci()} selected`}</span>
@@ -2363,8 +2300,9 @@
             const retryBtn = i.querySelector("#ivOfflineBanner .iv-alert-retry");
             if (retryBtn) {
               retryBtn.addEventListener("click", async () => {
+                const retryLbl = retryBtn.querySelector("span") || retryBtn;
                 retryBtn.disabled = true;
-                retryBtn.textContent = "Checking…";
+                retryLbl.textContent = "Checking…";
                 document.querySelectorAll(".iv-daemon-dot").forEach((dot) => {
                   dot.classList.remove("iv-offline");
                   dot.classList.add("iv-checking");
@@ -2377,7 +2315,7 @@
                   await E.refreshDaemonStatus();
                 } finally {
                   retryBtn.disabled = false;
-                  retryBtn.textContent = "Retry";
+                  retryLbl.textContent = "Retry";
                 }
               });
             }
@@ -2679,6 +2617,7 @@
             const thumbSwitch = i.querySelector("#ivThumbToggle");
             if (thumbSwitch) {
               thumbSwitch.addEventListener("click", async () => {
+                if (thumbSwitch.disabled) return;
                 const next = thumbSwitch.getAttribute("aria-checked") !== "true";
                 thumbSwitch.setAttribute("aria-checked", String(next));
                 const cur = await f.Ct();
@@ -3473,7 +3412,7 @@
             }
             c.Pt(25);
             const res = await O.he(targetItems);
-            if (res && res.notAllDw) c.Et(chrome.i18n.getMessage("notAllDwErr"));
+            if (res && res.notAllDw && !(res.saved > 0 || res.skipped > 0)) c.Et(chrome.i18n.getMessage("notAllDwErr"));
           } catch (err) {
             c.Et(chrome.i18n.getMessage("dwErr"));
           }
@@ -3976,7 +3915,7 @@
           O.he(h)
             .then(function (t) {
               (t && t.complete && O._i(b),
-                t && t.notAllDw && c.Et(chrome.i18n.getMessage("notAllDwErr")),
+                t && t.notAllDw && !(t.saved > 0 || t.skipped > 0) && c.Et(chrome.i18n.getMessage("notAllDwErr")),
                 E.ke());
             })
             .catch(function (t) {
@@ -4078,7 +4017,7 @@
           O.he(h)
             .then(function (t) {
               (t && t.complete && O._i(w),
-                t && t.notAllDw && c.Et(chrome.i18n.getMessage("notAllDwErr")),
+                t && t.notAllDw && !(t.saved > 0 || t.skipped > 0) && c.Et(chrome.i18n.getMessage("notAllDwErr")),
                 E.ke());
             })
             .catch(function (t) {
@@ -4156,7 +4095,7 @@
           (O.he(e)
             .then(function (t) {
               (t && t.complete && O._i(r),
-                t && t.notAllDw && c.Et(chrome.i18n.getMessage("notAllDwErr")),
+                t && t.notAllDw && !(t.saved > 0 || t.skipped > 0) && c.Et(chrome.i18n.getMessage("notAllDwErr")),
                 E.ke());
             })
             .catch(function (t) {
@@ -4194,7 +4133,7 @@
           (O.he(e)
             .then(function (t) {
               (t && t.complete && O._i(r),
-                t && t.notAllDw && c.Et(chrome.i18n.getMessage("notAllDwErr")),
+                t && t.notAllDw && !(t.saved > 0 || t.skipped > 0) && c.Et(chrome.i18n.getMessage("notAllDwErr")),
                 E.ke());
             })
             .catch(function (t) {
@@ -5042,36 +4981,55 @@
           t.Fi = (e && e.fileNamePattern) || f.Dt.fileNamePattern;
         }
         Li(t) {
-          const e = /[\x00-\x1F.]+/g,
+          const e = /[\x00-\x1F\/\\:*?"<>|]+/g,
             i = 255;
-          return (
-            (t = t.replace(e, "_")).length > i && (t = t.slice(0, 245) + "..."),
-            t
-          );
+          let cleaned = String(t || "").replace(e, "_").replace(/[. ]+$/g, "");
+          if (!cleaned || /^\.{1,2}$/.test(cleaned)) cleaned = "_";
+          if (cleaned.length > i) cleaned = cleaned.slice(0, 245) + "...";
+          return cleaned;
         }
         Mi(t, e) {
           this.Oi || (this.Oi = {});
           let i = $.We(this.Fi),
-            n = this.Wi(t, i);
-          (e.includes("saved") &&
-            t.collectionName &&
-            (n = `${t.collectionName}/${n}`),
-            (n = this.Li(n)),
+            hasIndexField = i.some((part) => "field" === part.type && "index" === part.value),
+            rawStem = this.Wi(t, i);
+          !hasIndexField &&
             null !== t.index &&
-              void 0 !== t.index &&
-              (n += `${f.Nt}${t.index}`));
+            void 0 !== t.index &&
+            (rawStem += `${f.Nt}${t.index}`);
+          let n = this.Li(rawStem);
+          e.includes("saved") &&
+            t.collectionName &&
+            (n = `${this.Li(t.collectionName)}/${n}`);
           let r = `${n}.${t.fileExt}`;
           if (void 0 !== this.Oi[r]) {
-            let e;
             r = `${n}${++this.Oi[r]}.${t.fileExt}`;
           } else this.Oi[r] = 0;
           return r;
         }
         Wi(t, e) {
+          const resolveField = (name) => {
+            switch (name) {
+              case "username":
+                return t.userName || t.username || "";
+              case "date":
+                return t.takenAt ? formatLocalDate(new Date(Number(t.takenAt) * 1000)) : (t.dm || "");
+              case "shortcode":
+                return t.code || t.shortcode || t.id || "";
+              case "index":
+                return null !== t.index && void 0 !== t.index ? String(t.index).padStart(2, "0") : "";
+              case "caption":
+                return String(t.desc || t.caption || "").replace(/\s+/g, "-").slice(0, 60);
+              case "media_type":
+                return t.fileExt === MEDIA_EXT_VIDEO ? "video" : "photo";
+              default:
+                return t[name] || "";
+            }
+          };
           return e
             .map((e) =>
               "field" === e.type
-                ? t[e.value] || ""
+                ? resolveField(e.value)
                 : "static" === e.type
                   ? e.value
                   : void 0,
@@ -5109,12 +5067,18 @@
             const res = await window.InstaVaultClient.dispatchBatch(t, {
               buildFilename: (item) => r.Mi(item, w),
               isCancelled: () => c.isCancelState,
-              onProgress: (pct) => c.Pt(pct),
+              onProgress: (pct, stats) => c.Pt(pct, stats),
             });
             O.downloadingFlag = !1;
             if (res.cancelled) return i();
-            if (!res.notAllDw) c.Pt(100);
-            i({ complete: !0, notAllDw: res.notAllDw });
+            if (!res.notAllDw || res.saved > 0 || res.skipped > 0) {
+              c.Pt(100, {
+                saved: res.saved || 0,
+                skipped: res.skipped || 0,
+                failed: res.failed || 0,
+              });
+            }
+            i({ complete: !0, notAllDw: res.notAllDw, saved: res.saved || 0, skipped: res.skipped || 0, failed: res.failed || 0 });
           });
         }
       }

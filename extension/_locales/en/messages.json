@@ -129,7 +129,7 @@
     "message": "Save this post"
   },
   "dialogTitle": {
-    "message": "Saving to InstaVault"
+    "message": "Saving to InstaVault…"
   },
   "dialogCompleteTitle": {
     "message": "Saved to InstaVault"

@@ -127,7 +127,7 @@ test('Phase 2 launcher is bottom-left, drawer uses min-height 382px + CSS Grid s
   assert.match(styleCss, /\.iv-edge-drawer \.iv-btn-group > :is\(button, input\):focus-visible\s*\{[^}]*outline:\s*2px solid var\(--iv-ring\)/s, 'stepper focus ring must not be clipped and must beat global :focus-visible');
   assert.match(styleCss, /\.iv-launcher-dock\.iv-launcher-tucked:not\(\.iv-drawer-open\)\s*\{\s*min-width:\s*44px;/s, 'coarse-pointer tucked launcher must stay 44px');
   assert.match(styleCss, /\.iv-toggle-row \.iv-switch-label\s*\{[^}]*min-height:\s*40px;/s, 'coarse-pointer toggle label hit area must be >= 40px');
-  assert.match(styleCss, /\.iv-toggle-row \.iv-switch::before\s*\{[^}]*inset:\s*-11px -4px;/s, 'coarse-pointer switch must extend hit target to 42x40px (border-box padding offset)');
+  assert.match(styleCss, /\.iv-toggle-row \.iv-switch::before,\s*\.iv-settings-thumb-card \.iv-switch::before\s*\{[^}]*inset:\s*-11px -4px;/s, 'coarse-pointer switches must extend hit target to 42x40px (border-box padding offset)');
   assert.match(styleCss, /@media \(min-width: 768px\) and \(pointer: fine\)/, 'desktop launcher expansion must be scoped to fine-pointer >= 768px');
   assert.match(appJs, /applyBulkCheckboxState\(boxes, checked, clearAll\)/, 'buildPowerSelectBar must forward clearAll');
   assert.doesNotMatch(styleCss, /\.iv-seg-tab\[aria-selected="true"\]::after/, 'active segmented tab must match Stitch flat bordered pill (no blue underline)');
@@ -174,4 +174,203 @@ test('Phase 3 checkboxes, /p/ carousel split-button, /reel/ top-right fallback, 
   assert.doesNotMatch(appJs, /host\.closest && host\.closest\("article"\)/, 'syncTileCheckedState must allow media frame inside <article>');
   assert.match(appJs, /getCurrentSlideIndex\(scope = null\)/, 'getCurrentSlideIndex must accept scope for DOM fallback');
   assert.match(appJs, /postMediaInFlight/, 'post media cache must deduplicate in-flight requests');
+});
+
+test('Phase 4 centered 420x452px Settings modal, 5-state dialogs, and real batch summary counts match Stitch', () => {
+  const styleCss = read('css/style.css');
+  const appJs = read('js/app.js');
+  const dcJs = read('js/daemon-client.js');
+
+  // CSS brace balance guard
+  let depth = 0;
+  for (const ch of styleCss) {
+    if (ch === '{') depth++;
+    else if (ch === '}') depth--;
+    assert.ok(depth >= 0, 'style.css has unmatched closing brace');
+  }
+  assert.equal(depth, 0, 'style.css has unmatched opening brace');
+
+  // Centered 420x452px Option A Settings modal + mobile >=488px with 40px controls
+  assert.match(styleCss, /dialog\.mdfi-settings-menu-base,\s*\.mdfi-settings-menu-base\s*\{[^}]*inset:\s*0;[^}]*margin:\s*auto;[^}]*width:\s*420px;[^}]*height:\s*452px;/s);
+  assert.match(styleCss, /min-height:\s*min\(488px,\s*calc\(100dvh - 24px\)\);/);
+  assert.match(styleCss, /\.iv-token-strip\s*\{[^}]*height:\s*42px;[^}]*overflow-x:\s*auto;/s);
+  assert.match(styleCss, /\.iv-field-grid\s*\{[^}]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\);/s);
+  assert.match(styleCss, /\.iv-preview-well\s*\{[^}]*height:\s*46px;[^}]*overflow-y:\s*auto;/s);
+  assert.match(styleCss, /\.iv-settings-msg-slot\s*\{[^}]*height:\s*36px;/s);
+
+  // All 6 Stitch naming chips & real sanitizer preserving Saved collection subfolder
+  assert.match(appJs, /settingsFields:\s*\["username",\s*"date",\s*"shortcode",\s*"index",\s*"caption",\s*"media_type"\]/);
+  assert.match(appJs, /Template cannot be empty\. Add a field or reset\./);
+  assert.match(appJs, /Folder layout is set in Dashboard Settings\. Duplicates skip automatically\./);
+  assert.match(appJs, /this\.Li\(t\.collectionName\)\}\/\$\{n\}/);
+
+  // 5-state board: Checking skeleton, Offline disabled switch, Progress Run in background, Complete summary
+  assert.match(styleCss, /\.iv-edge-drawer\.iv-is-checking \.iv-drawer-skeleton\s*\{[^}]*display:\s*flex;/s);
+  assert.match(styleCss, /\.iv-edge-drawer\.iv-is-offline \.iv-drawer-thumb-pin \.iv-toggle-row\s*\{[^}]*opacity:\s*0\.5;/s);
+  assert.match(appJs, /Connecting…/);
+  assert.match(appJs, /Invalid range/);
+  assert.match(appJs, /Invalid date/);
+  assert.match(appJs, /Run in background/);
+  assert.match(appJs, /static minimize\(\)/);
+  assert.match(appJs, /static restore\(\)/);
+  assert.match(appJs, /Open in Dashboard/);
+  assert.match(appJs, /Storage Settings/);
+  assert.doesNotMatch(appJs, /Show in Folder/);
+  assert.match(appJs, /duplicates?.*skipped/);
+  assert.match(dcJs, /res\.data\.status === 'skipped'/);
+  assert.match(dcJs, /\bsaved,\s*skipped,\s*failed,/);
+
+  // Option A 4px radii on dialogs (no leftover --iv-r-xl in style.css)
+  assert.doesNotMatch(styleCss, /var\(--iv-r-xl\)/, 'Phase 4 must replace legacy --iv-r-xl dialog radii with Option A 4px');
+
+  // Dead Settings legacy code removed
+  assert.doesNotMatch(appJs, /\bconst k = \{/, 'dead legacy token editor k must be removed');
+  assert.doesNotMatch(appJs, /\bsanitizePattern\(/, 'broken sanitizePattern that stripped <> delimiters must be removed');
+  assert.match(appJs, /sanitizeStatic\(val\)/, 'serializeParts must sanitize only static parts');
+
+  // Partial-failure callers must not wipe Complete dialog summary when saved > 0 or skipped > 0
+  const unguarded = [...appJs.matchAll(/notAllDwErr/g)].length;
+  const guarded = [...appJs.matchAll(/!\((?:t|res)\.saved > 0 \|\| (?:t|res)\.skipped > 0\)/g)].length;
+  assert.equal(unguarded, guarded, 'every notAllDwErr caller must guard on !(saved > 0 || skipped > 0)');
+});
+
+test('Phase 4 runtime behavior: template round-trip, filename builder, formatSummary, and minimize/restore', () => {
+  const vm = require('node:vm');
+  const appJs = read('js/app.js');
+
+  function sliceObject(src, startRe, endRe) {
+    const sm = src.match(startRe);
+    assert.ok(sm, `start marker not found: ${startRe}`);
+    const rest = src.slice(sm.index);
+    const em = rest.match(endRe);
+    assert.ok(em, `end marker not found: ${endRe}`);
+    return rest.slice(0, em.index);
+  }
+
+  // 1. Settings template parse -> toggleField -> serializeParts -> parse round-trip
+  const parseAndXSrc =
+    sliceObject(appJs, /const \$ = \{/, /class E \{/) +
+    '\nmodule.exports = { $, x };';
+  const ctx = {
+    module: { exports: {} },
+    document: { querySelector: () => null, createElement: () => ({}) },
+    window: {},
+    console,
+    Date,
+    Set,
+    Array,
+    String,
+    Object,
+    Boolean,
+    Number,
+    E: { returnToDrawerAfterSettings: false, qe() {} },
+    f: { Dt: { fileNamePattern: '<username>_<date>_<shortcode>' } },
+  };
+  vm.runInNewContext(parseAndXSrc, ctx);
+  const { x } = ctx.module.exports;
+
+  const initialParts = x.parsePattern('<username>_<date>_<shortcode>');
+  assert.equal(initialParts.filter((p) => p.type === 'field').length, 3);
+  const serializedDefault = x.serializeParts(initialParts);
+  assert.equal(serializedDefault, '<username>_<date>_<shortcode>', 'serializeParts must preserve < and > delimiters');
+
+  const illegalParts = [
+    { type: 'field', value: 'username' },
+    { type: 'static', value: '/' },
+    { type: 'field', value: 'date' },
+  ];
+  assert.equal(x.serializeParts(illegalParts), '<username>_<date>', 'illegal static / must sanitize to _ without corrupting field tokens');
+  const analysisIllegal = x.analyzeParts(illegalParts);
+  assert.deepEqual(analysisIllegal.illegalChars, ['/']);
+  assert.equal(analysisIllegal.needsCollisionWarn, true);
+
+  x.currentParts = illegalParts.slice();
+  x.renderSettingsState = () => {};
+  x.toggleField({}, 'shortcode');
+  assert.equal(x.serializeParts(x.currentParts), '<username>_<date>_<shortcode>');
+  assert.equal(x.buildPreview(x.currentParts), 'studio.noir_2026-12-30_DC9xK2p.mp4');
+  assert.equal(x.analyzeParts([]).isEmpty, true);
+
+  // 2. Filename builder F.Li / F.Mi / F.Wi (local date, real shortcode, index before truncation, dot guard, Saved subfolder)
+  const fSrc =
+    sliceObject(appJs, /function formatLocalDate\(d\) \{/, /function a\(t\) \{/) +
+    '\nconst f = { Nt: "_", Dt: { fileNamePattern: "<username>_<date>_<shortcode>" } };\n' +
+    'const MEDIA_EXT_VIDEO = "mp4";\n' +
+    sliceObject(appJs, /const \$ = \{/, /x = \{/).replace(/,\s*$/, ';\n') +
+    sliceObject(appJs, /class F \{/, /class O \{/) +
+    '\nmodule.exports = { F, formatLocalDate };';
+  const fCtx = { module: { exports: {} }, Date, String, Number, Object, Array, Set };
+  vm.runInNewContext(fSrc, fCtx);
+  const { F, formatLocalDate } = fCtx.module.exports;
+  const builder = new F();
+  builder.Fi = '<username>_<date>_<shortcode>';
+
+  const ts = Math.floor(new Date(2026, 11, 30, 0, 30, 0).getTime() / 1000);
+  const expectedLocal = formatLocalDate(new Date(ts * 1000));
+  const out = builder.Mi(
+    { username: 'studio.noir', shortcode: 'DC9xK2p', id: '999999', dm: '2026-12-29', takenAt: ts, index: 1, fileExt: 'mp4' },
+    'profile',
+  );
+  assert.equal(out, `studio.noir_${expectedLocal}_DC9xK2p_1.mp4`);
+
+  const savedOut = builder.Mi(
+    { username: 'studio.noir', shortcode: 'ABC123', collectionName: 'Refs/2026.', takenAt: ts, fileExt: 'jpg' },
+    'saved',
+  );
+  assert.equal(savedOut, `Refs_2026/studio.noir_${expectedLocal}_ABC123.jpg`);
+  assert.equal(builder.Li('..'), '_');
+  assert.equal(builder.Li('.'), '_');
+  assert.equal(builder.Li('folder...   '), 'folder');
+
+  const longOut = builder.Mi(
+    { username: 'u'.repeat(280), shortcode: 'XYZ', index: 2, takenAt: ts, fileExt: 'mp4' },
+    'profile',
+  );
+  const stem = longOut.replace(/\.mp4$/, '');
+  assert.ok(stem.length <= 255, `stem length ${stem.length} must be <= 255`);
+
+  // 3. c.formatSummary and minimize/restore focus behavior
+  const cSrc =
+    sliceObject(appJs, /class c \{/, /const f = \{/) +
+    '\nmodule.exports = { c };';
+  const focusCalls = [];
+  const launcherEl = { focus: () => focusCalls.push('launcher') };
+  const fakeDialog = {
+    open: true,
+    hidden: false,
+    close() { this.open = false; },
+    showModal() { this.open = true; },
+    setAttribute() {},
+    querySelector() { return { focus: () => focusCalls.push('dialog-btn') }; },
+  };
+  const cCtx = {
+    module: { exports: {} },
+    O: { downloadingFlag: true },
+    E: { updateEdgeBadge() {} },
+    Number,
+    String,
+    Boolean,
+    chrome: { i18n: { getMessage: () => '' } },
+    document: {
+      querySelector(sel) {
+        if (sel === '.mdfi-dialog-base') return fakeDialog;
+        if (sel === '.mdfi-new-main-btn-div-base') return launcherEl;
+        return null;
+      },
+    },
+    clearTimeout,
+  };
+  vm.runInNewContext(cSrc, cCtx);
+  const { c } = cCtx.module.exports;
+  assert.equal(c.formatSummary({ saved: 12, skipped: 2, failed: 0 }), '12 saved · 2 duplicates skipped');
+  assert.equal(c.formatSummary({ saved: 1, skipped: 1, failed: 1 }), '1 saved · 1 duplicate skipped · 1 failed');
+  c.isLoaderActive = true;
+  c.minimize();
+  assert.equal(c.isMinimized, true);
+  assert.equal(fakeDialog.hidden, true);
+  assert.deepEqual(focusCalls, ['launcher']);
+  assert.equal(c.restore(), true);
+  assert.equal(c.isMinimized, false);
+  assert.equal(fakeDialog.hidden, false);
+  assert.deepEqual(focusCalls, ['launcher', 'dialog-btn']);
 });

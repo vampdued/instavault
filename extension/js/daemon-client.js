@@ -289,6 +289,8 @@
       const { buildFilename, isCancelled, onProgress, onItemError } = callbacks;
       const total = list.length;
       let current = 0;
+      let saved = 0;
+      let skipped = 0;
       let failed = 0;
       const errors = [];
 
@@ -300,6 +302,8 @@
             notAllDw: failed > 0,
             total,
             completed: current,
+            saved,
+            skipped,
             failed,
             errors,
           };
@@ -314,6 +318,10 @@
               (res && (res.error || (res.data && res.data.error))) || 'Download failed';
             errors.push({ item, error: errMsg });
             if (typeof onItemError === 'function') onItemError(new Error(errMsg), item);
+          } else if (res.data && res.data.status === 'skipped') {
+            skipped++;
+          } else {
+            saved++;
           }
         } catch (err) {
           failed++;
@@ -327,7 +335,7 @@
 
         current++;
         if (typeof onProgress === 'function' && (failed === 0 || current < total)) {
-          onProgress((current / total) * 100, { current, total, failed });
+          onProgress((current / total) * 100, { current, total, saved, skipped, failed });
         }
       }
 
@@ -337,6 +345,8 @@
         notAllDw: failed > 0,
         total,
         completed: current,
+        saved,
+        skipped,
         failed,
         errors,
       };
