@@ -526,7 +526,6 @@
           if (pct >= 100) {
             if (dialogEl) {
               dialogEl.classList.add("mdfi-dialog-complete");
-              dialogEl.setAttribute("aria-label", "Saved to InstaVault");
             }
             if (titleEl) {
               titleEl.textContent =
@@ -1499,13 +1498,20 @@
           },
           removePartAt(dlg, idx) {
             const removed = x.currentParts[idx];
+            const btnIdx = x.currentParts
+              .slice(0, idx)
+              .filter(
+                (p) =>
+                  p.type === "field" ||
+                  (p.type === "static" && /[\/\\:*?"<>|]/.test(p.value)),
+              ).length;
             const next = x.currentParts.slice();
             next.splice(idx, 1);
             x.currentParts = x.cleanupSeparators(next);
             x.renderSettingsState(dlg);
             const rmBtns = dlg.querySelectorAll("#ivTokenStrip .iv-token-remove");
             if (rmBtns.length) {
-              const targetIdx = Math.min(Math.max(0, idx), rmBtns.length - 1);
+              const targetIdx = Math.min(Math.max(0, btnIdx), rmBtns.length - 1);
               rmBtns[targetIdx].focus();
             } else if (removed && removed.type === "field") {
               const chip = dlg.querySelector(`.iv-field-chip[data-field="${removed.value}"]`);
@@ -1544,6 +1550,11 @@
             e.innerHTML = t.Ze();
             const initSave = e.querySelector(".mdfi-settings-control .save");
             if (initSave) initSave.disabled = true;
+            const initThumb = e.querySelector("#ivSettingsDwThumb");
+            if (initThumb) initThumb.disabled = true;
+            e.querySelectorAll(".iv-field-chip").forEach((btn) => {
+              btn.disabled = true;
+            });
             (document.body || document.documentElement).appendChild(e);
             let isModal = false;
             if (typeof e.showModal === "function") {
@@ -1585,7 +1596,11 @@
             if (sw) {
               const checked = Boolean(t && t.isDwThumb);
               sw.setAttribute("aria-checked", String(checked));
+              sw.disabled = false;
             }
+            e.querySelectorAll(".iv-field-chip").forEach((btn) => {
+              btn.disabled = false;
+            });
             const rawPattern = (t && t.fileNamePattern) || f.Dt.fileNamePattern;
             x.currentParts = x.parsePattern(rawPattern);
             x.renderSettingsState(e);
@@ -1693,13 +1708,13 @@
               </div>
               <div class="iv-settings-naming">
                 <div class="mdfi-settings-field-head">
-                  <label class="title">File naming template</label>
+                  <span class="title" id="ivTemplateLbl">File naming template</span>
                   <button type="button" class="restore">
                     <span class="iv-reset-full">Reset to default</span>
                     <span class="iv-reset-short">Reset</span>
                   </button>
                 </div>
-                <div id="ivTokenStrip" class="iv-token-strip" role="group" aria-label="File naming template tokens"></div>
+                <div id="ivTokenStrip" class="iv-token-strip" role="group" aria-labelledby="ivTemplateLbl"></div>
                 <div class="iv-field-grid" role="group" aria-label="Template fields">
                   <button type="button" class="iv-field-chip" data-field="username" aria-pressed="false"><span>username</span></button>
                   <button type="button" class="iv-field-chip" data-field="date" aria-pressed="false"><span>date</span></button>
@@ -2100,9 +2115,10 @@
                 U.Ve();
               }
               E.updateEdgeBadge();
+              const isChecking = a.classList.contains("iv-is-checking");
               const focusTarget =
                 (t && t.focusSettings && a.querySelector(".mdfi-header-settings")) ||
-                a.querySelector(".iv-seg-tab.active") ||
+                (!isChecking && a.querySelector(".iv-seg-tab.active")) ||
                 a.querySelector(".iv-drawer-close");
               if (focusTarget) focusTarget.focus();
               return;
@@ -4980,24 +4996,31 @@
             e = await f.Ct();
           t.Fi = (e && e.fileNamePattern) || f.Dt.fileNamePattern;
         }
-        Li(t) {
+        Li(t, suffix = "") {
           const e = /[\x00-\x1F\/\\:*?"<>|]+/g,
             i = 255;
+          let cleanedSuffix = String(suffix || "").replace(e, "_").replace(/[. ]+$/g, "");
           let cleaned = String(t || "").replace(e, "_").replace(/[. ]+$/g, "");
-          if (!cleaned || /^\.{1,2}$/.test(cleaned)) cleaned = "_";
-          if (cleaned.length > i) cleaned = cleaned.slice(0, 245) + "...";
-          return cleaned;
+          if (!cleaned && !cleanedSuffix) return "_";
+          if (!cleanedSuffix && /^\.{1,2}$/.test(cleaned)) return "_";
+          const combined = cleaned + cleanedSuffix;
+          if (combined.length > i) {
+            const keep = Math.max(0, 245 - cleanedSuffix.length);
+            cleaned = cleaned.slice(0, keep) + "...";
+            return cleaned + cleanedSuffix;
+          }
+          return combined;
         }
         Mi(t, e) {
           this.Oi || (this.Oi = {});
           let i = $.We(this.Fi),
             hasIndexField = i.some((part) => "field" === part.type && "index" === part.value),
-            rawStem = this.Wi(t, i);
-          !hasIndexField &&
-            null !== t.index &&
-            void 0 !== t.index &&
-            (rawStem += `${f.Nt}${t.index}`);
-          let n = this.Li(rawStem);
+            rawStem = this.Wi(t, i),
+            indexSuffix =
+              !hasIndexField && null !== t.index && void 0 !== t.index
+                ? `${f.Nt}${t.index}`
+                : "";
+          let n = this.Li(rawStem, indexSuffix);
           e.includes("saved") &&
             t.collectionName &&
             (n = `${this.Li(t.collectionName)}/${n}`);

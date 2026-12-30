@@ -1831,6 +1831,10 @@ dialog.mdfi-settings-menu-base::backdrop {
   color: var(--iv-secondary-blue-fg);
 }
 
+.iv-field-chip[aria-pressed="true"] svg {
+  color: currentColor;
+}
+
 /* 46px 2-line scrollable Geist Mono Preview Well (never clips .mp4) */
 .iv-preview-well {
   height: 46px;
@@ -2729,10 +2733,10 @@ progress.mdfi-dialog-progress-full-base::-webkit-progress-value {
   .iv-dash-short { display: inline; }
   .iv-settings-footer { padding: 12px; gap: 6px; }
   .mdfi-settings-dashboard-link { padding: 0 8px; font-size: 12px; }
-  .iv-token-strip { height: 44px; min-height: 44px; }
-  .iv-token-chip, .iv-token-sep.iv-sep-illegal { height: 34px; }
-  .iv-token-remove { position: relative; min-width: 30px; min-height: 30px; }
-  .iv-token-remove::before { content: ""; position: absolute; inset: -5px; }
+  .iv-token-strip { height: 48px; min-height: 48px; }
+  .iv-token-chip, .iv-token-sep.iv-sep-illegal { height: 36px; }
+  .iv-token-remove { position: relative; min-width: 32px; min-height: 32px; }
+  .iv-token-remove::before { content: ""; position: absolute; inset: -4px; }
   .iv-settings-thumb-card { min-height: 44px; }
   .iv-settings-thumb-card .iv-switch::before { content: ""; position: absolute; inset: -11px -4px; }
 
@@ -2859,10 +2863,10 @@ progress.mdfi-dialog-progress-full-base::-webkit-progress-value {
     min-height: min(488px, calc(100dvh - 24px));
     max-height: calc(100dvh - 24px);
   }
-  .iv-token-strip { height: 44px; min-height: 44px; }
-  .iv-token-chip, .iv-token-sep.iv-sep-illegal { height: 34px; }
-  .iv-token-remove { position: relative; min-width: 30px; min-height: 30px; }
-  .iv-token-remove::before { content: ""; position: absolute; inset: -5px; }
+  .iv-token-strip { height: 48px; min-height: 48px; }
+  .iv-token-chip, .iv-token-sep.iv-sep-illegal { height: 36px; }
+  .iv-token-remove { position: relative; min-width: 32px; min-height: 32px; }
+  .iv-token-remove::before { content: ""; position: absolute; inset: -4px; }
 }
 
 /* ==========================================================================
@@ -2980,8 +2984,17 @@ progress.mdfi-dialog-progress-full-base::-webkit-progress-value {
   .mdfi-btn-download,
   .mdfi-stories-btn-base,
   .iv-story-caret-btn,
+  .iv-post-save-btn,
   .iv-post-caret-btn,
   .iv-split-menu-item,
+  .iv-alert-retry,
+  .iv-drawer-close,
+  .iv-settings-close,
+  .iv-field-chip,
+  .mdfi-settings-field-head .restore,
+  .mdfi-settings-dashboard-link,
+  .mdfi-settings-control .cancel,
+  .mdfi-settings-control .save,
   .mdfi-dialog-base,
   .mdfi-interceptor-loader-base,
   progress.mdfi-dialog-progress-full-base::-webkit-progress-value,

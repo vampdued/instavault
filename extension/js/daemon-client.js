@@ -279,7 +279,7 @@
           ok: false,
           status: 0,
           data: null,
-          error: (err && err.message) || 'Download request failed',
+          error: (err && err.message) || 'Save request failed',
         };
       }
     }
@@ -315,7 +315,7 @@
           if (!res || !res.ok || (res.data && res.data.status === 'error')) {
             failed++;
             const errMsg =
-              (res && (res.error || (res.data && res.data.error))) || 'Download failed';
+              (res && (res.error || (res.data && res.data.error))) || 'Save failed';
             errors.push({ item, error: errMsg });
             if (typeof onItemError === 'function') onItemError(new Error(errMsg), item);
           } else if (res.data && res.data.status === 'skipped') {
@@ -329,7 +329,7 @@
           if (typeof onItemError === 'function') {
             onItemError(err, item);
           } else if (logger && typeof logger.error === 'function') {
-            logger.error('[InstaVault] Download failed:', err);
+            logger.error('[InstaVault] Save failed:', err);
           }
         }
 

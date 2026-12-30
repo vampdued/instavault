@@ -328,6 +328,25 @@ test('Phase 4 runtime behavior: template round-trip, filename builder, formatSum
   );
   const stem = longOut.replace(/\.mp4$/, '');
   assert.ok(stem.length <= 255, `stem length ${stem.length} must be <= 255`);
+  assert.ok(stem.endsWith('_2'), `truncated stem must preserve carousel index suffix: ${stem.slice(-12)}`);
+
+  // 2b. removePartAt maps removable button index (ignoring non-removable '_' separators)
+  const focused = [];
+  const fakeBtns = [0, 1, 2, 3].map((n) => ({ focus: () => focused.push(n) }));
+  const fakeDlg = {
+    querySelectorAll: (sel) => (sel === '#ivTokenStrip .iv-token-remove' ? fakeBtns : []),
+    querySelector: () => null,
+  };
+  x.currentParts = x.parsePattern('<username>_<date>_<shortcode>_<index>');
+  x.removePartAt(fakeDlg, 2); // removes <date>, button index 1 -> focuses button 1 (<shortcode>), not button 2 (<index>)
+  assert.deepEqual(focused, [1]);
+
+  // 2c. Phase 5 polish: no Download error strings, reduced-motion covers Settings controls, mobile strip 48px
+  assert.doesNotMatch(read('js/daemon-client.js'), /Download (?:request )?failed/);
+  assert.doesNotMatch(read('js/iv-client.js'), /Background download failed/);
+  assert.match(read('css/style.css'), /\.iv-field-chip,\s*\.mdfi-settings-field-head \.restore,/s);
+  assert.match(read('css/style.css'), /\.iv-token-strip\s*\{\s*height:\s*48px;\s*min-height:\s*48px;\s*\}/);
+  assert.match(read('css/style.css'), /\.iv-field-chip\[aria-pressed="true"\]\s+svg\s*\{\s*color:\s*currentColor;\s*\}/);
 
   // 3. c.formatSummary and minimize/restore focus behavior
   const cSrc =

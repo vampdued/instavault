@@ -62,7 +62,7 @@
           ok: false,
           status: 0,
           data: null,
-          error: response.error || 'Background download failed',
+          error: response.error || 'Background save failed',
         };
       }
       return response || { ok: true, data: null, error: null };
@@ -77,7 +77,7 @@
   async function sendDownloadPayload(payload) {
     const res = await daemon.dispatchDownload(payload);
     if (!res || !res.ok) {
-      throw new Error((res && res.error) || 'Background download failed');
+      throw new Error((res && res.error) || 'Background save failed');
     }
     return res;
   }
