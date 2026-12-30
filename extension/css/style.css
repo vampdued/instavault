@@ -62,6 +62,7 @@
   --iv-card: #FFFFFF;
   --iv-card-fg: #0F141A;
   --iv-popover: #F3F5F8;
+  --iv-menu-bg: #FFFFFF;
   --iv-popover-fg: #0F141A;
   --iv-muted: #F3F5F8;
   --iv-muted-fg: #596373;
@@ -98,12 +99,12 @@
   --iv-progress-track-done: rgba(4, 120, 87, 0.18);
   --iv-backdrop: rgba(15, 20, 26, 0.45);
 
-  /* Dual-rim media checkbox tokens (legible on pure-white, dark, and blue tiles) */
-  --iv-media-check-bg: rgba(15, 20, 26, 0.58);
-  --iv-media-check-bg-hover: rgba(15, 20, 26, 0.78);
-  --iv-media-check-border: rgba(255, 255, 255, 0.94);
-  --iv-media-check-rim: rgba(0, 0, 0, 0.52);
-  --iv-media-check-checked-rim: rgba(255, 255, 255, 0.88);
+  /* Dual-rim media checkbox tokens (matches Stitch 04: bg-background/70, ring-background/90, border-on-primary/85) */
+  --iv-media-check-bg: rgba(12, 16, 20, 0.7);
+  --iv-media-check-bg-hover: rgba(22, 26, 31, 0.85);
+  --iv-media-check-border: rgba(255, 255, 255, 0.85);
+  --iv-media-check-rim: rgba(12, 16, 20, 0.9);
+  --iv-media-check-checked-rim: rgba(255, 255, 255, 0.85);
 
   /* Option A minimal flat shadows */
   --iv-shadow-xs: none;
@@ -128,6 +129,7 @@ body._a83e {
   --iv-card: #161A1F;
   --iv-card-fg: #F5F7FA;
   --iv-popover: #1E2228;
+  --iv-menu-bg: #1E2228;
   --iv-popover-fg: #F5F7FA;
   --iv-muted: #23272D;
   --iv-muted-fg: #9EA7B5;
@@ -578,7 +580,7 @@ body._a83e {
 
 .iv-daemon-chip.iv-is-offline {
   background: var(--iv-muted);
-  color: var(--iv-destructive-text);
+  color: var(--iv-fg);
 }
 
 .iv-drawer-header-actions {
@@ -689,7 +691,7 @@ body._a83e {
   background: var(--iv-accent);
 }
 
-/* Recessed Segmented Tabs (4px radii, border + underline shape for WCAG 1.4.1) */
+/* Recessed Segmented Tabs (Option A flat bordered active tab, matches Stitch 01/03/12/13) */
 .iv-seg-tabs {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -732,15 +734,6 @@ body._a83e {
   background: var(--iv-tab-active-bg);
   color: var(--iv-fg);
   border-color: var(--iv-border);
-}
-
-.iv-seg-tab[aria-selected="true"]::after,
-.iv-seg-tab.active::after {
-  content: "";
-  position: absolute;
-  inset: auto 8px 0;
-  border-bottom: 2px solid var(--iv-accent-brand);
-  pointer-events: none;
 }
 
 .iv-seg-tab:disabled {
@@ -1265,10 +1258,10 @@ body._a83e {
   border-radius: var(--iv-r-sm);
   border: 1.5px solid var(--iv-media-check-border);
   background: var(--iv-media-check-bg);
-  box-shadow: 0 0 0 1px var(--iv-media-check-rim), var(--iv-shadow-sm);
+  box-shadow: 0 0 0 2px var(--iv-media-check-rim), var(--iv-shadow-sm);
   color: var(--iv-primary-fg);
-  transition: transform 100ms ease, background-color 120ms ease, border-color 120ms ease,
-    box-shadow 120ms ease;
+  transition: transform 120ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out,
+    box-shadow 150ms ease-out;
 }
 
 .mdfi-checkbox-container:hover .mdfi-checkbox-checkmark {
@@ -1277,18 +1270,20 @@ body._a83e {
 }
 
 .mdfi-checkbox-container input:focus-visible ~ .mdfi-checkbox-checkmark {
-  box-shadow: 0 0 0 2px var(--iv-media-check-border), 0 0 0 4.5px var(--iv-ring);
+  outline: 2px solid var(--iv-ring);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--iv-media-check-rim), var(--iv-shadow-sm);
 }
 
 .mdfi-checkbox-container input:checked ~ .mdfi-checkbox-checkmark {
-  background: var(--iv-primary);
-  border-color: var(--iv-primary);
-  box-shadow: 0 0 0 1.5px var(--iv-media-check-checked-rim), var(--iv-shadow-sm);
+  background: var(--iv-accent-brand);
+  border-color: var(--iv-media-check-checked-rim);
+  box-shadow: 0 0 0 2px var(--iv-media-check-rim), var(--iv-shadow-sm);
 }
 
 .mdfi-checkbox-container input:checked:hover ~ .mdfi-checkbox-checkmark {
-  background: var(--iv-primary-hover);
-  border-color: var(--iv-primary-hover);
+  background: var(--iv-primary);
+  border-color: var(--iv-primary-fg);
 }
 
 /* Ghost checkmark on hover + crisp white checkmark when checked */
@@ -1299,11 +1294,11 @@ body._a83e {
   height: 9px;
   margin-top: -2px;
   border: solid #FFFFFF;
-  border-width: 0 2.2px 2.2px 0;
+  border-width: 0 2px 2px 0;
   transform: rotate(45deg) scale(0.75);
   opacity: 0;
   box-sizing: border-box;
-  transition: opacity 100ms ease, transform 100ms ease;
+  transition: opacity 120ms ease-out, transform 120ms ease-out;
 }
 
 .mdfi-checkbox-container:hover input:not(:checked) ~ .mdfi-checkbox-checkmark::after {
@@ -1322,7 +1317,7 @@ body._a83e {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  box-shadow: inset 0 0 0 2px var(--iv-primary);
+  box-shadow: inset 0 0 0 2px var(--iv-accent-brand);
   pointer-events: none;
   z-index: 5;
 }
@@ -1959,63 +1954,217 @@ progress.mdfi-dialog-progress-full-base::-webkit-progress-value {
 }
 
 /* ==========================================================================
-   7. Story Action Bar (concentric 12px − 4px = 8px) & Standalone Post Button
+   7. Stories / Highlights Card-Anchored Dock & /p/, /reel/ Split/Fallback Bar
+      Option A Sharp Flat: 4px radii, opaque surfaces, 1px hairline borders
    ========================================================================== */
 .iv-story-bar {
   position: fixed;
-  top: 14px;
-  right: 76px;
-  left: auto;
-  bottom: auto;
+  top: auto;
+  right: auto;
+  left: 50%;
+  bottom: 24px;
   z-index: 2147483640;
   display: inline-flex;
   flex-direction: row;
   align-items: center;
-  gap: 4px;
-  padding: 4px;
-  border-radius: calc(var(--iv-r-md) + 4px);
-  background: var(--iv-card);
-  border: 1px solid var(--iv-border);
+  gap: 6px;
+  padding: 6px;
+  box-sizing: border-box;
+  border-radius: var(--iv-r-sm);
+  background: var(--iv-menu-bg);
+  border: 1px solid var(--iv-input);
   box-shadow: var(--iv-shadow-md);
   color-scheme: var(--iv-color-scheme);
+  font-family: var(--iv-font-sans);
   pointer-events: auto;
   flex-wrap: nowrap;
-  max-width: calc(100vw - 24px);
+  max-width: calc(100vw - 32px);
+}
+
+.iv-story-bar *,
+.iv-story-bar *::before,
+.iv-story-bar *::after,
+.iv-post-bar *,
+.iv-post-bar *::before,
+.iv-post-bar *::after {
+  box-sizing: border-box;
+}
+
+.iv-story-bar[hidden],
+.iv-post-bar[hidden] {
+  display: none;
+}
+
+.iv-story-primary-group {
+  display: inline-flex;
+  align-items: stretch;
+  border-radius: var(--iv-r-sm);
+  border: 1px solid var(--iv-primary-hover);
+  flex-shrink: 0;
+}
+
+.iv-story-primary-group .iv-story-save-btn {
+  border-radius: calc(var(--iv-r-sm) - 1px);
+  border: none;
+}
+
+.iv-story-primary-group > button:focus-visible {
+  position: relative;
+  z-index: 2;
+}
+
+.iv-story-caret-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 32px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-left: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 0 calc(var(--iv-r-sm) - 1px) calc(var(--iv-r-sm) - 1px) 0;
+  background: var(--iv-primary);
+  color: var(--iv-primary-fg);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 150ms ease-out;
+}
+
+.iv-story-caret-btn:hover {
+  background: var(--iv-primary-hover);
+}
+
+.iv-story-bar .iv-story-sec-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .iv-bar-sep {
   width: 1px;
-  height: 16px;
+  height: 20px;
   margin: 0;
   background: var(--iv-border);
   flex-shrink: 0;
 }
 
-@media (min-width: 901px) and (max-width: 1320px) {
+.iv-story-lbl-short {
+  display: none;
+}
+
+.iv-story-bar .mdfi-stories-btn-base.iv-story-sec-btn {
+  background: var(--iv-muted);
+  border-color: var(--iv-border);
+  color: var(--iv-fg);
+}
+
+.iv-story-bar .mdfi-stories-btn-base.iv-story-sec-btn:hover {
+  background: var(--iv-accent);
+  border-color: var(--iv-input);
+  color: var(--iv-accent-fg);
+}
+
+/* Shared Upward Popover Menu (Post Carousel Split-Button & Narrow Story Dock) */
+.iv-split-menu {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  right: 0;
+  z-index: 2147483642;
+  min-width: 196px;
+  padding: 4px;
+  border-radius: var(--iv-r-sm);
+  background: var(--iv-menu-bg);
+  border: 1px solid var(--iv-input);
+  box-shadow: var(--iv-shadow-md);
+  color-scheme: var(--iv-color-scheme);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.iv-story-bar .iv-split-menu {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  min-width: 224px;
+}
+
+.iv-split-menu[hidden] {
+  display: none;
+}
+
+.iv-split-menu-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 32px;
+  padding: 0 10px;
+  margin: 0;
+  border: none;
+  border-radius: var(--iv-r-sm);
+  background: transparent;
+  color: var(--iv-popover-fg);
+  font-family: var(--iv-font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms ease-out;
+}
+
+.iv-split-menu-item:hover,
+.iv-split-menu-item:focus-visible {
+  background: var(--iv-accent);
+  color: var(--iv-accent-fg);
+}
+
+.iv-split-menu-item-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.iv-split-menu-ico {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: var(--iv-muted-fg);
+}
+
+.iv-split-menu-item[data-scope="slide"] .iv-split-menu-ico {
+  color: var(--iv-accent-brand);
+}
+
+/* Narrow Desktop Stories/Highlights Dock (768px - 1279px): Collapsed "Save slide ▾" */
+@media (min-width: 768px) and (max-width: 1279px) {
   .iv-story-bar {
-    top: 64px;
-    right: 16px;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 3px;
-    padding: 5px;
-    border-radius: calc(var(--iv-r-md) + 5px);
+    padding: 4px;
+    gap: 0;
   }
 
-  .iv-story-bar .mdfi-stories-btn-base {
-    justify-content: flex-start;
-    padding: 0 10px;
+  .iv-story-bar .iv-bar-sep,
+  .iv-story-bar .iv-story-sec-group {
+    display: none;
   }
 
-  .iv-story-bar .iv-bar-sep {
-    width: 100%;
-    height: 1px;
-    margin: 2px 0;
+  .iv-story-bar .iv-story-caret-btn {
+    display: inline-flex;
+  }
+
+  .iv-story-primary-group .iv-story-save-btn {
+    border-radius: calc(var(--iv-r-sm) - 1px) 0 0 calc(var(--iv-r-sm) - 1px);
   }
 }
 
 /* Single Post/Reel action button — dynamically anchored left of IG's Bookmark icon
-   (falls back to top-left of the post media frame, never covering "Add a comment...") */
+   (falls back to top-right INSIDE the media frame, clear of mute and center play/pause) */
 .iv-post-bar {
   position: fixed;
   top: 14px;
@@ -2028,10 +2177,56 @@ progress.mdfi-dialog-progress-full-base::-webkit-progress-value {
   border: none;
   box-shadow: none;
   pointer-events: auto;
+  color-scheme: var(--iv-color-scheme);
+  font-family: var(--iv-font-sans);
 }
 
-.iv-post-bar[hidden] {
+.iv-post-split-group {
+  display: inline-flex;
+  align-items: stretch;
+  border-radius: var(--iv-r-sm);
+  border: 1px solid var(--iv-primary-hover);
+  box-shadow: var(--iv-shadow-xs);
+}
+
+.iv-post-split-group > button:focus-visible {
+  position: relative;
+  z-index: 2;
+}
+
+.iv-post-caret-btn {
   display: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 32px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-left: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 0 calc(var(--iv-r-sm) - 1px) calc(var(--iv-r-sm) - 1px) 0;
+  background: var(--iv-primary);
+  color: var(--iv-primary-fg);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 150ms ease-out;
+}
+
+.iv-post-caret-btn:hover {
+  background: var(--iv-primary-hover);
+}
+
+.iv-post-bar.iv-is-carousel .iv-post-caret-btn {
+  display: inline-flex;
+}
+
+.iv-post-bar.iv-is-carousel .iv-post-save-btn {
+  border-radius: calc(var(--iv-r-sm) - 1px) 0 0 calc(var(--iv-r-sm) - 1px);
+}
+
+.iv-post-bar.iv-post-bar-compact .iv-post-caret-btn {
+  width: 24px;
+  height: 28px;
 }
 
 .mdfi-stories-btn-base {
@@ -2042,17 +2237,17 @@ progress.mdfi-dialog-progress-full-base::-webkit-progress-value {
   height: 32px;
   padding: 0 11px;
   margin: 0;
-  border-radius: var(--iv-r-md);
+  border-radius: var(--iv-r-sm);
   border: 1px solid transparent;
   background: transparent;
   color: var(--iv-fg);
   font-family: var(--iv-font-sans);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 120ms ease, color 120ms ease;
+  transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out;
 }
 
 .mdfi-stories-btn-base:hover {
@@ -2064,7 +2259,6 @@ progress.mdfi-dialog-progress-full-base::-webkit-progress-value {
   background: var(--iv-primary);
   border-color: transparent;
   color: var(--iv-primary-fg);
-  box-shadow: var(--iv-shadow-xs);
 }
 
 .mdfi-stories-btn-base.iv-btn-primary:hover {
@@ -2073,20 +2267,52 @@ progress.mdfi-dialog-progress-full-base::-webkit-progress-value {
 }
 
 .iv-post-save-btn {
-  height: 34px;
-  padding: 0 12px;
-  box-shadow: var(--iv-shadow-md);
+  height: 32px;
+  padding: 0 10px;
+  border-radius: calc(var(--iv-r-sm) - 1px);
+  border: none;
 }
 
 .iv-post-bar.iv-post-bar-inline .iv-post-save-btn {
-  height: 30px;
+  height: 32px;
   padding: 0 10px;
-  font-size: 12.5px;
-  box-shadow: var(--iv-shadow-xs);
+  font-size: 12px;
 }
 
 .iv-post-bar.iv-post-bar-compact .iv-post-save-btn {
-  padding: 0 9px;
+  height: 28px;
+  padding: 0 8px;
+}
+
+/* Fallback floating pill anchored top-right inside media frame (Option A opaque card) */
+.iv-post-bar.iv-post-bar-fallback .iv-post-split-group {
+  border: 1px solid var(--iv-input);
+  box-shadow: var(--iv-shadow-sm);
+  background: var(--iv-card);
+}
+
+.iv-post-bar.iv-post-bar-fallback .iv-post-save-btn {
+  background: var(--iv-card);
+  color: var(--iv-fg);
+}
+
+.iv-post-bar.iv-post-bar-fallback .iv-post-save-btn:hover {
+  background: var(--iv-accent);
+  color: var(--iv-accent-fg);
+}
+
+.iv-post-bar.iv-post-bar-fallback .mdfi-stories-btn-icon {
+  color: var(--iv-accent-brand);
+}
+
+.iv-post-bar.iv-post-bar-fallback .iv-post-caret-btn {
+  background: var(--iv-card);
+  color: var(--iv-fg);
+  border-left-color: var(--iv-border);
+}
+
+.iv-post-bar.iv-post-bar-fallback .iv-post-caret-btn:hover {
+  background: var(--iv-accent);
 }
 
 .mdfi-stories-btn-icon {
@@ -2102,21 +2328,6 @@ progress.mdfi-dialog-progress-full-base::-webkit-progress-value {
 /* ==========================================================================
    8. Responsive Breakpoints & Coarse Pointer Targets
    ========================================================================== */
-@media (max-width: 900px) {
-  .iv-story-bar {
-    top: auto;
-    right: auto;
-    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
-    left: 50%;
-    transform: translateX(-50%);
-    flex-direction: row;
-    align-items: center;
-    gap: 4px;
-    padding: 4px;
-    overflow-x: auto;
-  }
-}
-
 @media (max-width: 767px) {
   .iv-launcher-dock {
     top: auto;
@@ -2149,6 +2360,16 @@ progress.mdfi-dialog-progress-full-base::-webkit-progress-value {
     height: 44px;
   }
 
+  .iv-launcher-dock.iv-launcher-tucked:not(.iv-drawer-open) .iv-launcher-icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* Lift tucked launcher above mobile Stories dock so zero overlap */
+  .iv-launcher-dock.iv-launcher-tucked.iv-launcher-above-story:not(.iv-drawer-open) {
+    bottom: calc(124px + env(safe-area-inset-bottom, 0px));
+  }
+
   .mdfi-new-menu-div-base,
   .mdfi-new-menu-div-base.iv-edge-drawer,
   dialog.mdfi-settings-menu-base,
@@ -2178,14 +2399,64 @@ progress.mdfi-dialog-progress-full-base::-webkit-progress-value {
     transform: translateY(0);
   }
 
+  /* Mobile Stories/Highlights compact 3-column dock above native reply bar */
   .iv-story-bar {
     top: auto;
-    left: 10px;
-    right: 56px;
-    bottom: calc(62px + env(safe-area-inset-bottom, 0px));
+    left: 12px;
+    right: 12px;
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
     transform: none;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px;
+    width: auto;
     max-width: none;
-    overflow-x: auto;
+  }
+
+  .iv-story-bar .iv-story-primary-group {
+    border: none;
+    min-width: 0;
+  }
+
+  .iv-story-bar .iv-story-primary-group .iv-story-save-btn {
+    width: 100%;
+    border-radius: var(--iv-r-sm);
+  }
+
+  .iv-story-bar .iv-story-caret-btn,
+  .iv-story-bar .iv-bar-sep,
+  .iv-story-bar .iv-split-menu {
+    display: none !important;
+  }
+
+  .iv-story-bar .iv-story-sec-group {
+    display: contents;
+  }
+
+  .iv-story-bar .mdfi-stories-btn-base {
+    min-height: 40px;
+    height: 40px;
+    padding: 0 6px;
+    font-size: 11px;
+    width: 100%;
+  }
+
+  .iv-story-bar .iv-story-lbl-full {
+    display: none;
+  }
+
+  .iv-story-bar .iv-story-lbl-short {
+    display: inline;
+  }
+
+  .iv-post-bar.iv-post-bar-fallback .iv-post-save-btn {
+    min-height: 40px;
+  }
+
+  .iv-post-bar.iv-post-bar-fallback .iv-post-caret-btn {
+    height: auto;
+    min-height: 40px;
   }
 }
 
@@ -2212,10 +2483,15 @@ progress.mdfi-dialog-progress-full-base::-webkit-progress-value {
   .mdfi-btn-download,
   .iv-alert-retry,
   .mdfi-stories-btn-base,
+  .iv-story-caret-btn,
+  .iv-post-caret-btn,
+  .iv-split-menu-item,
   .mdfi-dialog-cancel-base,
   .iv-dropdown-trigger,
   .mdfi-settings-control .cancel,
   .mdfi-settings-control .save { min-height: 40px; }
+  .iv-post-caret-btn,
+  .iv-story-caret-btn { width: 36px; height: 40px; }
   .iv-btn-group { height: 42px; }
   .iv-ps-btn.iv-btn-step { width: 40px; height: 100%; min-height: 0; position: relative; }
   .iv-ps-btn.iv-btn-step::before { content: ""; position: absolute; inset: -1px -1px; }
@@ -2251,7 +2527,11 @@ progress.mdfi-dialog-progress-full-base::-webkit-progress-value {
   .mdfi-settings-menu-base,
   .mdfi-dialog-base,
   .iv-story-bar,
-  .iv-post-save-btn,
+  .iv-story-primary-group,
+  .iv-story-bar .iv-story-primary-group,
+  .iv-story-bar .mdfi-stories-btn-base,
+  .iv-post-split-group,
+  .iv-split-menu,
   .mdfi-btn-download,
   .iv-ps-btn,
   .iv-btn-group,
@@ -2259,6 +2539,11 @@ progress.mdfi-dialog-progress-full-base::-webkit-progress-value {
   .iv-ps-num,
   .iv-inline-alert {
     border: 1px solid CanvasText;
+  }
+
+  .iv-story-caret-btn,
+  .iv-post-caret-btn {
+    border-left-color: CanvasText;
   }
 
   .iv-daemon-dot {
@@ -2280,11 +2565,6 @@ progress.mdfi-dialog-progress-full-base::-webkit-progress-value {
   .iv-seg-tab[aria-selected="true"] {
     background: Highlight;
     color: HighlightText;
-  }
-
-  .iv-seg-tab[aria-selected="true"]::after,
-  .iv-seg-tab.active::after {
-    border-bottom-color: HighlightText;
   }
 
   .mdfi-checkbox-container input:checked ~ .mdfi-checkbox-checkmark {
@@ -2314,6 +2594,9 @@ progress.mdfi-dialog-progress-full-base::-webkit-progress-value {
   .iv-switch::after,
   .mdfi-btn-download,
   .mdfi-stories-btn-base,
+  .iv-story-caret-btn,
+  .iv-post-caret-btn,
+  .iv-split-menu-item,
   .mdfi-dialog-base,
   .mdfi-interceptor-loader-base,
   progress.mdfi-dialog-progress-full-base::-webkit-progress-value,

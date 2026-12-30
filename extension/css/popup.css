@@ -696,7 +696,6 @@ progress.storage-track {
   border: none;
   border-radius: var(--radius-full);
   background-color: var(--bg-track);
-  box-shadow: inset 0 0 0 1px var(--border-outline);
   overflow: hidden;
 }
 

@@ -96,9 +96,9 @@ test('popup.css enforces Option A 4px radii, auto-height, and shape-coded status
   assert.match(popupCss, /\.vault-popup\.is-editing-server\s+#offlineView/s);
 });
 
-test('style.css uses WCAG AA destructive text token on offline chip and popup.js validates HTTP(S) URLs', () => {
+test('style.css matches Stitch status chip text token and popup.js validates HTTP(S) URLs', () => {
   const styleCss = read('css/style.css');
-  assert.match(styleCss, /\.iv-daemon-chip\.iv-is-offline\s*\{[^}]*color:\s*var\(--iv-destructive-text\)/s);
+  assert.match(styleCss, /\.iv-daemon-chip\.iv-is-offline\s*\{[^}]*color:\s*var\(--iv-fg\)/s);
   const popupJs = read('js/popup.js');
   assert.match(popupJs, /parsed\.protocol !== 'http:' && parsed\.protocol !== 'https:'/);
   assert.match(popupJs, /u\.protocol === 'https:' \? ':443' : ':80'/);
@@ -130,4 +130,48 @@ test('Phase 2 launcher is bottom-left, drawer uses min-height 382px + CSS Grid s
   assert.match(styleCss, /\.iv-toggle-row \.iv-switch::before\s*\{[^}]*inset:\s*-11px -4px;/s, 'coarse-pointer switch must extend hit target to 42x40px (border-box padding offset)');
   assert.match(styleCss, /@media \(min-width: 768px\) and \(pointer: fine\)/, 'desktop launcher expansion must be scoped to fine-pointer >= 768px');
   assert.match(appJs, /applyBulkCheckboxState\(boxes, checked, clearAll\)/, 'buildPowerSelectBar must forward clearAll');
+  assert.doesNotMatch(styleCss, /\.iv-seg-tab\[aria-selected="true"\]::after/, 'active segmented tab must match Stitch flat bordered pill (no blue underline)');
+});
+
+test('Phase 3 checkboxes, /p/ carousel split-button, /reel/ top-right fallback, and Stories docks match Stitch', () => {
+  const styleCss = read('css/style.css');
+  const appJs = read('js/app.js');
+  const popupCss = read('css/popup.css');
+
+  // Popup progress bar track matches Stitch 10/18 (no inset outline shadow)
+  assert.doesNotMatch(popupCss, /progress\.storage-track\s*\{[^}]*box-shadow:/s, 'popup storage track should match Stitch flat borderless well');
+
+  // Dual-rim checkboxes match Stitch 04 tokens and spec sizing
+  assert.match(styleCss, /--iv-media-check-bg:\s*rgba\(12,\s*16,\s*20,\s*0\.7\);/);
+  assert.match(styleCss, /--iv-media-check-rim:\s*rgba\(12,\s*16,\s*20,\s*0\.9\);/);
+  assert.match(styleCss, /\.mdfi-checkbox-container\s*\{[^}]*width:\s*34px;[^}]*height:\s*34px;/s);
+  assert.match(styleCss, /\.mdfi-checkbox-container \.mdfi-checkbox-checkmark\s*\{[^}]*width:\s*22px;[^}]*height:\s*22px;/s);
+
+  // /p/ carousel split-button and /reel/ top-right fallback inside media frame
+  assert.match(appJs, /This slide \(/, '/p/ split menu must offer This slide option');
+  assert.match(appJs, /All slides/, '/p/ split menu must offer All slides option');
+  assert.match(appJs, /best\.right - barW - 12/, '/reel/ fallback pill must anchor top-right inside media frame');
+  assert.match(appJs, /showCarousel = info\.isCarousel && getCurrentRoute\(\)\.type !== "reel"/, 'only /p/ carousels show split caret');
+  assert.match(styleCss, /\.iv-post-bar\.iv-post-bar-fallback \.iv-post-save-btn\s*\{[^}]*background:\s*var\(--iv-card\);/s);
+
+  // /stories/ & /highlights/ card-anchored dock, 768-1279px split popover, mobile 3-col 40px dock
+  assert.match(appJs, /static positionStoryBar\(bar\)/, 'story dock must dynamically track active 9:16 card');
+  assert.match(appJs, /iv-launcher-above-story/, 'tucked mobile launcher must lift above story dock');
+  assert.match(styleCss, /@media \(min-width: 768px\) and \(max-width: 1279px\)\s*\{[^}]*\.iv-story-bar/s);
+  assert.match(styleCss, /\.iv-story-bar \.iv-split-menu\s*\{[^}]*min-width:\s*224px;/s);
+  assert.match(styleCss, /\.iv-story-bar \.mdfi-stories-btn-base\s*\{[^}]*min-height:\s*40px;/s);
+  assert.match(styleCss, /grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\);/);
+
+  // Ultra-critic Round 1 fixes (no clipped focus rings, Home Feed rim, DOM slide index fallback, Stitch Light menu bg)
+  assert.doesNotMatch(styleCss, /\.iv-story-primary-group\s*\{[^}]*overflow:\s*hidden/s, 'story split group must not clip :focus-visible outline');
+  assert.doesNotMatch(styleCss, /\.iv-post-split-group\s*\{[^}]*overflow:\s*hidden/s, 'post split group must not clip :focus-visible outline');
+  assert.match(styleCss, /\.mdfi-checkbox-container input:checked ~ \.mdfi-checkbox-checkmark\s*\{[^}]*background:\s*var\(--iv-accent-brand\);/s, 'checked checkbox fill must use --iv-accent-brand');
+  assert.match(styleCss, /\.iv-split-menu\s*\{[^}]*background:\s*var\(--iv-menu-bg\);/s, 'split menu must use --iv-menu-bg (#1E2228 dark / #FFFFFF light matching Stitch 05/07/14/15)');
+  assert.match(styleCss, /--iv-menu-bg:\s*#FFFFFF;/);
+  assert.match(styleCss, /--iv-menu-bg:\s*#1E2228;/);
+  assert.match(appJs, /static findSlideCounterBadge\(scope\)/, 'badge detection must exclude comments/lists/paragraphs');
+  assert.match(styleCss, /\.iv-post-bar\.iv-post-bar-fallback \.iv-post-caret-btn\s*\{[^}]*min-height:\s*40px;/s, 'mobile fallback caret must match 40px save button');
+  assert.doesNotMatch(appJs, /host\.closest && host\.closest\("article"\)/, 'syncTileCheckedState must allow media frame inside <article>');
+  assert.match(appJs, /getCurrentSlideIndex\(scope = null\)/, 'getCurrentSlideIndex must accept scope for DOM fallback');
+  assert.match(appJs, /postMediaInFlight/, 'post media cache must deduplicate in-flight requests');
 });

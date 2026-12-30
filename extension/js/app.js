@@ -2045,10 +2045,12 @@
           const dock = dockEl || document.querySelector(".iv-launcher-dock");
           if (!dock) return;
           const r = getCurrentRoute();
+          const isStoryRoute = Boolean(r && (r.type === "story" || r.type === "highlight"));
           const isModalRoute = Boolean(
-            r && (r.type === "post" || r.type === "reel" || r.type === "story" || r.type === "highlight"),
+            r && (r.type === "post" || r.type === "reel" || isStoryRoute),
           );
           dock.classList.toggle("iv-launcher-tucked", isModalRoute);
+          dock.classList.toggle("iv-launcher-above-story", isStoryRoute);
         }
         static async refreshDaemonStatus() {
           let online = false;
@@ -2923,9 +2925,132 @@
             c.Et(chrome.i18n.getMessage("dwErr"));
           }
         }
+        static storyBarCleanup = null;
         static removeStoryBar() {
+          if (E.storyBarCleanup) {
+            E.storyBarCleanup();
+            E.storyBarCleanup = null;
+          }
           const bar = document.querySelector(".iv-story-bar");
           if (bar) bar.remove();
+        }
+        static postMediaCache = new Map();
+        static postMediaInFlight = new Map();
+        static findSlideCounterBadge(scope) {
+          if (!scope) return null;
+          const badges = scope.querySelectorAll("span, div");
+          for (const el of badges) {
+            if (el.children.length > 0) continue;
+            if (el.closest && el.closest("ul, p, a, time, form, header, h1, h2, h3, li, [role='comment']")) continue;
+            const txt = (el.textContent || "").trim();
+            const m = txt.match(/^(\d{1,2})\s*\/\s*(\d{1,2})$/);
+            if (!m) continue;
+            const idx = parseInt(m[1], 10);
+            const total = parseInt(m[2], 10);
+            if (idx < 1 || total < 2 || idx > total) continue;
+            const r = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+            if (r && (r.width === 0 || r.height === 0 || r.width > 90 || r.height > 40)) continue;
+            return { el, idx, total, rect: r };
+          }
+          return null;
+        }
+        static getCurrentSlideIndex(scope = null) {
+          try {
+            const raw = new URLSearchParams(location.search).get("img_index");
+            const parsed = parseInt(raw, 10);
+            if (Number.isFinite(parsed) && parsed >= 1) return parsed;
+          } catch (_) {}
+          if (scope) {
+            const badge = E.findSlideCounterBadge(scope);
+            if (badge) return badge.idx;
+            // Fallback 2: active Instagram carousel dot (div._acnb)
+            const dots = Array.from(scope.querySelectorAll("div._acnb"));
+            if (dots.length > 1) {
+              let bestIdx = -1;
+              let bestScore = -1;
+              for (let k = 0; k < dots.length; k++) {
+                const cs = window.getComputedStyle(dots[k]);
+                const op = parseFloat(cs.opacity);
+                const alpha = Number.isFinite(op) ? op : 1;
+                const bg = cs.backgroundColor || "";
+                const bgMatch = bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+                const bgA = bgMatch && bgMatch[4] !== undefined ? parseFloat(bgMatch[4]) : 1;
+                const blueBoost = bgMatch && Number(bgMatch[3]) > Number(bgMatch[1]) + 30 ? 0.5 : 0;
+                const score = alpha * bgA + blueBoost;
+                if (score > bestScore + 0.05) {
+                  bestScore = score;
+                  bestIdx = k;
+                }
+              }
+              if (bestIdx >= 0) return bestIdx + 1;
+            }
+          }
+          return 1;
+        }
+        static getPostCacheKey(shortcode) {
+          return `${shortcode}:${f.Ut ? 1 : 0}:${R.Lt() || ""}:${getCurrentRoute().type || ""}`;
+        }
+        static getCarouselDomInfo(scope, shortcode) {
+          const cacheKey = shortcode ? E.getPostCacheKey(shortcode) : null;
+          const cached = cacheKey ? E.postMediaCache.get(cacheKey) : null;
+          let slideCount = cached ? cached.slideCount : 0;
+          let hasCarouselControls = false;
+          let hasUrlIdx = false;
+          try {
+            hasUrlIdx = new URLSearchParams(location.search).has("img_index");
+          } catch (_) {}
+          if (scope) {
+            const nextSlideBtn = scope.querySelector(
+              'button[aria-label="Next"], button[aria-label="Go Back"], button[aria-label*="Next slide" i], button[aria-label*="Previous slide" i]',
+            );
+            if (nextSlideBtn) hasCarouselControls = true;
+            if (!slideCount) {
+              const dots = scope.querySelectorAll("div._acnb");
+              if (dots && dots.length > 1) {
+                slideCount = dots.length;
+                hasCarouselControls = true;
+              }
+            }
+            if (!slideCount) {
+              const badge = E.findSlideCounterBadge(scope);
+              if (badge) {
+                slideCount = badge.total;
+                hasCarouselControls = true;
+              }
+            }
+          }
+          const isCarousel = Boolean(hasUrlIdx || hasCarouselControls || slideCount > 1);
+          return {
+            isCarousel,
+            slideIndex: E.getCurrentSlideIndex(scope),
+            slideCount: slideCount || 0,
+          };
+        }
+        static fetchPostMediaCached(shortcode) {
+          const cacheKey = E.getPostCacheKey(shortcode);
+          const cached = E.postMediaCache.get(cacheKey);
+          if (cached && Date.now() - cached.ts < 60000) return Promise.resolve(cached);
+          const inflight = E.postMediaInFlight.get(cacheKey);
+          if (inflight) return inflight;
+          const p = (async () => {
+            try {
+              const items = await B.Ht(shortcode);
+              if (!items || items.err || !items.length) return { items, slideCount: 0 };
+              items.sort(compareByTakenAtDesc);
+              const nonThumbs = items.filter((it) => !it.isThumb);
+              const entry = { items, slideCount: nonThumbs.length, ts: Date.now() };
+              E.postMediaCache.set(cacheKey, entry);
+              if (E.postMediaCache.size > 20) {
+                const oldestKey = E.postMediaCache.keys().next().value;
+                E.postMediaCache.delete(oldestKey);
+              }
+              return entry;
+            } finally {
+              E.postMediaInFlight.delete(cacheKey);
+            }
+          })();
+          E.postMediaInFlight.set(cacheKey, p);
+          return p;
         }
         static postShortcode() {
           const route = getCurrentRoute();
@@ -2938,18 +3063,41 @@
           const btn = bar.querySelector(".iv-post-save-btn");
           if (btn) btn.setAttribute("aria-label", text);
         }
+        static syncPostBarMenuLabels(bar, scope) {
+          const shortcode = bar.dataset.shortcode || E.postShortcode();
+          const info = E.getCarouselDomInfo(scope, shortcode);
+          const showCarousel = info.isCarousel && getCurrentRoute().type !== "reel";
+          bar.classList.toggle("iv-is-carousel", showCarousel);
+          const caretBtn = bar.querySelector(".iv-post-caret-btn");
+          const menu = bar.querySelector(".iv-split-menu");
+          if (!showCarousel) {
+            if (menu && !menu.hidden) {
+              menu.hidden = true;
+              if (caretBtn) caretBtn.setAttribute("aria-expanded", "false");
+            }
+            return;
+          }
+          const curIdx = info.slideCount > 0 ? Math.min(info.slideIndex, info.slideCount) : info.slideIndex;
+          const slideLbl = bar.querySelector("[data-scope='slide'] .iv-split-item-lbl");
+          const allLbl = bar.querySelector("[data-scope='all'] .iv-split-item-lbl");
+          if (slideLbl) {
+            slideLbl.textContent =
+              info.slideCount > 1
+                ? `This slide (${curIdx} / ${info.slideCount})`
+                : `This slide (${curIdx})`;
+          }
+          if (allLbl) {
+            allLbl.textContent =
+              info.slideCount > 1 ? `All slides (${info.slideCount})` : "All slides";
+          }
+        }
         static applyPostBarPos(bar, left, top) {
           const lx = `${Math.round(left)}px`;
           const ty = `${Math.round(top)}px`;
           if (bar.style.left !== lx) bar.style.left = lx;
           if (bar.style.top !== ty) bar.style.top = ty;
         }
-        static positionPostBar(bar) {
-          if (!bar || !bar.isConnected) return;
-          const vw = window.innerWidth || 1280;
-          const vh = window.innerHeight || 720;
-
-          // Prefer an actual post modal dialog (skip InstaVault dialogs and login popups with no post media/Save)
+        static getActivePostScope() {
           const dialogs = Array.from(document.querySelectorAll('[role="dialog"]')).filter((d) => {
             if (
               d.classList.contains("iv-edge-drawer") ||
@@ -2969,11 +3117,21 @@
             );
           });
           const activeDialog = dialogs.length ? dialogs[dialogs.length - 1] : null;
-          const scope =
+          return (
             activeDialog ||
             document.querySelector("main article") ||
             document.querySelector("main") ||
-            document.body;
+            document.body
+          );
+        }
+        static positionPostBar(bar) {
+          if (!bar || !bar.isConnected) return;
+          const vw = window.innerWidth || 1280;
+          const vh = window.innerHeight || 720;
+          const scope = E.getActivePostScope();
+          E.syncPostBarMenuLabels(bar, scope);
+          const isCarousel = bar.classList.contains("iv-is-carousel");
+          const caretW = isCarousel ? 28 : 0;
 
           let placed = false;
           if (scope) {
@@ -3000,16 +3158,17 @@
               }
               const availGap = br.left - leftClusterRight;
               const defaultLabel = getCurrentRoute().type === "reel" ? "Save reel" : "Save post";
-              if (availGap >= 76) {
-                const useCompact = availGap < 112;
+              if (availGap >= 76 + caretW) {
+                const useCompact = availGap < 120 + caretW;
+                bar.classList.remove("iv-post-bar-fallback");
                 bar.classList.add("iv-post-bar-inline");
                 bar.classList.toggle("iv-post-bar-compact", useCompact);
                 E.setPostBarLabel(bar, useCompact ? "Save" : defaultLabel);
                 bar.hidden = false;
                 const finalRect = bar.getBoundingClientRect();
-                const finalW = finalRect.width || (useCompact ? 64 : 92);
-                const finalH = finalRect.height || 30;
-                if (availGap >= finalW + 12) {
+                const finalW = finalRect.width || (useCompact ? 64 + caretW : 96 + caretW);
+                const finalH = finalRect.height || 32;
+                if (availGap >= finalW + 10) {
                   const left = Math.max(8, br.left - finalW - 10);
                   const top = Math.max(8, Math.min(vh - finalH - 8, br.top + (br.height - finalH) / 2));
                   E.applyPostBarPos(bar, left, top);
@@ -3022,15 +3181,16 @@
 
           if (!placed) {
             bar.classList.remove("iv-post-bar-inline", "iv-post-bar-compact");
+            bar.classList.add("iv-post-bar-fallback");
             E.setPostBarLabel(
               bar,
               getCurrentRoute().type === "reel" ? "Save reel" : "Save post",
             );
             bar.hidden = false;
             const barRect = bar.getBoundingClientRect();
-            const barW = barRect.width || 98;
-            const barH = barRect.height || 34;
-            let fallbackLeft = vw <= 767 ? 12 : 88;
+            const barW = barRect.width || 100 + caretW;
+            const barH = barRect.height || 32;
+            let fallbackLeft = Math.max(12, vw - barW - 60);
             let fallbackTop = 14;
             if (scope) {
               const mediaCandidates = Array.from(scope.querySelectorAll("video, img")).filter((el) => {
@@ -3042,7 +3202,6 @@
               let bestScore = -1;
               for (const el of mediaCandidates) {
                 const r = el.getBoundingClientRect();
-                // Prefer the visible stationary carousel viewport frame if inside a carousel
                 let frame = r;
                 const ul = el.closest && el.closest("ul");
                 if (ul && scope.contains(ul)) {
@@ -3067,17 +3226,34 @@
                 }
               }
               if (best) {
-                fallbackLeft = Math.max(12, Math.min(vw - barW - 60, best.left + 12));
-                fallbackTop = Math.max(12, Math.min(vh - barH - 72, best.top + 12));
+                // Top-right inside the media frame (clear of bottom-right mute, center play/pause, modal ×, and /p/ slide badge)
+                fallbackLeft = Math.max(12, Math.min(vw - barW - 12, best.right - barW - 12));
+                let rawTop = best.top + 12;
+                const nearModalClose = best.right > vw - 60 && rawTop < 68;
+                if (nearModalClose) rawTop = 68;
+                if (scope && isCarousel) {
+                  const badge = E.findSlideCounterBadge(scope);
+                  if (badge && badge.rect && badge.rect.right > best.right - 90 && badge.rect.top < best.top + 60) {
+                    rawTop = Math.max(rawTop, badge.rect.bottom + 8);
+                  }
+                }
+                fallbackTop = Math.max(12, Math.min(vh - barH - 72, rawTop));
               }
             }
             E.applyPostBarPos(bar, fallbackLeft, fallbackTop);
           }
         }
         static siPost(shortcode) {
+          const isReelRoute = getCurrentRoute().type === "reel";
+          const defaultLabel = isReelRoute ? "Save reel" : "Save post";
           const existing = document.querySelector(".iv-post-bar");
           if (existing) {
             if (existing.dataset.shortcode === shortcode) {
+              existing.setAttribute(
+                "aria-label",
+                isReelRoute ? "InstaVault reel actions" : "InstaVault post actions",
+              );
+              E.setPostBarLabel(existing, defaultLabel);
               E.positionPostBar(existing);
               return;
             }
@@ -3086,24 +3262,122 @@
           const bar = document.createElement("div");
           bar.className = "iv-post-bar";
           bar.setAttribute("role", "group");
-          bar.setAttribute("aria-label", "InstaVault post actions");
+          bar.setAttribute(
+            "aria-label",
+            isReelRoute ? "InstaVault reel actions" : "InstaVault post actions",
+          );
           bar.dataset.shortcode = shortcode || "";
+
+          const group = document.createElement("div");
+          group.className = "iv-post-split-group";
+
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "mdfi-stories-btn-base iv-btn-primary iv-post-save-btn";
-          const defaultLabel = getCurrentRoute().type === "reel" ? "Save reel" : "Save post";
           btn.setAttribute("aria-label", defaultLabel);
           const icon = document.createElement("span");
           icon.className = "mdfi-stories-btn-icon";
           icon.setAttribute("aria-hidden", "true");
-          icon.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`;
+          icon.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/><line x1="12" x2="12" y1="7" y2="13"/><line x1="15" x2="9" y1="10" y2="10"/></svg>`;
           const lbl = document.createElement("span");
           lbl.className = "iv-post-save-lbl";
           lbl.textContent = defaultLabel;
           btn.appendChild(icon);
           btn.appendChild(lbl);
-          btn.addEventListener("click", () => E.downloadCurrentPost());
-          bar.appendChild(btn);
+          btn.addEventListener("click", () => E.downloadCurrentPost("all"));
+
+          const caretBtn = document.createElement("button");
+          caretBtn.type = "button";
+          caretBtn.className = "iv-post-caret-btn";
+          caretBtn.setAttribute("aria-label", "More save options");
+          caretBtn.setAttribute("aria-haspopup", "menu");
+          caretBtn.setAttribute("aria-expanded", "false");
+          caretBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
+
+          const menu = document.createElement("div");
+          menu.className = "iv-split-menu";
+          menu.setAttribute("role", "menu");
+          menu.setAttribute("aria-label", "Save carousel options");
+          menu.hidden = true;
+          menu.innerHTML = `
+            <button type="button" role="menuitem" class="iv-split-menu-item" data-scope="slide">
+              <span class="iv-split-menu-item-left">
+                <svg class="iv-split-menu-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                <span class="iv-split-item-lbl">This slide (1)</span>
+              </span>
+            </button>
+            <button type="button" role="menuitem" class="iv-split-menu-item" data-scope="all">
+              <span class="iv-split-menu-item-left">
+                <svg class="iv-split-menu-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>
+                <span class="iv-split-item-lbl">All slides</span>
+              </span>
+            </button>
+          `;
+
+          const closeMenu = (restoreFocus = false) => {
+            if (menu.hidden) return;
+            menu.hidden = true;
+            caretBtn.setAttribute("aria-expanded", "false");
+            if (restoreFocus && caretBtn.isConnected) caretBtn.focus();
+          };
+          const openMenu = () => {
+            E.syncPostBarMenuLabels(bar, E.getActivePostScope());
+            menu.hidden = false;
+            caretBtn.setAttribute("aria-expanded", "true");
+            const firstItem = menu.querySelector('[role="menuitem"]');
+            if (firstItem) firstItem.focus();
+            if (shortcode) {
+              E.fetchPostMediaCached(shortcode)
+                .then(() => {
+                  if (bar.isConnected && !menu.hidden) {
+                    E.syncPostBarMenuLabels(bar, E.getActivePostScope());
+                  }
+                })
+                .catch(() => {});
+            }
+          };
+          caretBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            if (menu.hidden) openMenu();
+            else closeMenu(false);
+          });
+          menu.addEventListener("click", (ev) => {
+            const item = ev.target && ev.target.closest && ev.target.closest('[role="menuitem"]');
+            if (!item) return;
+            ev.stopPropagation();
+            const scopeMode = item.dataset.scope === "slide" ? "slide" : "all";
+            closeMenu(false);
+            E.downloadCurrentPost(scopeMode);
+          });
+          menu.addEventListener("keydown", (ev) => {
+            const items = Array.from(menu.querySelectorAll('[role="menuitem"]'));
+            const idx = items.indexOf(document.activeElement);
+            if (ev.key === "Escape") {
+              ev.preventDefault();
+              ev.stopPropagation();
+              closeMenu(true);
+            } else if (ev.key === "ArrowDown" && items.length) {
+              ev.preventDefault();
+              items[(idx + 1 + items.length) % items.length].focus();
+            } else if (ev.key === "ArrowUp" && items.length) {
+              ev.preventDefault();
+              items[(idx - 1 + items.length) % items.length].focus();
+            }
+          });
+          const onDocClick = (ev) => {
+            if (!menu.hidden && !bar.contains(ev.target)) closeMenu(false);
+          };
+          bar.addEventListener("focusout", (ev) => {
+            if (!menu.hidden && ev.relatedTarget && !bar.contains(ev.relatedTarget)) {
+              closeMenu(false);
+            }
+          });
+          document.addEventListener("click", onDocClick, true);
+
+          group.appendChild(btn);
+          group.appendChild(caretBtn);
+          bar.appendChild(menu);
+          bar.appendChild(group);
           (document.body || document.documentElement).appendChild(bar);
 
           let rafId = 0;
@@ -3157,6 +3431,7 @@
             clearInterval(poll);
             window.removeEventListener("resize", schedule);
             window.removeEventListener("scroll", schedule, { capture: true });
+            document.removeEventListener("click", onDocClick, true);
             if (ro) ro.disconnect();
           };
           E.positionPostBar(bar);
@@ -3169,7 +3444,7 @@
           const bar = document.querySelector(".iv-post-bar");
           if (bar) bar.remove();
         }
-        static async downloadCurrentPost() {
+        static async downloadCurrentPost(scopeMode = "all") {
           const shortcode = E.postShortcode();
           if (!shortcode) return c.Et(chrome.i18n.getMessage("wrongPageType"));
           if (O.Zi() || (await getDownloadStatus()))
@@ -3178,89 +3453,304 @@
           O.de();
           c.Pt(5);
           try {
-            const items = await B.Ht(shortcode);
+            const entry = await E.fetchPostMediaCached(shortcode);
+            const items = entry && entry.items;
             if (c.isCancelState) return;
             if (!items || items.err || !items.length) {
               return c.Et(chrome.i18n.getMessage("dwErr"));
             }
-            items.sort(compareByTakenAtDesc);
+            let targetItems = items;
+            if (scopeMode === "slide") {
+              const slideIdx = E.getCurrentSlideIndex(E.getActivePostScope());
+              const nonThumbs = items.filter((it) => !it.isThumb);
+              let picked = items.filter((it) => it.index === slideIdx);
+              if (!picked.length && nonThumbs.length) {
+                const clamped = Math.max(1, Math.min(slideIdx, nonThumbs.length));
+                const mainItem = nonThumbs[clamped - 1];
+                picked = mainItem ? [mainItem] : [nonThumbs[0]];
+              }
+              targetItems = picked.length ? picked : [items[0]];
+            }
             c.Pt(25);
-            const res = await O.he(items);
+            const res = await O.he(targetItems);
             if (res && res.notAllDw) c.Et(chrome.i18n.getMessage("notAllDwErr"));
           } catch (err) {
             c.Et(chrome.i18n.getMessage("dwErr"));
+          }
+        }
+        static findActiveStoryCardRect() {
+          const vw = window.innerWidth || 1280;
+          const vh = window.innerHeight || 720;
+          const centerX = vw / 2;
+          const candidates = Array.from(document.querySelectorAll("video, img")).filter((el) => {
+            if (el.closest && el.closest("header")) return false;
+            const r = el.getBoundingClientRect();
+            if (r.width < 160 || r.height < 260) return false;
+            if (r.bottom < 40 || r.top > vh - 40 || r.right < 20 || r.left > vw - 20) return false;
+            return r.height / r.width >= 1.2;
+          });
+          let best = null;
+          let bestScore = -1;
+          for (const el of candidates) {
+            const r = el.getBoundingClientRect();
+            const dx = Math.abs(r.left + r.width / 2 - centerX);
+            const centerFactor = Math.max(0.25, 1 - dx / vw);
+            const score = r.width * r.height * centerFactor;
+            if (score > bestScore) {
+              bestScore = score;
+              best = r;
+            }
+          }
+          return best;
+        }
+        static positionStoryBar(bar) {
+          if (!bar || !bar.isConnected) return;
+          const vw = window.innerWidth || 1280;
+          const vh = window.innerHeight || 720;
+          if (vw <= 767) {
+            bar.style.left = "";
+            bar.style.top = "";
+            bar.style.bottom = "";
+            const menu = bar.querySelector(".iv-split-menu");
+            const caret = bar.querySelector(".iv-story-caret-btn");
+            if (menu && !menu.hidden) {
+              menu.hidden = true;
+              if (caret) caret.setAttribute("aria-expanded", "false");
+            }
+            return;
+          }
+          const barRect = bar.getBoundingClientRect();
+          const barW = barRect.width || (vw >= 1280 ? 316 : 140);
+          const barH = barRect.height || 44;
+          const cardRect = E.findActiveStoryCardRect();
+          if (cardRect) {
+            const centerX = cardRect.left + cardRect.width / 2;
+            const left = Math.max(64, Math.min(vw - barW - 16, centerX - barW / 2));
+            let top;
+            if (cardRect.bottom + 12 + barH <= vh - 8) {
+              top = cardRect.bottom + 12;
+            } else if (cardRect.bottom - barH - 72 >= 64) {
+              top = cardRect.bottom - barH - 72;
+            } else {
+              top = Math.max(12, vh - barH - 16);
+            }
+            bar.style.bottom = "auto";
+            E.applyPostBarPos(bar, left, top);
+          } else {
+            const left = Math.max(64, Math.min(vw - barW - 16, (vw - barW) / 2));
+            const top = Math.max(12, vh - barH - 20);
+            bar.style.bottom = "auto";
+            E.applyPostBarPos(bar, left, top);
+          }
+          if (vw >= 1280) {
+            const menu = bar.querySelector(".iv-split-menu");
+            const caret = bar.querySelector(".iv-story-caret-btn");
+            if (menu && !menu.hidden) {
+              menu.hidden = true;
+              if (caret) caret.setAttribute("aria-expanded", "false");
+            }
           }
         }
         static si(t, e) {
           const mode = e ? "highlights" : "stories";
           const existing = document.querySelector(".iv-story-bar");
           if (existing) {
-            if (existing.dataset.mode === mode) return;
+            if (existing.dataset.mode === mode) {
+              E.positionStoryBar(existing);
+              return;
+            }
             E.removeStoryBar();
           }
           const makeIcon = (svgPath) => {
             const el = document.createElement("span");
             el.className = "mdfi-stories-btn-icon";
             el.setAttribute("aria-hidden", "true");
-            el.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${svgPath}</svg>`;
+            el.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${svgPath}</svg>`;
             return el;
           };
           const bar = document.createElement("div");
           bar.className = "iv-story-bar";
-          bar.setAttribute("role", "group");
+          bar.setAttribute("role", "toolbar");
           bar.setAttribute(
             "aria-label",
             e ? "InstaVault highlight actions" : "InstaVault story actions",
           );
           bar.dataset.mode = mode;
 
+          const primaryGroup = document.createElement("div");
+          primaryGroup.className = "iv-story-primary-group";
+
           const singleBtn = document.createElement("button");
           singleBtn.type = "button";
-          singleBtn.className = "mdfi-stories-btn-base iv-btn-primary";
+          singleBtn.className = "mdfi-stories-btn-base iv-btn-primary iv-story-save-btn";
           singleBtn.appendChild(
-            makeIcon('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>'),
+            makeIcon('<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/><path d="m9 10 2 2 4-4"/>'),
           );
           singleBtn.appendChild(document.createTextNode("Save slide"));
           singleBtn.addEventListener("click", () => E.downloadCurrentStorySlide(!!e));
-          bar.appendChild(singleBtn);
+
+          const caretBtn = document.createElement("button");
+          caretBtn.type = "button";
+          caretBtn.className = "iv-story-caret-btn";
+          caretBtn.setAttribute("aria-label", e ? "Toggle highlight save options" : "Toggle story save options");
+          caretBtn.setAttribute("aria-haspopup", "menu");
+          caretBtn.setAttribute("aria-expanded", "false");
+          caretBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
+
+          primaryGroup.appendChild(singleBtn);
+          primaryGroup.appendChild(caretBtn);
+          bar.appendChild(primaryGroup);
 
           const sep = document.createElement("span");
           sep.className = "iv-bar-sep";
           sep.setAttribute("aria-hidden", "true");
           bar.appendChild(sep);
 
+          const secGroup = document.createElement("div");
+          secGroup.className = "iv-story-sec-group";
+
+          const makeLabeled = (full, short) => {
+            const frag = document.createDocumentFragment();
+            const fSpan = document.createElement("span");
+            fSpan.className = "iv-story-lbl-full";
+            fSpan.textContent = full;
+            const sSpan = document.createElement("span");
+            sSpan.className = "iv-story-lbl-short";
+            sSpan.textContent = short;
+            frag.appendChild(fSpan);
+            frag.appendChild(sSpan);
+            return frag;
+          };
+
+          const firstLabel = e ? "This highlight" : "Save story";
+          const firstShort = e ? "Highlight" : "Story";
+          const firstAria = e
+            ? chrome.i18n.getMessage("highlightsDw") || "Save this highlight"
+            : "Save this story";
+          const firstHandler = e ? w : g;
+
+          const secondLabel = e ? "All highlights" : "All stories";
+          const secondShort = "All";
+          const secondAria = e
+            ? chrome.i18n.getMessage("highlightsAllDw") || "Save all highlights"
+            : chrome.i18n.getMessage("storiesOfAllUsersDownloadBtn") || "Save all followed stories";
+          const secondHandler = e ? b : _;
+
           const i = document.createElement("button");
           i.type = "button";
-          i.className = "mdfi-stories-btn-base";
+          i.className = "mdfi-stories-btn-base iv-story-sec-btn";
+          i.appendChild(makeLabeled(firstLabel, firstShort));
+          i.setAttribute("aria-label", firstAria);
+          i.addEventListener("click", firstHandler);
+
           const n = document.createElement("button");
           n.type = "button";
-          n.className = "mdfi-stories-btn-base";
-          i.appendChild(
-            makeIcon('<rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>'),
-          );
-          n.appendChild(
-            makeIcon('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'),
-          );
-          if (e) {
-            i.appendChild(document.createTextNode("This highlight"));
-            i.setAttribute("aria-label", chrome.i18n.getMessage("highlightsDw") || "Save this highlight");
-            i.addEventListener("click", w);
-            n.appendChild(document.createTextNode("All highlights"));
-            n.setAttribute("aria-label", chrome.i18n.getMessage("highlightsAllDw") || "Save all highlights");
-            n.addEventListener("click", b);
-          } else {
-            i.appendChild(document.createTextNode("Save story"));
-            i.setAttribute("aria-label", "Save this story");
-            i.addEventListener("click", g);
-            n.appendChild(document.createTextNode("All stories"));
-            n.setAttribute("aria-label", chrome.i18n.getMessage("storiesOfAllUsersDownloadBtn") || "Save all followed stories");
-            n.addEventListener("click", _);
-          }
+          n.className = "mdfi-stories-btn-base iv-story-sec-btn";
+          n.appendChild(makeLabeled(secondLabel, secondShort));
+          n.setAttribute("aria-label", secondAria);
+          n.addEventListener("click", secondHandler);
 
-          bar.appendChild(i);
-          bar.appendChild(n);
+          secGroup.appendChild(i);
+          secGroup.appendChild(n);
+          bar.appendChild(secGroup);
+
+          const menu = document.createElement("div");
+          menu.className = "iv-split-menu";
+          menu.setAttribute("role", "menu");
+          menu.setAttribute("aria-label", "More save options");
+          menu.hidden = true;
+          const m1 = document.createElement("button");
+          m1.type = "button";
+          m1.setAttribute("role", "menuitem");
+          m1.className = "iv-split-menu-item";
+          m1.textContent = firstLabel;
+          m1.setAttribute("aria-label", firstAria);
+          const m2 = document.createElement("button");
+          m2.type = "button";
+          m2.setAttribute("role", "menuitem");
+          m2.className = "iv-split-menu-item";
+          m2.textContent = secondLabel;
+          m2.setAttribute("aria-label", secondAria);
+
+          const closeMenu = (restoreFocus = false) => {
+            if (menu.hidden) return;
+            menu.hidden = true;
+            caretBtn.setAttribute("aria-expanded", "false");
+            if (restoreFocus && caretBtn.isConnected) caretBtn.focus();
+          };
+          caretBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            if (menu.hidden) {
+              menu.hidden = false;
+              caretBtn.setAttribute("aria-expanded", "true");
+              m1.focus();
+            } else {
+              closeMenu(false);
+            }
+          });
+          m1.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            closeMenu(false);
+            firstHandler(ev);
+          });
+          m2.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            closeMenu(false);
+            secondHandler(ev);
+          });
+          menu.addEventListener("keydown", (ev) => {
+            const items = [m1, m2];
+            const idx = items.indexOf(document.activeElement);
+            if (ev.key === "Escape") {
+              ev.preventDefault();
+              ev.stopPropagation();
+              closeMenu(true);
+            } else if (ev.key === "ArrowDown") {
+              ev.preventDefault();
+              items[(idx + 1) % items.length].focus();
+            } else if (ev.key === "ArrowUp") {
+              ev.preventDefault();
+              items[(idx - 1 + items.length) % items.length].focus();
+            }
+          });
+          const onDocClick = (ev) => {
+            if (!menu.hidden && !bar.contains(ev.target)) closeMenu(false);
+          };
+          bar.addEventListener("focusout", (ev) => {
+            if (!menu.hidden && ev.relatedTarget && !bar.contains(ev.relatedTarget)) {
+              closeMenu(false);
+            }
+          });
+          document.addEventListener("click", onDocClick, true);
+          menu.appendChild(m1);
+          menu.appendChild(m2);
+          bar.appendChild(menu);
 
           (document.body || document.documentElement).appendChild(bar);
+
+          let rafId = 0;
+          const schedule = () => {
+            if (document.hidden || rafId) return;
+            rafId = requestAnimationFrame(() => {
+              rafId = 0;
+              E.positionStoryBar(bar);
+            });
+          };
+          const t1 = setTimeout(schedule, 80);
+          const t2 = setTimeout(schedule, 320);
+          const poll = setInterval(schedule, 500);
+          window.addEventListener("resize", schedule, { passive: true });
+          window.addEventListener("scroll", schedule, { passive: true, capture: true });
+          E.storyBarCleanup = () => {
+            if (rafId) cancelAnimationFrame(rafId);
+            clearTimeout(t1);
+            clearTimeout(t2);
+            clearInterval(poll);
+            window.removeEventListener("resize", schedule);
+            window.removeEventListener("scroll", schedule, { capture: true });
+            document.removeEventListener("click", onDocClick, true);
+          };
+          E.positionStoryBar(bar);
         }
         static oi(t) {
           if (t) { t.stopPropagation(); t.preventDefault(); }
@@ -3741,7 +4231,6 @@
         const label = cb.closest(".mdfi-checkbox-container");
         const host = label && label.parentElement;
         if (!host || host.tagName === "ARTICLE" || host.tagName === "BODY") return;
-        if (host.closest && host.closest("article")) return;
         host.classList.toggle("iv-tile-checked", Boolean(cb.checked));
       }
       function D(t) {
@@ -4112,7 +4601,7 @@
           return (
             s && r.setAttribute("shortcode", s),
             e.setAttribute("mdfi-check", "true"),
-            s && C.Pi(s) > -1 && (i.checked = !0),
+            s && C.Pi(s) > -1 && ((i.checked = !0), syncTileCheckedState(i)),
             !0
           );
         }
