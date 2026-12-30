@@ -1,0 +1,385 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InstaVault Drawer — Select / Range / Date Showcase (Light)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="d135f6ca651b9adf===../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563eb',
+        'on-primary': '#ffffff',
+        'primary-hover': '#1d4ed8',
+        'secondary': '#2c313a',
+        'accent': '#3b82f6',
+        'neutral': '#161a1f',
+        'surface': '#161a1f',
+        'on-surface': '#f5f7fa',
+        'on-surface-variant': '#9ea7b5',
+        'surface-dim': '#1e2228',
+        'surface-container': '#23272d',
+        'surface-hover': '#2c313a',
+        'background': '#0c1014',
+        'text-primary': '#f5f7fa',
+        'text-secondary': '#9ea7b5',
+        'text-muted': '#9ea7b5',
+        'border': 'rgba(226, 232, 240, 0.12)',
+        'outline': 'rgba(226, 232, 240, 0.18)',
+        'border-subtle': 'rgba(226, 232, 240, 0.08)',
+        'error': '#f87171',
+        'success': '#34d399',
+        'warning': '#fbbf24',
+        'light-bg': '#ffffff',
+        'light-surface': '#ffffff',
+        'light-well': '#f3f5f8',
+        'light-hover': '#e8ecf2',
+        'light-border': '#e1e5ec',
+        'light-input': '#cfd6e1',
+        'light-text': '#0f141a',
+        'light-muted': '#596373',
+        'light-primary': '#1d4ed8',
+        'light-primary-hover': '#1e40af',
+        'light-success': '#047857',
+        'light-error': '#dc2626',
+        'light-warning': '#b45309',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'unit': '4px',
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+      },
+      fontFamily: {
+        'display': ['"Geist"', 'sans-serif'],
+        'headline': ['"Geist"', 'sans-serif'],
+        'title': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['28px', { lineHeight: '1.25', fontWeight: '600' }],
+        'headline-lg': ['20px', { lineHeight: '1.3', fontWeight: '600' }],
+        'headline-md': ['16px', { lineHeight: '1.3', fontWeight: '600' }],
+        'headline-sm': ['15.5px', { lineHeight: '1.3', fontWeight: '600' }],
+        'title-lg': ['14px', { lineHeight: '1.35', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '1.45', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '1.45', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '1.35', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '1.4', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'fast': '150ms',
+        'standard': '220ms',
+      },
+      transitionTimingFunction: {
+        'fast': 'ease-out',
+        'standard': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    [hidden] { display: none !important; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    body {
+      background-color: #ffffff;
+      color: #0f141a;
+      font-family: 'Geist', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-light-bg text-light-text font-body antialiased p-3.5">
+
+  <div class="grid grid-cols-3 gap-6 items-start w-fit mx-auto">
+
+    <!-- =============================================================== -->
+    <!-- COLUMN 1: SELECT TAB ACTIVE                                     -->
+    <!-- =============================================================== -->
+    <aside aria-label="InstaVault drawer — Select tab" class="w-[320px] min-h-[382px] bg-light-surface border border-light-border rounded-sm flex flex-col">
+      <!-- Header -->
+      <header class="px-3.5 py-3 border-b border-light-border flex items-center justify-between gap-2 bg-light-surface shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-6 h-6 rounded-sm bg-light-primary text-on-primary inline-flex items-center justify-center shrink-0">
+            <i data-lucide="bookmark-check" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>
+          </span>
+          <h2 data-design-text-token="headline-sm" class="text-headline-sm font-semibold tracking-tight text-light-text">InstaVault</h2>
+          <span role="status" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-light-well border border-light-border text-light-text text-label-sm">
+            <span class="w-2 h-2 rounded-full bg-light-success shrink-0" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm">Online</span>
+          </span>
+        </div>
+        <div class="flex items-center gap-1">
+          <button type="button" aria-label="Extension settings" class="h-8 w-8 inline-flex items-center justify-center rounded-sm text-light-muted hover:text-light-text hover:bg-light-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <i data-lucide="settings" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+          </button>
+          <button type="button" aria-label="Close drawer" class="h-8 w-8 inline-flex items-center justify-center rounded-sm text-light-muted hover:text-light-text hover:bg-light-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <i data-lucide="x" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Body -->
+      <div class="flex-1 p-3.5 flex flex-col justify-between bg-light-surface">
+        <div class="flex flex-col gap-3">
+          <!-- Segmented Tabs -->
+          <div role="tablist" aria-label="Selection mode" class="grid grid-cols-3 gap-1 p-1 rounded-sm bg-light-well border border-light-border">
+            <button type="button" role="tab" aria-selected="true" class="h-7 rounded-sm bg-light-surface text-light-text border border-light-border text-label-sm font-medium">
+              <span data-design-text-token="label-sm">Select</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" class="h-7 rounded-sm text-light-muted hover:text-light-text text-label-sm font-medium">
+              <span data-design-text-token="label-sm">Range</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" class="h-7 rounded-sm text-light-muted hover:text-light-text text-label-sm font-medium">
+              <span data-design-text-token="label-sm">Date</span>
+            </button>
+          </div>
+
+          <!-- Select Controls -->
+          <div class="flex flex-col gap-2">
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" class="h-9 px-3 rounded-sm bg-light-well hover:bg-light-hover text-light-text border border-light-input text-label-sm font-medium inline-flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                <i data-lucide="check-square" class="w-4 h-4 text-light-primary" stroke-width="1.75" aria-hidden="true"></i>
+                <span data-design-text-token="label-sm">Select all</span>
+              </button>
+              <button type="button" class="h-9 px-3 rounded-sm bg-light-well hover:bg-light-hover text-light-text border border-light-input text-label-sm font-medium inline-flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                <i data-lucide="eraser" class="w-4 h-4 text-light-muted" stroke-width="1.75" aria-hidden="true"></i>
+                <span data-design-text-token="label-sm">Clear</span>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <div class="h-9 flex items-center rounded-sm bg-light-well border border-light-input overflow-hidden flex-1">
+                <button type="button" aria-label="Decrease count" class="w-9 h-full inline-flex items-center justify-center text-light-muted hover:text-light-text hover:bg-light-hover border-r border-light-border">
+                  <i data-lucide="minus" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>
+                </button>
+                <span class="flex-1 text-center font-mono text-mono-sm text-light-text tabular-nums">12</span>
+                <button type="button" aria-label="Increase count" class="w-9 h-full inline-flex items-center justify-center text-light-muted hover:text-light-text hover:bg-light-hover border-l border-light-border">
+                  <i data-lucide="plus" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>
+                </button>
+              </div>
+              <button type="button" class="h-9 px-3.5 rounded-sm bg-light-well hover:bg-light-hover text-light-text border border-light-input text-label-sm font-medium shrink-0">
+                <span data-design-text-token="label-sm">First N</span>
+              </button>
+            </div>
+
+            <p class="text-body-sm text-light-muted">Click checkboxes on the grid or pick a batch size.</p>
+          </div>
+        </div>
+
+        <!-- Shared Toggle -->
+        <div class="pt-3 border-t border-light-border flex items-center justify-between gap-2">
+          <label for="thumb-toggle-1" class="text-body-md text-light-text cursor-pointer select-none">Save video thumbnail</label>
+          <button id="thumb-toggle-1" type="button" role="switch" aria-checked="true" class="w-9 h-5 rounded-sm bg-light-primary p-0.5 flex items-center justify-end border border-light-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="w-3.5 h-3.5 rounded-sm bg-on-primary"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Pinned Recessed Footer -->
+      <footer class="shrink-0 p-3.5 bg-light-well border-t border-light-border flex flex-col gap-2.5">
+        <div class="flex items-center justify-between text-body-sm tabular-nums">
+          <span class="text-light-muted">Profile · @studio.noir</span>
+          <span class="font-mono text-mono-sm text-light-text">12 selected</span>
+        </div>
+        <button type="button" class="w-full h-9 px-3.5 rounded-sm bg-light-primary hover:bg-light-primary-hover text-on-primary text-label-sm font-medium inline-flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary tabular-nums">
+          <i data-lucide="bookmark-plus" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="label-sm">Save 12 posts</span>
+        </button>
+      </footer>
+    </aside>
+
+    <!-- =============================================================== -->
+    <!-- COLUMN 2: RANGE TAB ACTIVE                                      -->
+    <!-- =============================================================== -->
+    <aside aria-label="InstaVault drawer — Range tab" class="w-[320px] min-h-[382px] bg-light-surface border border-light-border rounded-sm flex flex-col">
+      <!-- Header -->
+      <header class="px-3.5 py-3 border-b border-light-border flex items-center justify-between gap-2 bg-light-surface shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-6 h-6 rounded-sm bg-light-primary text-on-primary inline-flex items-center justify-center shrink-0">
+            <i data-lucide="bookmark-check" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>
+          </span>
+          <h2 data-design-text-token="headline-sm" class="text-headline-sm font-semibold tracking-tight text-light-text">InstaVault</h2>
+          <span role="status" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-light-well border border-light-border text-light-text text-label-sm">
+            <span class="w-2 h-2 rounded-full bg-light-success shrink-0" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm">Online</span>
+          </span>
+        </div>
+        <div class="flex items-center gap-1">
+          <button type="button" aria-label="Extension settings" class="h-8 w-8 inline-flex items-center justify-center rounded-sm text-light-muted hover:text-light-text hover:bg-light-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <i data-lucide="settings" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+          </button>
+          <button type="button" aria-label="Close drawer" class="h-8 w-8 inline-flex items-center justify-center rounded-sm text-light-muted hover:text-light-text hover:bg-light-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <i data-lucide="x" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Body -->
+      <div class="flex-1 p-3.5 flex flex-col justify-between bg-light-surface">
+        <div class="flex flex-col gap-3">
+          <!-- Segmented Tabs -->
+          <div role="tablist" aria-label="Selection mode" class="grid grid-cols-3 gap-1 p-1 rounded-sm bg-light-well border border-light-border">
+            <button type="button" role="tab" aria-selected="false" class="h-7 rounded-sm text-light-muted hover:text-light-text text-label-sm font-medium">
+              <span data-design-text-token="label-sm">Select</span>
+            </button>
+            <button type="button" role="tab" aria-selected="true" class="h-7 rounded-sm bg-light-surface text-light-text border border-light-border text-label-sm font-medium">
+              <span data-design-text-token="label-sm">Range</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" class="h-7 rounded-sm text-light-muted hover:text-light-text text-label-sm font-medium">
+              <span data-design-text-token="label-sm">Date</span>
+            </button>
+          </div>
+
+          <!-- Range Inputs -->
+          <div class="flex flex-col gap-2">
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex flex-col gap-1">
+                <span class="text-label-sm font-medium text-light-muted">From</span>
+                <input type="number" value="1" min="1" class="h-9 px-3 rounded-sm bg-light-well border border-light-input text-light-text font-mono text-mono-sm tabular-nums focus:outline-none focus:border-light-primary focus:ring-2 focus:ring-light-primary/30">
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="text-label-sm font-medium text-light-muted">To</span>
+                <input type="number" value="50" min="1" class="h-9 px-3 rounded-sm bg-light-well border border-light-input text-light-text font-mono text-mono-sm tabular-nums focus:outline-none focus:border-light-primary focus:ring-2 focus:ring-light-primary/30">
+              </label>
+            </div>
+            <p class="text-body-sm text-light-muted">Actual count may be lower than To.</p>
+          </div>
+        </div>
+
+        <!-- Shared Toggle -->
+        <div class="pt-3 border-t border-light-border flex items-center justify-between gap-2">
+          <label for="thumb-toggle-2" class="text-body-md text-light-text cursor-pointer select-none">Save video thumbnail</label>
+          <button id="thumb-toggle-2" type="button" role="switch" aria-checked="true" class="w-9 h-5 rounded-sm bg-light-primary p-0.5 flex items-center justify-end border border-light-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="w-3.5 h-3.5 rounded-sm bg-on-primary"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Pinned Recessed Footer -->
+      <footer class="shrink-0 p-3.5 bg-light-well border-t border-light-border flex flex-col gap-2.5">
+        <div class="flex items-center justify-between text-body-sm tabular-nums">
+          <span class="text-light-muted">Profile · @studio.noir</span>
+          <span class="font-mono text-mono-sm text-light-text">12 selected</span>
+        </div>
+        <button type="button" class="w-full h-9 px-3.5 rounded-sm bg-light-primary hover:bg-light-primary-hover text-on-primary text-label-sm font-medium inline-flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary tabular-nums">
+          <i data-lucide="bookmark-plus" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="label-sm">Save 12 posts</span>
+        </button>
+      </footer>
+    </aside>
+
+    <!-- =============================================================== -->
+    <!-- COLUMN 3: DATE TAB ACTIVE                                       -->
+    <!-- =============================================================== -->
+    <aside aria-label="InstaVault drawer — Date tab" class="w-[320px] min-h-[382px] bg-light-surface border border-light-border rounded-sm flex flex-col">
+      <!-- Header -->
+      <header class="px-3.5 py-3 border-b border-light-border flex items-center justify-between gap-2 bg-light-surface shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-6 h-6 rounded-sm bg-light-primary text-on-primary inline-flex items-center justify-center shrink-0">
+            <i data-lucide="bookmark-check" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>
+          </span>
+          <h2 data-design-text-token="headline-sm" class="text-headline-sm font-semibold tracking-tight text-light-text">InstaVault</h2>
+          <span role="status" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-light-well border border-light-border text-light-text text-label-sm">
+            <span class="w-2 h-2 rounded-full bg-light-success shrink-0" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm">Online</span>
+          </span>
+        </div>
+        <div class="flex items-center gap-1">
+          <button type="button" aria-label="Extension settings" class="h-8 w-8 inline-flex items-center justify-center rounded-sm text-light-muted hover:text-light-text hover:bg-light-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <i data-lucide="settings" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+          </button>
+          <button type="button" aria-label="Close drawer" class="h-8 w-8 inline-flex items-center justify-center rounded-sm text-light-muted hover:text-light-text hover:bg-light-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <i data-lucide="x" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Body -->
+      <div class="flex-1 p-3.5 flex flex-col justify-between bg-light-surface">
+        <div class="flex flex-col gap-3">
+          <!-- Segmented Tabs -->
+          <div role="tablist" aria-label="Selection mode" class="grid grid-cols-3 gap-1 p-1 rounded-sm bg-light-well border border-light-border">
+            <button type="button" role="tab" aria-selected="false" class="h-7 rounded-sm text-light-muted hover:text-light-text text-label-sm font-medium">
+              <span data-design-text-token="label-sm">Select</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" class="h-7 rounded-sm text-light-muted hover:text-light-text text-label-sm font-medium">
+              <span data-design-text-token="label-sm">Range</span>
+            </button>
+            <button type="button" role="tab" aria-selected="true" class="h-7 rounded-sm bg-light-surface text-light-text border border-light-border text-label-sm font-medium">
+              <span data-design-text-token="label-sm">Date</span>
+            </button>
+          </div>
+
+          <!-- Date Inputs -->
+          <div class="flex flex-col gap-2">
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex flex-col gap-1">
+                <span class="text-label-sm font-medium text-light-muted">From</span>
+                <div class="relative flex items-center">
+                  <span aria-hidden="true" class="absolute left-2.5 text-light-muted pointer-events-none">
+                    <i data-lucide="calendar" class="w-3.5 h-3.5" stroke-width="1.75"></i>
+                  </span>
+                  <input type="text" value="2026-01-01" class="h-9 w-full pl-8 pr-2 rounded-sm bg-light-well border border-light-input text-light-text font-mono text-mono-sm tabular-nums focus:outline-none focus:border-light-primary focus:ring-2 focus:ring-light-primary/30">
+                </div>
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="text-label-sm font-medium text-light-muted">To</span>
+                <div class="relative flex items-center">
+                  <span aria-hidden="true" class="absolute left-2.5 text-light-muted pointer-events-none">
+                    <i data-lucide="calendar" class="w-3.5 h-3.5" stroke-width="1.75"></i>
+                  </span>
+                  <input type="text" value="2026-12-30" class="h-9 w-full pl-8 pr-2 rounded-sm bg-light-well border border-light-input text-light-text font-mono text-mono-sm tabular-nums focus:outline-none focus:border-light-primary focus:ring-2 focus:ring-light-primary/30">
+                </div>
+              </label>
+            </div>
+            <p class="text-body-sm text-light-muted">Matches post publish date (local time).</p>
+          </div>
+        </div>
+
+        <!-- Shared Toggle -->
+        <div class="pt-3 border-t border-light-border flex items-center justify-between gap-2">
+          <label for="thumb-toggle-3" class="text-body-md text-light-text cursor-pointer select-none">Save video thumbnail</label>
+          <button id="thumb-toggle-3" type="button" role="switch" aria-checked="true" class="w-9 h-5 rounded-sm bg-light-primary p-0.5 flex items-center justify-end border border-light-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="w-3.5 h-3.5 rounded-sm bg-on-primary"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Pinned Recessed Footer -->
+      <footer class="shrink-0 p-3.5 bg-light-well border-t border-light-border flex flex-col gap-2.5">
+        <div class="flex items-center justify-between text-body-sm tabular-nums">
+          <span class="text-light-muted">Profile · @studio.noir</span>
+          <span class="font-mono text-mono-sm text-light-text">12 selected</span>
+        </div>
+        <button type="button" class="w-full h-9 px-3.5 rounded-sm bg-light-primary hover:bg-light-primary-hover text-on-primary text-label-sm font-medium inline-flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary tabular-nums">
+          <i data-lucide="bookmark-plus" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="label-sm">Save 12 posts</span>
+        </button>
+      </footer>
+    </aside>
+
+  </div>
+
+
+
+</body></html>

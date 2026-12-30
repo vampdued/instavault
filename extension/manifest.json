@@ -29,6 +29,7 @@
       ],
       "js": [
         "/js/route-classifier.js",
+        "/js/dom-helpers.js",
         "/js/daemon-client.js",
         "/js/story-acquisition.js",
         "/js/iv-client.js",

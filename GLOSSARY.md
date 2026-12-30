@@ -13,8 +13,20 @@ An automatic, server-managed copy of the live database saved before destructive 
 _Avoid_: Auto-backup, migration backup, rollback file
 
 **Vault Store**:
-The canonical record of archived media, skipped items, tracked accounts, and local archive settings, including lifecycle management for Safety Snapshots and Vault Backups.
+The canonical record of archived **Media Items**, skipped items, **Accounts**, and local archive settings, including lifecycle management for **Safety Snapshots** and **Vault Backups**.
 _Avoid_: DB layer, database helper, storage service
+
+**Account**:
+An Instagram creator or handle whose **Posts** and **Media Items** are archived in the **Vault Store**.
+_Avoid_: Profile, creator, user
+
+**Post**:
+One or more archived **Media Items** grouped by their shared Instagram shortcode, representing a single photo, video, or multi-slide carousel.
+_Avoid_: Card, gallery item, post group
+
+**Media Item**:
+A single archived photo or video file stored on disk and tracked individually in the **Vault Store**.
+_Avoid_: Asset, file record, slide
 
 **Media Downloader**:
 The ingestion pipeline that validates media sources, prevents duplicate archives, acquires media assets onto local disk, and records outcomes across normal, forced, and retry downloads.

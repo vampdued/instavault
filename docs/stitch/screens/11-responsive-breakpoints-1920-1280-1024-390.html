@@ -1,0 +1,567 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1440, initial-scale=1.0">
+  <title>Responsive Breakpoints — 1920, 1280, 1024 &amp; 390</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="d135f6ca651b9adf===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563eb',
+        'on-primary': '#ffffff',
+        'primary-hover': '#1d4ed8',
+        'secondary': '#2c313a',
+        'accent': '#3b82f6',
+        'neutral': '#161a1f',
+        'surface': '#161a1f',
+        'on-surface': '#f5f7fa',
+        'on-surface-variant': '#9ea7b5',
+        'surface-dim': '#1e2228',
+        'surface-container': '#23272d',
+        'surface-hover': '#2c313a',
+        'background': '#0c1014',
+        'text-primary': '#f5f7fa',
+        'text-secondary': '#9ea7b5',
+        'text-muted': '#9ea7b5',
+        'border': 'rgba(226, 232, 240, 0.12)',
+        'outline': 'rgba(226, 232, 240, 0.18)',
+        'border-subtle': 'rgba(226, 232, 240, 0.08)',
+        'error': '#f87171',
+        'success': '#34d399',
+        'warning': '#fbbf24',
+        'light-bg': '#ffffff',
+        'light-surface': '#ffffff',
+        'light-well': '#f3f5f8',
+        'light-hover': '#e8ecf2',
+        'light-border': '#e1e5ec',
+        'light-input': '#cfd6e1',
+        'light-text': '#0f141a',
+        'light-muted': '#596373',
+        'light-primary': '#1d4ed8',
+        'light-primary-hover': '#1e40af',
+        'light-success': '#047857',
+        'light-error': '#dc2626',
+        'light-warning': '#b45309',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'unit': '4px',
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+      },
+      fontFamily: {
+        'display': ['"Geist"', 'sans-serif'],
+        'headline': ['"Geist"', 'sans-serif'],
+        'title': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['28px', { lineHeight: '1.25', fontWeight: '600' }],
+        'headline-lg': ['20px', { lineHeight: '1.3', fontWeight: '600' }],
+        'headline-md': ['16px', { lineHeight: '1.3', fontWeight: '600' }],
+        'headline-sm': ['15.5px', { lineHeight: '1.3', fontWeight: '600' }],
+        'title-lg': ['14px', { lineHeight: '1.35', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '1.45', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '1.45', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '1.35', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '1.4', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'fast': '150ms',
+        'standard': '220ms',
+      },
+      transitionTimingFunction: {
+        'fast': 'ease-out',
+        'standard': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    [hidden] { display: none !important; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    body {
+      background-color: #0c1014;
+      color: #f5f7fa;
+      font-family: 'Geist', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-background text-text-primary font-body antialiased selection:bg-accent/30 selection:text-text-primary">
+
+  <!-- 4-Frame Dark-Mode Responsive Layout Sheet -->
+  <div class="w-full min-h-screen bg-background px-8 py-6 flex flex-col gap-5">
+
+    <!-- Sheet Header -->
+    <header class="flex items-center justify-between border-b border-border pb-3.5 shrink-0">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-sm bg-surface border border-outline flex items-center justify-center text-accent">
+          <i data-lucide="bookmark-check" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+        </div>
+        <div>
+          <h1 class="text-headline-sm font-semibold tracking-tight text-text-primary">InstaVault — Responsive Breakpoints Sheet</h1>
+          <p class="text-body-sm text-text-muted">Zero-overlap verification across 1920×1080 Ultra-Wide, 1280×720 Laptop, 1024×768 Narrow Desktop &amp; 390×844 Mobile Web</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="px-2.5 py-1 rounded-sm bg-surface border border-border text-label-sm font-mono text-text-muted">Option A · Sharp Flat</span>
+        <span class="px-2.5 py-1 rounded-sm bg-surface border border-border text-label-sm font-medium text-text-primary inline-flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+          Online
+        </span>
+      </div>
+    </header>
+
+    <!-- 2x2 Responsive Breakpoint Grid -->
+    <main class="grid grid-cols-2 gap-6 items-stretch">
+
+      <!-- =================================================================== -->
+      <!-- 1. 1920x1080 ULTRA-WIDE                                             -->
+      <!-- =================================================================== -->
+      <section aria-label="1920x1080 Ultra-Wide breakpoint" class="flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <h2 class="text-title-lg font-semibold tracking-tight text-text-primary">1. 1920×1080 Ultra-Wide</h2>
+            <span class="px-2 py-0.5 rounded-sm bg-surface-container border border-border text-label-sm font-mono text-text-muted">16:9</span>
+          </div>
+          <span class="text-label-sm text-text-muted">Max-width drawer + card-locked Stories dock</span>
+        </div>
+
+        <div class="bg-surface border border-outline rounded-sm p-3 flex flex-col gap-3">
+          <!-- Sub-frame A: Ultra-Wide Profile Grid + Fixed-Width Bottom-Left Drawer -->
+          <div class="relative h-[224px] bg-background border border-border rounded-sm overflow-hidden flex">
+            <!-- IG Left Rail -->
+            <div class="w-10 border-r border-border bg-background flex flex-col items-center py-3 gap-2.5 shrink-0 text-text-muted">
+              <i data-lucide="instagram" class="w-3.5 h-3.5 text-text-primary" stroke-width="1.75" aria-hidden="true"></i>
+              <i data-lucide="home" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>
+              <i data-lucide="search" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>
+              <i data-lucide="clapperboard" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>
+            </div>
+
+            <!-- Generous Ultra-Wide Whitespace + Centered Max-Width Profile Grid -->
+            <div class="flex-1 flex justify-center pl-40 pr-6 py-3">
+              <div class="w-[240px] flex flex-col gap-2">
+                <div class="flex items-center gap-3">
+                  <img src="../assets/asset-f333a10da399.jpg" alt="@studio.noir" class="w-8 h-8 rounded-full object-cover border border-border shrink-0" data-stitch-original-src="b7b6b6a61543b6b5===../../images/avatar_studionoir.jpg">
+                  <div class="flex flex-col gap-0.5">
+                    <span class="text-label-sm font-semibold text-text-primary">studio.noir</span>
+                    <span class="text-label-sm text-text-muted tabular-nums">284 posts · max-w-[935px]</span>
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-1">
+                  <div class="relative aspect-square bg-surface overflow-hidden">
+                    <img src="../assets/asset-21ae3425e7cf.jpg" alt class="w-full h-full object-cover" data-stitch-original-src="a6b8306468f7a843===../../images/grid_tokyo_rain.jpg">
+                    <span class="absolute top-1 left-1 w-3.5 h-3.5 rounded-sm bg-accent text-on-primary flex items-center justify-center ring-1 ring-background"><i data-lucide="check" class="w-2.5 h-2.5" stroke-width="2.5"></i></span>
+                  </div>
+                  <div class="relative aspect-square bg-surface overflow-hidden">
+                    <img src="../assets/asset-48883a3ef281.jpg" alt class="w-full h-full object-cover" data-stitch-original-src="342e7dd3321c69ce===../../images/grid_brutalist_arch.jpg">
+                    <span class="absolute top-1 left-1 w-3.5 h-3.5 rounded-sm bg-accent text-on-primary flex items-center justify-center ring-1 ring-background"><i data-lucide="check" class="w-2.5 h-2.5" stroke-width="2.5"></i></span>
+                  </div>
+                  <div class="relative aspect-square bg-surface overflow-hidden">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrCZs56xbY4K05WY-1PKZ1KMDKgsPQhprZLNZKOOPd1u8-OKb2JTmqG84oS6ii0TlqsHhX_u3Hg1JjoVBNi42XC9bMRMJMO5bVBbEGcN3OO1761CL5Ql1tOXigXxo4xtSL853fDHTFFXGHtZup2oLE4IYkFPiXxe4gCb10YpRM5ixkpJLRRzOF57TEcSmQY8rYivGcjpfsYuMBTwT8S1_O7p2yx-qcg6jcJhT-IKBz38WWPiG4adxfhstI-HNQ" alt class="w-full h-full object-cover" data-stitch-original-src="8606d63e01284fe3===../../images/grid_coastal_cliff.jpg">
+                    <span class="absolute top-1 left-1 w-3.5 h-3.5 rounded-sm bg-surface/85 border border-outline ring-1 ring-background"></span>
+                  </div>
+                  <div class="relative aspect-square bg-surface overflow-hidden">
+                    <img src="../assets/asset-69b0b30eebfd.jpg" alt class="w-full h-full object-cover" data-stitch-original-src="d04581a62d653a3d===../../images/grid_camera_flatlay.jpg">
+                  </div>
+                  <div class="relative aspect-square bg-surface overflow-hidden">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrAE60b52c7EYMHu6R4mnbp17nZS3IRN9nswrwqxW5Pfy8BuTkCsGdZ3u4wOhOeVzX7rhdBP9VhvX361XliSEIXqN2pAgJs-QWXjp3w-5mX8LCkXlW8eSYRpgF05pjPbKFX_GFTdWPpjzRY19ajmusx6lrYEfTZjx8iSqTIwjrfF3CYJW-14p89sXwDwMNBLOgSYvhFr3mzrQBLXepi0r6b4USulnkQkV6SVi7e18oTLqBtP-2wSkvRA" alt class="w-full h-full object-cover" data-stitch-original-src="d846cce26dc16065===../../images/grid_pine_mist.jpg">
+                  </div>
+                  <div class="relative aspect-square bg-surface overflow-hidden">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrCLrTamzBvl1Akn0dujZUr1BlsZmlrvPDU7BCwIuU_2W98CB4AzpPISjobnLTuCGkR8cy9P-gCaqvh85_kTdDr5ygRSAwcGp6TTMieivNQ2mdP08rcom2VN3WY10YcejiX3vdISfVi9BqUMSIU1t1pPDNja5h9DJi1qmcANePYmTzAiA-WNcyA1dlpQQz5dSTSJqwIjlYClfL2NCYdOUvMYDH7kZlCg_V_ZQENJQ0AxfP8r6A-SQ-bims3c32Pb" alt class="w-full h-full object-cover" data-stitch-original-src="072cccf06afd9e77===../../images/grid_espresso_studio.jpg">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Fixed 320px Max-Width Drawer (Never Stretches Across 1920px) -->
+            <div class="absolute left-12 bottom-3 w-[144px] bg-surface border border-outline rounded-sm p-2 flex flex-col gap-1.5 z-10">
+              <div class="flex items-center justify-between">
+                <span class="text-label-sm font-semibold text-text-primary">InstaVault</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+              </div>
+              <div class="h-5 bg-surface-container border border-border rounded-sm grid grid-cols-3 p-0.5 text-[10px] font-medium">
+                <span class="bg-surface text-text-primary rounded-sm flex items-center justify-center">Select</span>
+                <span class="text-text-muted flex items-center justify-center">Range</span>
+                <span class="text-text-muted flex items-center justify-center">Date</span>
+              </div>
+              <button type="button" class="h-6 rounded-sm bg-primary text-on-primary text-[11px] font-medium tabular-nums">Save 2 posts</button>
+            </div>
+            <span class="absolute top-2 right-2.5 px-2 py-0.5 rounded-sm bg-surface-container border border-border text-label-sm font-mono text-text-muted">Drawer locked 320px</span>
+          </div>
+
+          <!-- Sub-frame B: Ultra-Wide Stories Viewer (Wide Dock Locked Strictly to Active Card) -->
+          <div class="relative h-[184px] bg-background border border-border rounded-sm overflow-hidden flex flex-col items-center justify-center px-4 py-2.5">
+            <span class="absolute top-2 left-3 text-label-sm font-semibold text-text-primary">Instagram</span>
+            <span class="absolute top-2 right-3 px-2 py-0.5 rounded-sm bg-surface-container border border-border text-label-sm font-mono text-text-muted">Dock aligned to active card</span>
+
+            <div class="flex items-center justify-center gap-4">
+              <div class="w-12 h-20 rounded-sm border border-border bg-surface overflow-hidden relative opacity-45">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAE60b52c7EYMHu6R4mnbp17nZS3IRN9nswrwqxW5Pfy8BuTkCsGdZ3u4wOhOeVzX7rhdBP9VhvX361XliSEIXqN2pAgJs-QWXjp3w-5mX8LCkXlW8eSYRpgF05pjPbKFX_GFTdWPpjzRY19ajmusx6lrYEfTZjx8iSqTIwjrfF3CYJW-14p89sXwDwMNBLOgSYvhFr3mzrQBLXepi0r6b4USulnkQkV6SVi7e18oTLqBtP-2wSkvRA" alt class="w-full h-full object-cover" data-stitch-original-src="d846cce26dc16065===../../images/grid_pine_mist.jpg">
+              </div>
+              <div class="w-[72px] h-[116px] rounded-sm border border-outline bg-surface overflow-hidden relative">
+                <img src="../assets/asset-21ae3425e7cf.jpg" alt="Active story" class="w-full h-full object-cover" data-stitch-original-src="a6b8306468f7a843===../../images/grid_tokyo_rain.jpg">
+                <div class="absolute inset-x-1 top-1 h-0.5 rounded-full bg-text-primary"></div>
+              </div>
+              <div class="w-12 h-20 rounded-sm border border-border bg-surface overflow-hidden relative opacity-45">
+                <img src="../assets/asset-48883a3ef281.jpg" alt class="w-full h-full object-cover" data-stitch-original-src="342e7dd3321c69ce===../../images/grid_brutalist_arch.jpg">
+              </div>
+            </div>
+
+            <!-- Wide Horizontal Dock Centered Strictly Below Active Card -->
+            <div class="mt-2 bg-surface border border-outline rounded-sm p-1 inline-flex items-center gap-1">
+              <button type="button" class="h-6 px-2 rounded-sm bg-primary text-on-primary text-[11px] font-medium">Save slide</button>
+              <span class="w-px h-3.5 bg-border" aria-hidden="true"></span>
+              <button type="button" class="h-6 px-2 rounded-sm bg-surface-container border border-border text-text-primary text-[11px] font-medium">Save story</button>
+              <button type="button" class="h-6 px-2 rounded-sm bg-surface-container border border-border text-text-primary text-[11px] font-medium">All stories</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- 2. 1280x720 LAPTOP                                                  -->
+      <!-- =================================================================== -->
+      <section aria-label="1280x720 Laptop breakpoint" class="flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <h2 class="text-title-lg font-semibold tracking-tight text-text-primary">2. 1280×720 Laptop</h2>
+            <span class="px-2 py-0.5 rounded-sm bg-surface-container border border-border text-label-sm font-mono text-text-muted">/p/ modal</span>
+          </div>
+          <span class="text-label-sm text-text-muted">Compact &#34;Save ▾&#34; + chip clears &lt; arrow</span>
+        </div>
+
+        <div class="relative h-[446px] bg-background border border-outline rounded-sm overflow-hidden flex items-center justify-center p-6">
+          <!-- IG Modal Top-Right Close × -->
+          <button type="button" aria-label="Close modal" class="absolute top-3 right-3 z-20 w-7 h-7 rounded-full bg-surface-container border border-border text-text-primary inline-flex items-center justify-center">
+            <i data-lucide="x" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>
+          </button>
+
+          <!-- IG Modal Left & Right Arrows -->
+          <button type="button" aria-label="Previous post" class="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-surface-container border border-border text-text-primary inline-flex items-center justify-center">
+            <i data-lucide="chevron-left" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>
+          </button>
+          <button type="button" aria-label="Next post" class="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-surface-container border border-border text-text-primary inline-flex items-center justify-center">
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>
+          </button>
+
+          <!-- /p/ Carousel Modal Card -->
+          <div class="w-[548px] h-[348px] bg-surface border border-outline rounded-sm overflow-hidden grid grid-cols-[1.1fr_1fr]">
+            <!-- Left Carousel Media -->
+            <div class="relative bg-background overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCColL6VqL9Hfq6Fb_vVObHTGuB4aqrwa35g0zAOcgTZDLrRWM5PB7Ldj6f840EsI_B1OHZShDkCV9ew8YuuZjolbwgSBVCA9GIKiigfo4t-R9lzZT_f_OXqq0_8PCn8urDMeH7jHtE124A-Zncnz-imrSJ6IYD2Ox_E5nNBGsTRdd7IQZlG22fC7axktAqOLKS3oYLCQXrq8_GgK5HvgGJ0AWO1bOn8mX8a4CNChNpSKxGPwxyXHRCoFCd" alt="Desert dunes carousel slide" class="w-full h-full object-cover" data-stitch-original-src="7ea21c8ad070d4d9===../../images/feed_desert_dunes.jpg">
+              <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-sm bg-background/80 border border-border text-label-sm font-mono text-text-primary tabular-nums">3 / 8</span>
+              <div class="absolute bottom-2.5 inset-x-0 flex items-center justify-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-on-primary/40"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-on-primary/40"></span>
+                <span class="w-2 h-2 rounded-full bg-on-primary"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-on-primary/40"></span>
+              </div>
+            </div>
+
+            <!-- Right Comments & Action Panel -->
+            <div class="flex flex-col justify-between bg-surface border-l border-border">
+              <!-- Header -->
+              <div class="px-3 py-2.5 border-b border-border flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrDNTXVr1FfyHLbzel0ynj7G32Roc3dplmAF9w3Dt6fvWTl-TvCoNJ4C9qa2ySaR7O0LWEHTXhHoCRSCir8W4Hk1k54T73_Mm3UUYn8woKpcoZ7AGGEfuJCeZG2MGcxg1-u8ifV8piTrPsPSpavkGOrVS9295Dq42u2AbyKP3E0M0PB7cpSGo4oYZ-5Blh1wBUiDIo6VM3KPnCQMkhRVensYynF10TBlIOsP1Xv13pOgtoT2spRENPTJ" alt="@alexphoto" class="w-6 h-6 rounded-full object-cover border border-border" data-stitch-original-src="66f1b865b802afe4===../../images/avatar_alexphoto.jpg">
+                  <span class="text-label-sm font-semibold text-text-primary">alexphoto</span>
+                  <span class="text-label-sm text-accent font-medium">Follow</span>
+                </div>
+                <i data-lucide="more-horizontal" class="w-4 h-4 text-text-muted" stroke-width="1.75" aria-hidden="true"></i>
+              </div>
+
+              <!-- Comments -->
+              <div class="flex-1 p-3 flex flex-col gap-2 text-body-sm">
+                <p class="text-text-primary"><strong class="font-semibold">alexphoto</strong> Morning shadow lines across the Mojave dunes.</p>
+                <p class="text-text-muted"><strong class="font-semibold text-text-primary">studio.noir</strong> Clean frame.</p>
+              </div>
+
+              <!-- Action Row: Inline Compact "Save ▾" Left of Bookmark -->
+              <div class="border-t border-border px-3 py-2.5 flex flex-col gap-2">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5 text-text-primary">
+                    <i data-lucide="heart" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+                    <i data-lucide="message-circle" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+                    <i data-lucide="send" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <!-- Compact Inline "Save ▾" Split-Button -->
+                    <div class="inline-flex items-center rounded-sm bg-primary text-on-primary h-7">
+                      <button type="button" class="h-full px-2 text-label-sm font-medium inline-flex items-center gap-1">
+                        <i data-lucide="bookmark-plus" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>
+                        Save
+                      </button>
+                      <span class="w-px h-4 bg-on-primary/25" aria-hidden="true"></span>
+                      <button type="button" aria-label="Save slide options" class="h-full px-1.5 inline-flex items-center justify-center">
+                        <i data-lucide="chevron-down" class="w-3 h-3" stroke-width="1.75" aria-hidden="true"></i>
+                      </button>
+                    </div>
+                    <i data-lucide="bookmark" class="w-4 h-4 text-text-primary" stroke-width="1.75" aria-hidden="true"></i>
+                  </div>
+                </div>
+                <div class="pt-1.5 border-t border-border text-label-sm text-text-muted">Add a comment...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tucked Bottom-Left Chip (Clears < Arrow) -->
+          <div class="absolute left-3.5 bottom-3.5 z-20">
+            <button type="button" aria-label="InstaVault online, 3 items" class="relative w-9 h-9 rounded-sm bg-surface hover:bg-surface-hover border border-outline text-text-primary inline-flex items-center justify-center">
+              <i data-lucide="bookmark-check" class="w-4 h-4 text-accent" stroke-width="1.75" aria-hidden="true"></i>
+              <span class="absolute -top-1 -left-1 w-2 h-2 rounded-full bg-success border border-background" aria-hidden="true"></span>
+              <span class="absolute -top-1.5 -right-1.5 min-w-4 h-4 px-1 rounded-sm bg-primary text-on-primary text-[10px] font-mono inline-flex items-center justify-center tabular-nums">3</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- 3. 1024x768 NARROW DESKTOP                                          -->
+      <!-- =================================================================== -->
+      <section aria-label="1024x768 Narrow Desktop breakpoint" class="flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <h2 class="text-title-lg font-semibold tracking-tight text-text-primary">3. 1024×768 Narrow Desktop</h2>
+            <span class="px-2 py-0.5 rounded-sm bg-surface-container border border-border text-label-sm font-mono text-text-muted">/stories/</span>
+          </div>
+          <span class="text-label-sm text-text-muted">Collapsed &#34;Save slide ▾&#34; below Story card</span>
+        </div>
+
+        <div class="relative h-[420px] bg-background border border-outline rounded-sm overflow-hidden flex flex-col items-center justify-center px-4 py-4">
+          <span class="absolute top-3 left-4 text-body-md font-semibold tracking-tight text-text-primary">Instagram</span>
+          <button type="button" aria-label="Close Stories" class="absolute top-3 right-4 w-7 h-7 rounded-full bg-surface-container border border-border text-text-primary inline-flex items-center justify-center">
+            <i data-lucide="x" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>
+          </button>
+
+          <div class="flex items-center justify-center gap-3">
+            <!-- Left Preview Card -->
+            <div class="relative w-16 h-32 rounded-sm border border-border bg-surface overflow-hidden shrink-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCZs56xbY4K05WY-1PKZ1KMDKgsPQhprZLNZKOOPd1u8-OKb2JTmqG84oS6ii0TlqsHhX_u3Hg1JjoVBNi42XC9bMRMJMO5bVBbEGcN3OO1761CL5Ql1tOXigXxo4xtSL853fDHTFFXGHtZup2oLE4IYkFPiXxe4gCb10YpRM5ixkpJLRRzOF57TEcSmQY8rYivGcjpfsYuMBTwT8S1_O7p2yx-qcg6jcJhT-IKBz38WWPiG4adxfhstI-HNQ" alt class="w-full h-full object-cover opacity-40" data-stitch-original-src="8606d63e01284fe3===../../images/grid_coastal_cliff.jpg">
+              <div class="absolute inset-0 bg-background/65 flex flex-col items-center justify-center gap-1">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDNTXVr1FfyHLbzel0ynj7G32Roc3dplmAF9w3Dt6fvWTl-TvCoNJ4C9qa2ySaR7O0LWEHTXhHoCRSCir8W4Hk1k54T73_Mm3UUYn8woKpcoZ7AGGEfuJCeZG2MGcxg1-u8ifV8piTrPsPSpavkGOrVS9295Dq42u2AbyKP3E0M0PB7cpSGo4oYZ-5Blh1wBUiDIo6VM3KPnCQMkhRVensYynF10TBlIOsP1Xv13pOgtoT2spRENPTJ" alt="alex" class="w-6 h-6 rounded-full object-cover border border-accent" data-stitch-original-src="66f1b865b802afe4===../../images/avatar_alexphoto.jpg">
+                <span class="text-[11px] text-text-primary">alex</span>
+              </div>
+            </div>
+
+            <button type="button" aria-label="Previous story" class="w-6 h-6 rounded-full bg-surface-container border border-border text-text-primary inline-flex items-center justify-center shrink-0">
+              <i data-lucide="chevron-left" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>
+            </button>
+
+            <!-- Active 9:16 Story Card -->
+            <div class="relative w-[172px] h-[304px] rounded-sm border border-outline bg-surface overflow-hidden shrink-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAlC_AcTaJBX_dC7OG9wKEklMIA5GEwIYu_Fx-AJeUzqgs1NrHbDIHv_UmXU17gwvvQ50heLImjHI4UwUx1GDJUY3aAvWUM0v5Ab-q_TAD8Gx3mGrPOQ1FN9daXiRsfBtfBxzMfzf5a0lH41I-8LX18ZGgD7jZD80wB7blQf6F6g1t7KWGDGoKlKW-DHWNuRgUzcBmwwrz97CGzDw__aPzgQv0LzlZoLz0GA9Le7G8DCKXofVYIVYJgzocBYJls" alt="Active story slide" class="w-full h-full object-cover" data-stitch-original-src="4aac9d7002a9c26c===../../images/reel_bright_snow_arch.jpg">
+              <div class="absolute inset-x-0 top-0 bg-gradient-to-b from-background via-background/85 to-transparent p-2 flex flex-col gap-1.5">
+                <div class="grid grid-cols-3 gap-1">
+                  <div class="h-0.5 rounded-full bg-text-primary"></div>
+                  <div class="h-0.5 rounded-full bg-text-primary/40"></div>
+                  <div class="h-0.5 rounded-full bg-text-primary/35"></div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <img src="../assets/asset-f333a10da399.jpg" alt="studio.noir" class="w-5 h-5 rounded-full object-cover border border-border" data-stitch-original-src="b7b6b6a61543b6b5===../../images/avatar_studionoir.jpg">
+                  <span class="text-[11px] font-semibold text-text-primary">studio.noir</span>
+                  <span class="text-[10px] text-text-primary tabular-nums">1h</span>
+                </div>
+              </div>
+              <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-background via-background/85 to-transparent p-2 flex items-center gap-1.5">
+                <div class="flex-1 h-6 px-2 rounded-full border border-outline bg-background/60 flex items-center text-[10px] text-text-primary truncate">Reply...</div>
+                <i data-lucide="heart" class="w-3.5 h-3.5 text-text-primary shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+                <i data-lucide="send" class="w-3.5 h-3.5 text-text-primary shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+              </div>
+            </div>
+
+            <button type="button" aria-label="Next story" class="w-6 h-6 rounded-full bg-surface-container border border-border text-text-primary inline-flex items-center justify-center shrink-0">
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>
+            </button>
+
+            <!-- Right Preview Card -->
+            <div class="relative w-16 h-32 rounded-sm border border-border bg-surface overflow-hidden shrink-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCLrTamzBvl1Akn0dujZUr1BlsZmlrvPDU7BCwIuU_2W98CB4AzpPISjobnLTuCGkR8cy9P-gCaqvh85_kTdDr5ygRSAwcGp6TTMieivNQ2mdP08rcom2VN3WY10YcejiX3vdISfVi9BqUMSIU1t1pPDNja5h9DJi1qmcANePYmTzAiA-WNcyA1dlpQQz5dSTSJqwIjlYClfL2NCYdOUvMYDH7kZlCg_V_ZQENJQ0AxfP8r6A-SQ-bims3c32Pb" alt class="w-full h-full object-cover opacity-40" data-stitch-original-src="072cccf06afd9e77===../../images/grid_espresso_studio.jpg">
+              <div class="absolute inset-0 bg-background/65 flex flex-col items-center justify-center gap-1">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDNTXVr1FfyHLbzel0ynj7G32Roc3dplmAF9w3Dt6fvWTl-TvCoNJ4C9qa2ySaR7O0LWEHTXhHoCRSCir8W4Hk1k54T73_Mm3UUYn8woKpcoZ7AGGEfuJCeZG2MGcxg1-u8ifV8piTrPsPSpavkGOrVS9295Dq42u2AbyKP3E0M0PB7cpSGo4oYZ-5Blh1wBUiDIo6VM3KPnCQMkhRVensYynF10TBlIOsP1Xv13pOgtoT2spRENPTJ" alt="kuro" class="w-6 h-6 rounded-full object-cover border border-accent" data-stitch-original-src="66f1b865b802afe4===../../images/avatar_alexphoto.jpg">
+                <span class="text-[11px] text-text-primary">kuro</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Collapsed "Save slide ▾" Split-Button Directly Below Card -->
+          <div class="mt-2.5 bg-surface border border-outline rounded-sm p-1 inline-flex items-center">
+            <button type="button" class="h-8 px-3 rounded-l-sm bg-primary hover:bg-primary-hover text-on-primary text-label-sm font-medium inline-flex items-center gap-1.5">
+              <i data-lucide="bookmark-check" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>
+              Save slide
+            </button>
+            <span class="w-px h-8 bg-on-primary/20" aria-hidden="true"></span>
+            <button type="button" aria-label="More save options" class="h-8 px-2 rounded-r-sm bg-primary hover:bg-primary-hover text-on-primary inline-flex items-center justify-center">
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>
+            </button>
+          </div>
+
+          <!-- Tucked Bottom-Left Chip -->
+          <div class="absolute left-3.5 bottom-3.5">
+            <button type="button" aria-label="InstaVault online, 3 items" class="relative w-9 h-9 rounded-sm bg-surface border border-outline text-text-primary inline-flex items-center justify-center">
+              <i data-lucide="bookmark-check" class="w-4 h-4 text-accent" stroke-width="1.75" aria-hidden="true"></i>
+              <span class="absolute -top-1 -left-1 w-2 h-2 rounded-full bg-success border border-background" aria-hidden="true"></span>
+              <span class="absolute -top-1.5 -right-1.5 min-w-4 h-4 px-1 rounded-sm bg-primary text-on-primary text-[10px] font-mono inline-flex items-center justify-center tabular-nums">3</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- 4. 390x844 MOBILE WEB                                               -->
+      <!-- =================================================================== -->
+      <section aria-label="390x844 Mobile Web breakpoint" class="flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <h2 class="text-title-lg font-semibold tracking-tight text-text-primary">4. 390×844 Mobile Web</h2>
+            <span class="px-2 py-0.5 rounded-sm bg-surface-container border border-border text-label-sm font-mono text-text-muted">44px touch</span>
+          </div>
+          <span class="text-label-sm text-text-muted">70dvh bottom sheet + 40px+ touch controls</span>
+        </div>
+
+        <div class="h-[420px] bg-surface border border-outline rounded-sm p-3 grid grid-cols-[1.15fr_0.85fr] gap-3">
+
+          <!-- Mobile Frame A: Profile Grid + 44px Checkboxes + 70dvh Bottom Sheet Above IG Nav -->
+          <div class="relative bg-background border border-outline rounded-sm overflow-hidden flex flex-col justify-between">
+            <!-- Mobile Profile Top + 3-Col Grid with 44px Hit-Target Checkboxes -->
+            <div class="p-2.5 flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="text-label-sm font-semibold text-text-primary">studio.noir</span>
+                <span class="px-1.5 py-0.5 rounded-sm bg-surface-container border border-border text-[10px] font-mono text-text-muted">44px hit targets</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1">
+                <div class="relative aspect-square bg-surface overflow-hidden">
+                  <img src="../assets/asset-21ae3425e7cf.jpg" alt class="w-full h-full object-cover" data-stitch-original-src="a6b8306468f7a843===../../images/grid_tokyo_rain.jpg">
+                  <!-- 44px touch hit-target wrapper around 24px visual checkbox -->
+                  <button type="button" aria-label="Select post 1 (44px target)" class="absolute top-0 left-0 w-11 h-11 flex items-start justify-start p-1.5">
+                    <span class="w-5 h-5 rounded-sm bg-accent text-on-primary flex items-center justify-center ring-2 ring-background/90 border border-on-primary/80">
+                      <i data-lucide="check" class="w-3 h-3" stroke-width="2.5" aria-hidden="true"></i>
+                    </span>
+                  </button>
+                </div>
+                <div class="relative aspect-square bg-surface overflow-hidden">
+                  <img src="../assets/asset-48883a3ef281.jpg" alt class="w-full h-full object-cover" data-stitch-original-src="342e7dd3321c69ce===../../images/grid_brutalist_arch.jpg">
+                  <button type="button" aria-label="Select post 2 (44px target)" class="absolute top-0 left-0 w-11 h-11 flex items-start justify-start p-1.5">
+                    <span class="w-5 h-5 rounded-sm bg-surface/85 border border-outline ring-2 ring-background/90"></span>
+                  </button>
+                </div>
+                <div class="relative aspect-square bg-surface overflow-hidden">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrCZs56xbY4K05WY-1PKZ1KMDKgsPQhprZLNZKOOPd1u8-OKb2JTmqG84oS6ii0TlqsHhX_u3Hg1JjoVBNi42XC9bMRMJMO5bVBbEGcN3OO1761CL5Ql1tOXigXxo4xtSL853fDHTFFXGHtZup2oLE4IYkFPiXxe4gCb10YpRM5ixkpJLRRzOF57TEcSmQY8rYivGcjpfsYuMBTwT8S1_O7p2yx-qcg6jcJhT-IKBz38WWPiG4adxfhstI-HNQ" alt class="w-full h-full object-cover" data-stitch-original-src="8606d63e01284fe3===../../images/grid_coastal_cliff.jpg">
+                  <button type="button" aria-label="Select post 3 (44px target)" class="absolute top-0 left-0 w-11 h-11 flex items-start justify-start p-1.5">
+                    <span class="w-5 h-5 rounded-sm bg-accent text-on-primary flex items-center justify-center ring-2 ring-background/90 border border-on-primary/80">
+                      <i data-lucide="check" class="w-3 h-3" stroke-width="2.5" aria-hidden="true"></i>
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Open Drawer Transformed into Clean Bottom Sheet (max-h 70dvh, rounded top edges, above IG bottom nav) -->
+            <div class="mt-auto flex flex-col">
+              <div class="bg-surface border-t border-x border-outline rounded-t-md p-2.5 flex flex-col gap-2">
+                <!-- Drag Handle + Sheet Header -->
+                <div class="flex flex-col items-center gap-1.5">
+                  <span class="w-8 h-1 rounded-full bg-outline" aria-hidden="true"></span>
+                  <div class="w-full flex items-center justify-between">
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-label-sm font-semibold text-text-primary">InstaVault</span>
+                      <span class="px-1.5 py-0.5 rounded-sm bg-surface-container border border-border text-[10px] text-text-primary inline-flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-success"></span>Online
+                      </span>
+                    </div>
+                    <span class="text-[10px] font-mono text-text-muted">max-h 70dvh</span>
+                  </div>
+                </div>
+
+                <!-- Min 40px Height Touch Segmented Tabs -->
+                <div class="h-10 bg-surface-container border border-border rounded-sm p-1 grid grid-cols-3 gap-1 text-label-sm font-medium">
+                  <button type="button" class="rounded-sm bg-surface text-text-primary border border-border">Select</button>
+                  <button type="button" class="rounded-sm text-text-muted">Range</button>
+                  <button type="button" class="rounded-sm text-text-muted">Date</button>
+                </div>
+
+                <!-- Min 40px Height Touch Action Row -->
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button type="button" class="h-10 rounded-sm bg-surface-container border border-border text-label-sm font-medium text-text-primary">Select all</button>
+                  <button type="button" class="h-10 rounded-sm bg-surface-container border border-border text-label-sm font-medium text-text-primary">Clear</button>
+                </div>
+
+                <!-- Min 40px Height Primary Save CTA -->
+                <button type="button" class="w-full h-10 rounded-sm bg-primary text-on-primary text-label-sm font-medium tabular-nums">
+                  Save 2 posts
+                </button>
+              </div>
+
+              <!-- IG Bottom Navigation Bar + 44px Touch Launcher Slot -->
+              <nav aria-label="Instagram mobile navigation" class="h-12 border-t border-border bg-background px-3 flex items-center justify-between text-text-muted shrink-0">
+                <button type="button" aria-label="InstaVault 44px launcher" class="relative w-11 h-11 rounded-sm bg-surface border border-outline text-text-primary inline-flex items-center justify-center shrink-0">
+                  <i data-lucide="bookmark-check" class="w-4 h-4 text-accent" stroke-width="1.75" aria-hidden="true"></i>
+                  <span class="absolute top-1 left-1 w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+                </button>
+                <i data-lucide="home" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+                <i data-lucide="search" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+                <i data-lucide="clapperboard" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+                <img src="../assets/asset-f333a10da399.jpg" alt="Profile" class="w-5 h-5 rounded-full object-cover border border-border" data-stitch-original-src="b7b6b6a61543b6b5===../../images/avatar_studionoir.jpg">
+              </nav>
+            </div>
+          </div>
+
+          <!-- Mobile Frame B: Compact Horizontal Story Dock (Min 40px Touch Height) -->
+          <div class="relative bg-background border border-outline rounded-sm overflow-hidden flex flex-col justify-between">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAE60b52c7EYMHu6R4mnbp17nZS3IRN9nswrwqxW5Pfy8BuTkCsGdZ3u4wOhOeVzX7rhdBP9VhvX361XliSEIXqN2pAgJs-QWXjp3w-5mX8LCkXlW8eSYRpgF05pjPbKFX_GFTdWPpjzRY19ajmusx6lrYEfTZjx8iSqTIwjrfF3CYJW-14p89sXwDwMNBLOgSYvhFr3mzrQBLXepi0r6b4USulnkQkV6SVi7e18oTLqBtP-2wSkvRA" alt="Mobile story frame" class="absolute inset-0 w-full h-full object-cover" data-stitch-original-src="d846cce26dc16065===../../images/grid_pine_mist.jpg">
+            <div class="relative z-10 bg-gradient-to-b from-background via-background/95 to-transparent p-2.5 pb-5 flex flex-col gap-1.5">
+              <div class="grid grid-cols-3 gap-1">
+                <div class="h-0.5 rounded-full bg-text-primary"></div>
+                <div class="h-0.5 rounded-full bg-text-primary/40"></div>
+                <div class="h-0.5 rounded-full bg-text-primary/35"></div>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-label-sm font-semibold text-text-primary">studio.noir</span>
+                <i data-lucide="x" class="w-4 h-4 text-text-primary" stroke-width="1.75" aria-hidden="true"></i>
+              </div>
+            </div>
+
+            <!-- Compact Horizontal Story Dock (Min 40px Touch Buttons) Above Native Reply Bar -->
+            <div class="relative z-10 bg-gradient-to-t from-background via-background/90 to-transparent p-2.5 pt-6 flex flex-col gap-2">
+              <div class="bg-surface border border-outline rounded-sm p-1 grid grid-cols-3 gap-1">
+                <button type="button" class="h-10 rounded-sm bg-primary text-on-primary text-[11px] font-medium">Save slide</button>
+                <button type="button" class="h-10 rounded-sm bg-surface-container border border-border text-text-primary text-[11px] font-medium">Story</button>
+                <button type="button" class="h-10 rounded-sm bg-surface-container border border-border text-text-primary text-[11px] font-medium">All</button>
+              </div>
+              <div class="h-10 px-3 rounded-full border border-outline bg-background/70 flex items-center text-label-sm text-text-primary">
+                Send message...
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+
+
+</body></html>

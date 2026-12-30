@@ -1,0 +1,162 @@
+﻿{
+    "projectId":  "3441984249084218371",
+    "projectTitle":  "MIGRATED COPY of InstaVault Extension UI",
+    "direction":  "Option A — Sharp Flat (4px radii, solid surfaces, 1px hairlines)",
+    "spec":  "../stitch-ui-spec.md",
+    "screenCount":  19,
+    "uniqueAssets":  11,
+    "screens":  [
+                    {
+                        "index":  1,
+                        "title":  "Profile Grid \u0026 Drawer — Option A (Sharp Flat)",
+                        "id":  "projects/3441984249084218371/screens/node_1704061051256754167",
+                        "width":  "1440",
+                        "height":  "900",
+                        "file":  "screens/01-profile-grid-drawer-option-a-sharp-flat.html"
+                    },
+                    {
+                        "index":  2,
+                        "title":  "Profile Grid — Collapsed Launcher (@studio.noir)",
+                        "id":  "projects/3441984249084218371/screens/node_13078541256761718125",
+                        "width":  "1440",
+                        "height":  "900",
+                        "file":  "screens/02-profile-grid-collapsed-launcher-studio-noir.html"
+                    },
+                    {
+                        "index":  3,
+                        "title":  "InstaVault Drawer — Select / Range / Date Showcase",
+                        "id":  "projects/3441984249084218371/screens/node_4497787851817936224",
+                        "width":  "1100",
+                        "height":  "410",
+                        "file":  "screens/03-instavault-drawer-select-range-date-showcase.html"
+                    },
+                    {
+                        "index":  4,
+                        "title":  "Home Feed, Saved \u0026 Reels — Checkboxes Board",
+                        "id":  "projects/3441984249084218371/screens/node_12022758114068653055",
+                        "width":  "1440",
+                        "height":  "900",
+                        "file":  "screens/04-home-feed-saved-reels-checkboxes-board.html"
+                    },
+                    {
+                        "index":  5,
+                        "title":  "Post Modal (/p/) — Carousel \u0026 Inline Save",
+                        "id":  "projects/3441984249084218371/screens/node_12661568618857871772",
+                        "width":  "1440",
+                        "height":  "900",
+                        "file":  "screens/05-post-modal-p-carousel-inline-save.html"
+                    },
+                    {
+                        "index":  6,
+                        "title":  "Reel Modal (/reel/) — Primary \u0026 Fallback Placements",
+                        "id":  "projects/3441984249084218371/screens/node_2888918736339788513",
+                        "width":  "1440",
+                        "height":  "900",
+                        "file":  "screens/06-reel-modal-reel-primary-fallback-placements.html"
+                    },
+                    {
+                        "index":  7,
+                        "title":  "Stories \u0026 Highlights — Wide \u0026 Collapsed Docks",
+                        "id":  "projects/3441984249084218371/screens/node_2226471529664612600",
+                        "width":  "1440",
+                        "height":  "900",
+                        "file":  "screens/07-stories-highlights-wide-collapsed-docks.html"
+                    },
+                    {
+                        "index":  8,
+                        "title":  "Settings Modal — Naming \u0026 Media Preferences",
+                        "id":  "projects/3441984249084218371/screens/node_12381392301906450189",
+                        "width":  "1440",
+                        "height":  "900",
+                        "file":  "screens/08-settings-modal-naming-media-preferences.html"
+                    },
+                    {
+                        "index":  9,
+                        "title":  "UI State Board — Checking, Offline, Error, Saving \u0026 Saved",
+                        "id":  "projects/3441984249084218371/screens/node_1694698443897821160",
+                        "width":  "1440",
+                        "height":  "900",
+                        "file":  "screens/09-ui-state-board-checking-offline-error-saving-saved.html"
+                    },
+                    {
+                        "index":  10,
+                        "title":  "Toolbar Popup (360px) — Online, Banners \u0026 Offline",
+                        "id":  "projects/3441984249084218371/screens/node_8616394242137319359",
+                        "width":  "1440",
+                        "height":  "900",
+                        "file":  "screens/10-toolbar-popup-360px-online-banners-offline.html"
+                    },
+                    {
+                        "index":  11,
+                        "title":  "Responsive Breakpoints — 1920, 1280, 1024 \u0026 390",
+                        "id":  "projects/3441984249084218371/screens/node_15969021875349431606",
+                        "width":  "1440",
+                        "height":  "1070",
+                        "file":  "screens/11-responsive-breakpoints-1920-1280-1024-390.html"
+                    },
+                    {
+                        "index":  12,
+                        "title":  "Profile Grid \u0026 Launcher — Light Mode (@studio.noir)",
+                        "id":  "projects/3441984249084218371/screens/node_13546799957649565733",
+                        "width":  "1440",
+                        "height":  "900",
+                        "file":  "screens/12-profile-grid-launcher-light-mode.html"
+                    },
+                    {
+                        "index":  13,
+                        "title":  "InstaVault Drawer — Select / Range / Date Showcase (Light)",
+                        "id":  "projects/3441984249084218371/screens/node_17790866912369131801",
+                        "width":  "1100",
+                        "height":  "410",
+                        "file":  "screens/13-instavault-drawer-select-range-date-showcase-light.html"
+                    },
+                    {
+                        "index":  14,
+                        "title":  "Post Modal (/p/) — Carousel \u0026 Inline Save (Light)",
+                        "id":  "projects/3441984249084218371/screens/node_9446661378705608763",
+                        "width":  "1440",
+                        "height":  "900",
+                        "file":  "screens/14-post-modal-p-carousel-inline-save-light.html"
+                    },
+                    {
+                        "index":  15,
+                        "title":  "Stories \u0026 Highlights — Wide \u0026 Collapsed Docks (Light)",
+                        "id":  "projects/3441984249084218371/screens/node_13885686295815606596",
+                        "width":  "1440",
+                        "height":  "900",
+                        "file":  "screens/15-stories-highlights-wide-collapsed-docks-light.html"
+                    },
+                    {
+                        "index":  16,
+                        "title":  "Settings Modal — Naming \u0026 Media Preferences (Light)",
+                        "id":  "projects/3441984249084218371/screens/node_8588685750458426880",
+                        "width":  "1440",
+                        "height":  "900",
+                        "file":  "screens/16-settings-modal-naming-media-preferences-light.html"
+                    },
+                    {
+                        "index":  17,
+                        "title":  "UI State Board — Checking, Offline, Error, Saving \u0026 Saved (Light)",
+                        "id":  "projects/3441984249084218371/screens/node_492286681769718599",
+                        "width":  "1440",
+                        "height":  "900",
+                        "file":  "screens/17-ui-state-board-checking-offline-error-saving-saved-l.html"
+                    },
+                    {
+                        "index":  18,
+                        "title":  "Toolbar Popup (360px) — Online, Banners \u0026 Offline (Light)",
+                        "id":  "projects/3441984249084218371/screens/node_9544226885261328463",
+                        "width":  "1440",
+                        "height":  "900",
+                        "file":  "screens/18-toolbar-popup-360px-online-banners-offline-light.html"
+                    },
+                    {
+                        "index":  19,
+                        "title":  "Settings Modal (Light) — Stress Test (6 Worst-Case Scenarios)",
+                        "id":  "projects/3441984249084218371/screens/node_16928480219045108392",
+                        "width":  "1440",
+                        "height":  "1185",
+                        "file":  "screens/19-settings-modal-light-stress-test-6-worst-case-scenar.html"
+                    }
+                ]
+}

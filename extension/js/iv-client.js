@@ -39,6 +39,22 @@
         return Promise.resolve({ ok: false });
       }
     },
+    async runtimeHealth(opts = {}) {
+      try {
+        const response = await sendRuntimeMessage({ action: 'health', payload: opts });
+        if (!response) {
+          return { online: false, stats: null, settings: null, error: new Error('Empty health response') };
+        }
+        return {
+          online: Boolean(response.online),
+          stats: response.stats || null,
+          settings: response.settings || null,
+          error: response.error ? new Error(response.error) : null,
+        };
+      } catch (err) {
+        return { online: false, stats: null, settings: null, error: err };
+      }
+    },
     async runtimeDownload(payload) {
       const response = await sendRuntimeMessage({ action: 'download', payload });
       if (response && !response.ok) {

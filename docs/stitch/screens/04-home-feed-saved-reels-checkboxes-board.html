@@ -1,0 +1,425 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1440, initial-scale=1.0">
+  <title>Home Feed, Saved &amp; Reels — Checkboxes Board</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="d135f6ca651b9adf===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563eb',
+        'on-primary': '#ffffff',
+        'primary-hover': '#1d4ed8',
+        'secondary': '#2c313a',
+        'accent': '#3b82f6',
+        'neutral': '#161a1f',
+        'surface': '#161a1f',
+        'on-surface': '#f5f7fa',
+        'on-surface-variant': '#9ea7b5',
+        'surface-dim': '#1e2228',
+        'surface-container': '#23272d',
+        'surface-hover': '#2c313a',
+        'background': '#0c1014',
+        'text-primary': '#f5f7fa',
+        'text-secondary': '#9ea7b5',
+        'text-muted': '#9ea7b5',
+        'border': 'rgba(226, 232, 240, 0.12)',
+        'outline': 'rgba(226, 232, 240, 0.18)',
+        'border-subtle': 'rgba(226, 232, 240, 0.08)',
+        'error': '#f87171',
+        'success': '#34d399',
+        'warning': '#fbbf24',
+        'light-bg': '#ffffff',
+        'light-surface': '#ffffff',
+        'light-well': '#f3f5f8',
+        'light-hover': '#e8ecf2',
+        'light-border': '#e1e5ec',
+        'light-input': '#cfd6e1',
+        'light-text': '#0f141a',
+        'light-muted': '#596373',
+        'light-primary': '#1d4ed8',
+        'light-primary-hover': '#1e40af',
+        'light-success': '#047857',
+        'light-error': '#dc2626',
+        'light-warning': '#b45309',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'unit': '4px',
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+      },
+      fontFamily: {
+        'display': ['"Geist"', 'sans-serif'],
+        'headline': ['"Geist"', 'sans-serif'],
+        'title': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['28px', { lineHeight: '1.25', fontWeight: '600' }],
+        'headline-lg': ['20px', { lineHeight: '1.3', fontWeight: '600' }],
+        'headline-md': ['16px', { lineHeight: '1.3', fontWeight: '600' }],
+        'headline-sm': ['15.5px', { lineHeight: '1.3', fontWeight: '600' }],
+        'title-lg': ['14px', { lineHeight: '1.35', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '1.45', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '1.45', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '1.35', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '1.4', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'fast': '150ms',
+        'standard': '220ms',
+      },
+      transitionTimingFunction: {
+        'fast': 'ease-out',
+        'standard': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    [hidden] { display: none !important; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    body {
+      background-color: #0c1014;
+      color: #f5f7fa;
+      font-family: 'Geist', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-background text-text-primary font-body antialiased selection:bg-accent/30 selection:text-text-primary">
+
+  <!-- 1440x900 3-Panel Dark-Mode Board (Option A: Sharp Flat) -->
+  <div class="w-full min-h-screen p-6 grid grid-cols-3 gap-5 bg-background">
+
+    <!-- ================================================================= -->
+    <!-- PANEL 1: HOME FEED                                                -->
+    <!-- ================================================================= -->
+    <section aria-label="Home Feed checkboxes" class="bg-surface border border-border rounded-sm flex flex-col overflow-hidden">
+      <header class="px-4 py-3 border-b border-border flex items-center justify-between bg-surface-dim">
+        <div class="flex items-center gap-2">
+          <i data-lucide="home" class="w-4 h-4 text-accent" stroke-width="1.75" aria-hidden="true"></i>
+          <h2 class="text-title-lg font-semibold tracking-tight text-text-primary">Home Feed</h2>
+        </div>
+        <span class="text-label-sm text-text-muted">Media-only checkbox</span>
+      </header>
+
+      <div class="p-4 flex flex-col gap-4 flex-1 bg-background/60 overflow-hidden">
+
+        <!-- Feed Post 1: Multi-slide Carousel (CHECKED) -->
+        <article class="bg-surface border border-border rounded-sm overflow-hidden flex flex-col">
+          <!-- Post Header (completely unobstructed) -->
+          <div class="px-3 py-2.5 flex items-center justify-between gap-2 border-b border-border">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <img src="../assets/asset-65992858f080.jpg" alt="@alexphoto" class="w-7 h-7 rounded-full object-cover border border-border shrink-0" data-stitch-original-src="e77820517bba883c===../../images/avatar_alexphoto.jpg">
+              <span class="text-body-md font-medium text-text-primary truncate">alexphoto</span>
+              <span class="text-body-sm text-text-muted">· 2h</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" class="text-label-sm font-medium text-accent hover:text-text-primary">Follow</button>
+              <button type="button" aria-label="More options" class="w-7 h-7 inline-flex items-center justify-center rounded-sm text-text-muted hover:text-text-primary hover:bg-surface-hover">
+                <i data-lucide="more-horizontal" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Media Container (Single checkbox top-left + blue inset rim) -->
+          <div class="relative aspect-[4/3] bg-surface overflow-hidden">
+            <img src="../assets/asset-21ae3425e7cf.jpg" alt="Tokyo neon rain carousel slide 1" class="w-full h-full object-cover" data-stitch-original-src="a6b8306468f7a843===../../images/grid_tokyo_rain.jpg">
+            <div aria-hidden="true" class="pointer-events-none absolute inset-0 ring-2 ring-inset ring-accent z-10"></div>
+            <button type="button" aria-label="Select carousel post" aria-pressed="true" class="absolute top-1 left-1 z-20 w-9 h-9 inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+              <span class="w-6 h-6 rounded-sm bg-accent text-on-primary flex items-center justify-center ring-2 ring-background/90 border border-on-primary/85">
+                <i data-lucide="check" class="w-3.5 h-3.5" stroke-width="2.5" aria-hidden="true"></i>
+              </span>
+            </button>
+            <!-- Carousel indicator & dots -->
+            <span class="absolute top-2.5 right-2.5 z-10 px-2 py-0.5 rounded-sm bg-background/80 border border-border font-mono text-mono-sm text-text-primary tabular-nums">1/4</span>
+            <div aria-hidden="true" class="absolute bottom-2.5 inset-x-0 flex justify-center gap-1.5 z-10">
+              <span class="w-1.5 h-1.5 rounded-full bg-on-primary"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-on-primary/40"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-on-primary/40"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-on-primary/40"></span>
+            </div>
+          </div>
+
+          <!-- IG Action Bar -->
+          <div class="px-3 py-2 flex items-center justify-between text-text-muted border-t border-border">
+            <div class="flex items-center gap-3">
+              <i data-lucide="heart" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+              <i data-lucide="message-circle" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+              <i data-lucide="send" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+            </div>
+            <i data-lucide="bookmark" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+          </div>
+        </article>
+
+        <!-- Feed Post 2: Tall Photo (HOVERED subtle ghost check) -->
+        <article class="bg-surface border border-border rounded-sm overflow-hidden flex flex-col">
+          <!-- Post Header (completely unobstructed) -->
+          <div class="px-3 py-2.5 flex items-center justify-between gap-2 border-b border-border">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <img src="../assets/asset-f333a10da399.jpg" alt="@studio.noir" class="w-7 h-7 rounded-full object-cover border border-border shrink-0" data-stitch-original-src="b7b6b6a61543b6b5===../../images/avatar_studionoir.jpg">
+              <span class="text-body-md font-medium text-text-primary truncate">studio.noir</span>
+              <span class="text-body-sm text-text-muted">· 5h</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" class="text-label-sm font-medium text-accent hover:text-text-primary">Follow</button>
+              <button type="button" aria-label="More options" class="w-7 h-7 inline-flex items-center justify-center rounded-sm text-text-muted hover:text-text-primary hover:bg-surface-hover">
+                <i data-lucide="more-horizontal" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Media Container (Hovered state with faint ghost check) -->
+          <div class="relative aspect-[4/3] bg-surface overflow-hidden">
+            <img src="../assets/asset-0baffd2ae647.jpg" alt="Desert dune shadows" class="w-full h-full object-cover" data-stitch-original-src="1b6376fd41367fdd===../../images/feed_desert_dunes.jpg">
+            <button type="button" aria-label="Select post (hovered)" aria-pressed="false" class="absolute top-1 left-1 z-20 w-9 h-9 inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+              <span class="w-6 h-6 rounded-sm bg-surface/85 flex items-center justify-center ring-2 ring-background/90 border border-on-primary/80 text-on-primary/45">
+                <i data-lucide="check" class="w-3.5 h-3.5" stroke-width="2.25" aria-hidden="true"></i>
+              </span>
+            </button>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- PANEL 2: SAVED COLLECTIONS                                        -->
+    <!-- ================================================================= -->
+    <section aria-label="Saved Collections checkboxes" class="relative bg-surface border border-border rounded-sm flex flex-col overflow-hidden">
+      <header class="px-4 py-3 border-b border-border flex items-center justify-between bg-surface-dim">
+        <div class="flex items-center gap-2">
+          <i data-lucide="bookmark" class="w-4 h-4 text-accent" stroke-width="1.75" aria-hidden="true"></i>
+          <h2 class="text-title-lg font-semibold tracking-tight text-text-primary">Saved Collections</h2>
+        </div>
+        <span class="text-label-sm text-text-muted">Architecture &amp; Film</span>
+      </header>
+
+      <div class="p-4 pb-20 flex-1 bg-background/60 flex flex-col gap-3">
+        <div class="flex items-center justify-between text-body-sm">
+          <span class="font-medium text-text-primary">All Saved Posts</span>
+          <span class="font-mono text-mono-sm text-text-muted tabular-nums">6 selected</span>
+        </div>
+
+        <!-- 3-Column Mixed Portrait & Square Grid -->
+        <div class="grid grid-cols-3 gap-1.5 items-start">
+
+          <!-- Col 1 -->
+          <div class="flex flex-col gap-1.5">
+            <!-- Portrait CHECKED -->
+            <article class="relative aspect-[3/4] bg-surface overflow-hidden">
+              <img src="../assets/asset-0baffd2ae647.jpg" alt="Desert dunes" class="w-full h-full object-cover" data-stitch-original-src="1b6376fd41367fdd===../../images/feed_desert_dunes.jpg">
+              <div aria-hidden="true" class="pointer-events-none absolute inset-0 ring-2 ring-inset ring-accent z-10"></div>
+              <button type="button" aria-label="Select saved item 1" aria-pressed="true" class="absolute top-1 left-1 z-20 w-9 h-9 inline-flex items-center justify-center">
+                <span class="w-6 h-6 rounded-sm bg-accent text-on-primary flex items-center justify-center ring-2 ring-background/90 border border-on-primary/85">
+                  <i data-lucide="check" class="w-3.5 h-3.5" stroke-width="2.5" aria-hidden="true"></i>
+                </span>
+              </button>
+            </article>
+            <!-- Square CHECKED -->
+            <article class="relative aspect-square bg-surface overflow-hidden">
+              <img src="../assets/asset-69b0b30eebfd.jpg" alt="Camera flatlay" class="w-full h-full object-cover" data-stitch-original-src="d04581a62d653a3d===../../images/grid_camera_flatlay.jpg">
+              <div aria-hidden="true" class="pointer-events-none absolute inset-0 ring-2 ring-inset ring-accent z-10"></div>
+              <button type="button" aria-label="Select saved item 4" aria-pressed="true" class="absolute top-1 left-1 z-20 w-9 h-9 inline-flex items-center justify-center">
+                <span class="w-6 h-6 rounded-sm bg-accent text-on-primary flex items-center justify-center ring-2 ring-background/90 border border-on-primary/85">
+                  <i data-lucide="check" class="w-3.5 h-3.5" stroke-width="2.5" aria-hidden="true"></i>
+                </span>
+              </button>
+            </article>
+          </div>
+
+          <!-- Col 2 -->
+          <div class="flex flex-col gap-1.5">
+            <!-- Square CHECKED -->
+            <article class="relative aspect-square bg-surface overflow-hidden">
+              <img src="../assets/asset-48883a3ef281.jpg" alt="Brutalist concrete" class="w-full h-full object-cover" data-stitch-original-src="342e7dd3321c69ce===../../images/grid_brutalist_arch.jpg">
+              <div aria-hidden="true" class="pointer-events-none absolute inset-0 ring-2 ring-inset ring-accent z-10"></div>
+              <button type="button" aria-label="Select saved item 2" aria-pressed="true" class="absolute top-1 left-1 z-20 w-9 h-9 inline-flex items-center justify-center">
+                <span class="w-6 h-6 rounded-sm bg-accent text-on-primary flex items-center justify-center ring-2 ring-background/90 border border-on-primary/85">
+                  <i data-lucide="check" class="w-3.5 h-3.5" stroke-width="2.5" aria-hidden="true"></i>
+                </span>
+              </button>
+            </article>
+            <!-- Portrait HOVERED -->
+            <article class="relative aspect-[3/4] bg-surface overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDeCLekrXzOygDC-VcbmQZ9AC2gYIyDkwrZmj1KZKaLODY1UkQ5jawKZC6KFPkBeTVPPsugwqaxTV0bjsRhiyYG-EhXhR5k19w4kFlYOayXIEzoseeAaFwvNCj6jakoYvPSunhGrJsP0ktk6PDje-eqCQknZDicvKkppyALuNpZi1fzQHDyujarY-UlWq2Mnf4E9CVmjW3z59YnDOwjtvjTIYLGqL0XBv-gdCs5-sEikwlNHjoqO63xq_s" alt="Tokyo subway night" class="w-full h-full object-cover" data-stitch-original-src="d9490785798728cd===../../images/reel_night_subway.jpg">
+              <button type="button" aria-label="Select saved item 5 (hovered)" aria-pressed="false" class="absolute top-1 left-1 z-20 w-9 h-9 inline-flex items-center justify-center">
+                <span class="w-6 h-6 rounded-sm bg-surface/85 flex items-center justify-center ring-2 ring-background/90 border border-on-primary/80 text-on-primary/45">
+                  <i data-lucide="check" class="w-3.5 h-3.5" stroke-width="2.25" aria-hidden="true"></i>
+                </span>
+              </button>
+            </article>
+          </div>
+
+          <!-- Col 3 -->
+          <div class="flex flex-col gap-1.5">
+            <!-- Portrait UNCHECKED -->
+            <article class="relative aspect-[3/4] bg-surface overflow-hidden">
+              <img src="../assets/asset-0f598ae8cb69.jpg" alt="Coastal cliff" class="w-full h-full object-cover" data-stitch-original-src="bc4e40e42c96bd53===../../images/grid_coastal_cliff.jpg">
+              <button type="button" aria-label="Select saved item 3" aria-pressed="false" class="absolute top-1 left-1 z-20 w-9 h-9 inline-flex items-center justify-center">
+                <span class="w-6 h-6 rounded-sm bg-background/70 flex items-center justify-center ring-2 ring-background/90 border border-on-primary/85"></span>
+              </button>
+            </article>
+            <!-- Square CHECKED -->
+            <article class="relative aspect-square bg-surface overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAE60b52c7EYMHu6R4mnbp17nZS3IRN9nswrwqxW5Pfy8BuTkCsGdZ3u4wOhOeVzX7rhdBP9VhvX361XliSEIXqN2pAgJs-QWXjp3w-5mX8LCkXlW8eSYRpgF05pjPbKFX_GFTdWPpjzRY19ajmusx6lrYEfTZjx8iSqTIwjrfF3CYJW-14p89sXwDwMNBLOgSYvhFr3mzrQBLXepi0r6b4USulnkQkV6SVi7e18oTLqBtP-2wSkvRA" alt="Misty pine forest" class="w-full h-full object-cover" data-stitch-original-src="d846cce26dc16065===../../images/grid_pine_mist.jpg">
+              <div aria-hidden="true" class="pointer-events-none absolute inset-0 ring-2 ring-inset ring-accent z-10"></div>
+              <button type="button" aria-label="Select saved item 6" aria-pressed="true" class="absolute top-1 left-1 z-20 w-9 h-9 inline-flex items-center justify-center">
+                <span class="w-6 h-6 rounded-sm bg-accent text-on-primary flex items-center justify-center ring-2 ring-background/90 border border-on-primary/85">
+                  <i data-lucide="check" class="w-3.5 h-3.5" stroke-width="2.5" aria-hidden="true"></i>
+                </span>
+              </button>
+            </article>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Bottom-Left Launcher with Count Badge "6" -->
+      <div class="absolute left-4 bottom-4 z-30">
+        <button type="button" aria-label="Open InstaVault (Online, 6 selected)" class="relative w-10 h-10 rounded-sm bg-surface hover:bg-surface-hover border border-outline text-text-primary inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+          <i data-lucide="bookmark-check" class="w-5 h-5 text-accent" stroke-width="1.75" aria-hidden="true"></i>
+          <span aria-hidden="true" class="absolute -top-1 -left-1 w-2.5 h-2.5 rounded-full bg-success ring-2 ring-background"></span>
+          <span class="absolute -top-1.5 -right-1.5 min-w-4 h-4 px-1 rounded-sm bg-primary text-on-primary font-mono text-mono-sm tabular-nums inline-flex items-center justify-center border border-background">6</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- PANEL 3: REELS GRID (9:16 VERTICAL)                               -->
+    <!-- ================================================================= -->
+    <section aria-label="Reels Grid checkboxes" class="bg-surface border border-border rounded-sm flex flex-col overflow-hidden">
+      <header class="px-4 py-3 border-b border-border flex items-center justify-between bg-surface-dim">
+        <div class="flex items-center gap-2">
+          <i data-lucide="clapperboard" class="w-4 h-4 text-accent" stroke-width="1.75" aria-hidden="true"></i>
+          <h2 class="text-title-lg font-semibold tracking-tight text-text-primary">Reels Grid</h2>
+        </div>
+        <span class="text-label-sm text-text-muted">9:16 · Bright &amp; dark</span>
+      </header>
+
+      <div class="p-4 flex-1 bg-background/60">
+        <div class="grid grid-cols-3 gap-1.5">
+
+          <!-- Reel 1: Bright Snow Architecture (UNCHECKED - proves strong contrast over bright frame) -->
+          <article class="relative aspect-[9/16] bg-surface overflow-hidden">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAlC_AcTaJBX_dC7OG9wKEklMIA5GEwIYu_Fx-AJeUzqgs1NrHbDIHv_UmXU17gwvvQ50heLImjHI4UwUx1GDJUY3aAvWUM0v5Ab-q_TAD8Gx3mGrPOQ1FN9daXiRsfBtfBxzMfzf5a0lH41I-8LX18ZGgD7jZD80wB7blQf6F6g1t7KWGDGoKlKW-DHWNuRgUzcBmwwrz97CGzDw__aPzgQv0LzlZoLz0GA9Le7G8DCKXofVYIVYJgzocBYJls" alt="Bright snow pavilion reel" class="w-full h-full object-cover" data-stitch-original-src="4aac9d7002a9c26c===../../images/reel_bright_snow_arch.jpg">
+            <button type="button" aria-label="Select bright reel 1" aria-pressed="false" class="absolute top-1 left-1 z-20 w-9 h-9 inline-flex items-center justify-center">
+              <span class="w-6 h-6 rounded-sm bg-background/80 flex items-center justify-center ring-2 ring-background/95 border border-on-primary/90"></span>
+            </button>
+            <div class="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-background via-background/75 to-transparent flex items-end p-2">
+              <span class="inline-flex items-center gap-1 font-mono text-mono-sm text-on-primary tabular-nums">
+                <i data-lucide="play" class="w-3 h-3" stroke-width="2" aria-hidden="true"></i>
+                <span>142K</span>
+              </span>
+            </div>
+          </article>
+
+          <!-- Reel 2: Night Subway (CHECKED) -->
+          <article class="relative aspect-[9/16] bg-surface overflow-hidden">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDeCLekrXzOygDC-VcbmQZ9AC2gYIyDkwrZmj1KZKaLODY1UkQ5jawKZC6KFPkBeTVPPsugwqaxTV0bjsRhiyYG-EhXhR5k19w4kFlYOayXIEzoseeAaFwvNCj6jakoYvPSunhGrJsP0ktk6PDje-eqCQknZDicvKkppyALuNpZi1fzQHDyujarY-UlWq2Mnf4E9CVmjW3z59YnDOwjtvjTIYLGqL0XBv-gdCs5-sEikwlNHjoqO63xq_s" alt="Night subway reel" class="w-full h-full object-cover" data-stitch-original-src="d9490785798728cd===../../images/reel_night_subway.jpg">
+            <div aria-hidden="true" class="pointer-events-none absolute inset-0 ring-2 ring-inset ring-accent z-10"></div>
+            <button type="button" aria-label="Select reel 2" aria-pressed="true" class="absolute top-1 left-1 z-20 w-9 h-9 inline-flex items-center justify-center">
+              <span class="w-6 h-6 rounded-sm bg-accent text-on-primary flex items-center justify-center ring-2 ring-background/90 border border-on-primary/85">
+                <i data-lucide="check" class="w-3.5 h-3.5" stroke-width="2.5" aria-hidden="true"></i>
+              </span>
+            </button>
+            <div class="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-background via-background/75 to-transparent flex items-end p-2">
+              <span class="inline-flex items-center gap-1 font-mono text-mono-sm text-on-primary tabular-nums">
+                <i data-lucide="play" class="w-3 h-3" stroke-width="2" aria-hidden="true"></i>
+                <span>89.4K</span>
+              </span>
+            </div>
+          </article>
+
+          <!-- Reel 3: Coastal Cliff (HOVERED subtle ghost check) -->
+          <article class="relative aspect-[9/16] bg-surface overflow-hidden">
+            <img src="../assets/asset-0f598ae8cb69.jpg" alt="Coastal cliff reel" class="w-full h-full object-cover" data-stitch-original-src="bc4e40e42c96bd53===../../images/grid_coastal_cliff.jpg">
+            <button type="button" aria-label="Select reel 3 (hovered)" aria-pressed="false" class="absolute top-1 left-1 z-20 w-9 h-9 inline-flex items-center justify-center">
+              <span class="w-6 h-6 rounded-sm bg-surface/85 flex items-center justify-center ring-2 ring-background/90 border border-on-primary/80 text-on-primary/45">
+                <i data-lucide="check" class="w-3.5 h-3.5" stroke-width="2.25" aria-hidden="true"></i>
+              </span>
+            </button>
+            <div class="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-background via-background/75 to-transparent flex items-end p-2">
+              <span class="inline-flex items-center gap-1 font-mono text-mono-sm text-on-primary tabular-nums">
+                <i data-lucide="play" class="w-3 h-3" stroke-width="2" aria-hidden="true"></i>
+                <span>310K</span>
+              </span>
+            </div>
+          </article>
+
+          <!-- Reel 4: Tokyo Rain (UNCHECKED) -->
+          <article class="relative aspect-[9/16] bg-surface overflow-hidden">
+            <img src="../assets/asset-21ae3425e7cf.jpg" alt="Tokyo rain reel" class="w-full h-full object-cover" data-stitch-original-src="a6b8306468f7a843===../../images/grid_tokyo_rain.jpg">
+            <button type="button" aria-label="Select reel 4" aria-pressed="false" class="absolute top-1 left-1 z-20 w-9 h-9 inline-flex items-center justify-center">
+              <span class="w-6 h-6 rounded-sm bg-background/70 flex items-center justify-center ring-2 ring-background/90 border border-on-primary/85"></span>
+            </button>
+            <div class="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-background via-background/75 to-transparent flex items-end p-2">
+              <span class="inline-flex items-center gap-1 font-mono text-mono-sm text-on-primary tabular-nums">
+                <i data-lucide="play" class="w-3 h-3" stroke-width="2" aria-hidden="true"></i>
+                <span>54.2K</span>
+              </span>
+            </div>
+          </article>
+
+          <!-- Reel 5: Pine Mist (CHECKED) -->
+          <article class="relative aspect-[9/16] bg-surface overflow-hidden">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAE60b52c7EYMHu6R4mnbp17nZS3IRN9nswrwqxW5Pfy8BuTkCsGdZ3u4wOhOeVzX7rhdBP9VhvX361XliSEIXqN2pAgJs-QWXjp3w-5mX8LCkXlW8eSYRpgF05pjPbKFX_GFTdWPpjzRY19ajmusx6lrYEfTZjx8iSqTIwjrfF3CYJW-14p89sXwDwMNBLOgSYvhFr3mzrQBLXepi0r6b4USulnkQkV6SVi7e18oTLqBtP-2wSkvRA" alt="Pine mist reel" class="w-full h-full object-cover" data-stitch-original-src="d846cce26dc16065===../../images/grid_pine_mist.jpg">
+            <div aria-hidden="true" class="pointer-events-none absolute inset-0 ring-2 ring-inset ring-accent z-10"></div>
+            <button type="button" aria-label="Select reel 5" aria-pressed="true" class="absolute top-1 left-1 z-20 w-9 h-9 inline-flex items-center justify-center">
+              <span class="w-6 h-6 rounded-sm bg-accent text-on-primary flex items-center justify-center ring-2 ring-background/90 border border-on-primary/85">
+                <i data-lucide="check" class="w-3.5 h-3.5" stroke-width="2.5" aria-hidden="true"></i>
+              </span>
+            </button>
+            <div class="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-background via-background/75 to-transparent flex items-end p-2">
+              <span class="inline-flex items-center gap-1 font-mono text-mono-sm text-on-primary tabular-nums">
+                <i data-lucide="play" class="w-3 h-3" stroke-width="2" aria-hidden="true"></i>
+                <span>218K</span>
+              </span>
+            </div>
+          </article>
+
+          <!-- Reel 6: Espresso Studio (UNCHECKED) -->
+          <article class="relative aspect-[9/16] bg-surface overflow-hidden">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCLrTamzBvl1Akn0dujZUr1BlsZmlrvPDU7BCwIuU_2W98CB4AzpPISjobnLTuCGkR8cy9P-gCaqvh85_kTdDr5ygRSAwcGp6TTMieivNQ2mdP08rcom2VN3WY10YcejiX3vdISfVi9BqUMSIU1t1pPDNja5h9DJi1qmcANePYmTzAiA-WNcyA1dlpQQz5dSTSJqwIjlYClfL2NCYdOUvMYDH7kZlCg_V_ZQENJQ0AxfP8r6A-SQ-bims3c32Pb" alt="Espresso studio reel" class="w-full h-full object-cover" data-stitch-original-src="072cccf06afd9e77===../../images/grid_espresso_studio.jpg">
+            <button type="button" aria-label="Select reel 6" aria-pressed="false" class="absolute top-1 left-1 z-20 w-9 h-9 inline-flex items-center justify-center">
+              <span class="w-6 h-6 rounded-sm bg-background/70 flex items-center justify-center ring-2 ring-background/90 border border-on-primary/85"></span>
+            </button>
+            <div class="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-background via-background/75 to-transparent flex items-end p-2">
+              <span class="inline-flex items-center gap-1 font-mono text-mono-sm text-on-primary tabular-nums">
+                <i data-lucide="play" class="w-3 h-3" stroke-width="2" aria-hidden="true"></i>
+                <span>19.8K</span>
+              </span>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+
+
+</body></html>

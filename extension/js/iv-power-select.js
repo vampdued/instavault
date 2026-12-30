@@ -1,25 +1,69 @@
 /**
  * InstaVault Power-Select Toolbar
- * Extracted from legacy app.js bundle for clean maintainability.
+ * Shadcn ButtonGroup stepper ([ − | N | + ]) paired with Select first N.
+ * Updates DOM in place so :hover, :active, and keyboard focus never drop.
  */
 (() => {
   'use strict';
 
-  function buildPowerSelectBar(applyBulkCheckboxState) {
+  const MINUS_SVG =
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg>';
+  const PLUS_SVG =
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>';
+  const DEFAULT_HINT = 'Shift+Click selects a range of posts';
+
+  function buildPowerSelectBar(applyBulkCheckboxState, options = {}) {
+    const min = 1;
+    const max = 500;
+    const defaultHint = options.hint || DEFAULT_HINT;
+    let currentN = 20;
+
     const wrap = document.createElement('div');
     wrap.className = 'iv-power-select';
     wrap.innerHTML = `
       <div class="iv-ps-row">
-        <button type="button" class="iv-ps-btn" data-act="all" title="Select all loaded posts">Select all</button>
-        <button type="button" class="iv-ps-btn" data-act="clear" title="Clear all selections">Clear</button>
+        <button type="button" class="iv-ps-btn iv-ps-outline" data-act="all" title="Select all loaded posts">Select all</button>
+        <button type="button" class="iv-ps-btn iv-ps-outline" data-act="clear" title="Clear all selections" disabled>Clear</button>
       </div>
-      <div class="iv-ps-row iv-ps-range">
-        <span class="iv-ps-lbl">First</span>
-        <input type="number" class="iv-ps-num" min="1" max="500" value="20" aria-label="Number of loaded posts to select">
-        <button type="button" class="iv-ps-btn iv-ps-apply" data-act="first">Select</button>
+      <div class="iv-ps-stepper-row">
+        <div class="iv-btn-group" role="group" aria-label="Post count">
+          <button type="button" class="iv-ps-btn iv-ps-outline iv-btn-step" data-step="-1" aria-label="Decrease count" title="Decrease by 1 (Shift+Click for 5)">${MINUS_SVG}</button>
+          <input type="number" id="ivPsNum" class="iv-ps-num" inputmode="numeric" min="${min}" max="${max}" value="${currentN}" aria-label="First posts to select" aria-describedby="ivPsHint">
+          <button type="button" class="iv-ps-btn iv-ps-outline iv-btn-step" data-step="1" aria-label="Increase count" title="Increase by 1 (Shift+Click for 5)">${PLUS_SVG}</button>
+        </div>
+        <button type="button" class="iv-ps-btn iv-ps-secondary iv-ps-apply" data-act="first">Select first ${currentN}</button>
       </div>
-      <div class="iv-ps-hint">Tip: Shift+Click selects a span</div>
+      <div class="iv-ps-hint" id="ivPsHint">${defaultHint}</div>
     `;
+
+    const numInput = wrap.querySelector('.iv-ps-num');
+    const decBtn = wrap.querySelector('[data-step="-1"]');
+    const incBtn = wrap.querySelector('[data-step="1"]');
+    const firstBtn = wrap.querySelector('[data-act="first"]');
+    const clearBtn = wrap.querySelector('[data-act="clear"]');
+    const hintEl = wrap.querySelector('#ivPsHint');
+
+    const clamp = (val) => {
+      const parsed = parseInt(val, 10);
+      if (!Number.isFinite(parsed)) return currentN;
+      return Math.min(max, Math.max(min, parsed));
+    };
+
+    const syncStepperUi = (val, updateInput) => {
+      currentN = val;
+      if (numInput && updateInput) numInput.value = String(val);
+      if (firstBtn) firstBtn.textContent = `Select first ${val}`;
+      if (decBtn) decBtn.disabled = val <= min;
+      if (incBtn) incBtn.disabled = val >= max;
+    };
+
+    const syncSelectionCount = (count) => {
+      if (clearBtn) clearBtn.disabled = !count || count <= 0;
+    };
+
+    const setHint = (msg) => {
+      if (hintEl) hintEl.textContent = msg || defaultHint;
+    };
 
     const getVisibleBoxes = () =>
       Array.from(document.querySelectorAll('.mdfi-mark-checkbox-base')).filter((cb) => {
@@ -28,26 +72,61 @@
       });
 
     const applyFirst = () => {
-      const input = wrap.querySelector('.iv-ps-num');
-      const n = Math.max(1, parseInt(input && input.value, 10) || 20);
+      const raw = numInput ? parseInt(numInput.value, 10) : currentN;
+      const n = Math.min(max, Math.max(min, Number.isFinite(raw) ? raw : 20));
+      syncStepperUi(n, true);
       const boxes = getVisibleBoxes();
+      if (boxes.length === 0) {
+        setHint('No loaded posts found on this page yet.');
+        return;
+      }
       applyBulkCheckboxState(boxes.slice(0, n), true);
       applyBulkCheckboxState(boxes.slice(n), false);
+      if (n > boxes.length) {
+        setHint(`Selected all ${boxes.length} loaded posts (${n} requested)`);
+      } else {
+        setHint(defaultHint);
+      }
     };
 
     wrap.addEventListener('click', (ev) => {
       ev.stopPropagation();
+      const stepBtn = ev.target.closest('[data-step]');
+      if (stepBtn && !stepBtn.disabled) {
+        const delta = Number(stepBtn.dataset.step) * (ev.shiftKey ? 5 : 1);
+        syncStepperUi(Math.min(max, Math.max(min, currentN + delta)), true);
+        setHint(defaultHint);
+        return;
+      }
       const btn = ev.target.closest('[data-act]');
-      if (!btn) return;
+      if (!btn || btn.disabled) return;
       const act = btn.dataset.act;
       const boxes = getVisibleBoxes();
-      if (act === 'all') applyBulkCheckboxState(boxes, true);
-      else if (act === 'clear') applyBulkCheckboxState(boxes, false);
-      else if (act === 'first') applyFirst();
+      if (act === 'all') {
+        if (boxes.length === 0) {
+          setHint('No loaded posts found on this page yet.');
+          return;
+        }
+        applyBulkCheckboxState(boxes, true);
+        setHint(defaultHint);
+      } else if (act === 'clear') {
+        applyBulkCheckboxState(boxes, false, true);
+        setHint(defaultHint);
+      } else if (act === 'first') {
+        applyFirst();
+      }
     });
 
-    const numInput = wrap.querySelector('.iv-ps-num');
     if (numInput) {
+      numInput.addEventListener('input', () => {
+        const parsed = parseInt(numInput.value, 10);
+        if (Number.isFinite(parsed)) {
+          syncStepperUi(Math.min(max, Math.max(min, parsed)), false);
+        }
+      });
+      numInput.addEventListener('change', () => {
+        syncStepperUi(clamp(numInput.value), true);
+      });
       numInput.addEventListener('keydown', (ev) => {
         if (ev.key === 'Enter') {
           ev.preventDefault();
@@ -57,6 +136,8 @@
       });
     }
 
+    syncStepperUi(currentN, true);
+    wrap._syncSelectionCount = syncSelectionCount;
     return wrap;
   }
 

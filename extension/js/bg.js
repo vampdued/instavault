@@ -127,6 +127,32 @@ if (typeof importScripts === 'function') {
         return false;
       }
 
+      if (message.action === 'health') {
+        if (!daemonClient || typeof daemonClient.pollHealth !== 'function') {
+          sendResponse({ online: false, stats: null, settings: null, error: 'Daemon client unavailable' });
+          return false;
+        }
+        daemonClient
+          .pollHealth(message.payload || {})
+          .then((res) =>
+            sendResponse({
+              online: Boolean(res && res.online),
+              stats: (res && res.stats) || null,
+              settings: (res && res.settings) || null,
+              error: res && res.error ? (res.error.message || String(res.error)) : null,
+            }),
+          )
+          .catch((err) => {
+            sendResponse({
+              online: false,
+              stats: null,
+              settings: null,
+              error: (err && err.message) || 'Background health check failed',
+            });
+          });
+        return true;
+      }
+
       if (message.action === 'download' && message.payload) {
         if (!daemonClient || typeof daemonClient.dispatchDownload !== 'function') {
           sendResponse({ ok: false, error: 'Daemon client unavailable' });

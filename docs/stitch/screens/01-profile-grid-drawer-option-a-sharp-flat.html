@@ -1,0 +1,387 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1440, initial-scale=1.0">
+  <title>Profile Grid &amp; Drawer — Option A (Sharp Flat)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="d135f6ca651b9adf===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563eb',
+        'on-primary': '#ffffff',
+        'primary-hover': '#1d4ed8',
+        'secondary': '#2c313a',
+        'accent': '#3b82f6',
+        'neutral': '#161a1f',
+        'surface': '#161a1f',
+        'on-surface': '#f5f7fa',
+        'on-surface-variant': '#9ea7b5',
+        'surface-dim': '#1e2228',
+        'surface-container': '#23272d',
+        'surface-hover': '#2c313a',
+        'background': '#0c1014',
+        'text-primary': '#f5f7fa',
+        'text-secondary': '#9ea7b5',
+        'text-muted': '#9ea7b5',
+        'border': 'rgba(226, 232, 240, 0.12)',
+        'outline': 'rgba(226, 232, 240, 0.18)',
+        'border-subtle': 'rgba(226, 232, 240, 0.08)',
+        'error': '#f87171',
+        'success': '#34d399',
+        'warning': '#fbbf24',
+        'light-bg': '#ffffff',
+        'light-surface': '#ffffff',
+        'light-well': '#f3f5f8',
+        'light-hover': '#e8ecf2',
+        'light-border': '#e1e5ec',
+        'light-input': '#cfd6e1',
+        'light-text': '#0f141a',
+        'light-muted': '#596373',
+        'light-primary': '#1d4ed8',
+        'light-primary-hover': '#1e40af',
+        'light-success': '#047857',
+        'light-error': '#dc2626',
+        'light-warning': '#b45309',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'unit': '4px',
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+      },
+      fontFamily: {
+        'display': ['"Geist"', 'sans-serif'],
+        'headline': ['"Geist"', 'sans-serif'],
+        'title': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['28px', { lineHeight: '1.25', fontWeight: '600' }],
+        'headline-lg': ['20px', { lineHeight: '1.3', fontWeight: '600' }],
+        'headline-md': ['16px', { lineHeight: '1.3', fontWeight: '600' }],
+        'headline-sm': ['15.5px', { lineHeight: '1.3', fontWeight: '600' }],
+        'title-lg': ['14px', { lineHeight: '1.35', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '1.45', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '1.45', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '1.35', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '1.4', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'fast': '150ms',
+        'standard': '220ms',
+      },
+      transitionTimingFunction: {
+        'fast': 'ease-out',
+        'standard': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    [hidden] { display: none !important; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    body {
+      background-color: #0c1014;
+      color: #f5f7fa;
+      font-family: 'Geist', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-background text-text-primary font-body antialiased selection:bg-accent/30 selection:text-text-primary">
+
+  <!-- 1440x900 Desktop Viewport Frame -->
+  <div class="relative w-full min-h-screen flex bg-background overflow-x-hidden">
+
+    <!-- Instagram Left Collapsed Navigation Rail (72px) -->
+    <aside aria-label="Instagram navigation" class="w-[72px] shrink-0 border-r border-border bg-background flex flex-col items-center py-6 justify-between select-none">
+      <div class="flex flex-col items-center gap-6">
+        <a href="#ig-home" aria-label="Instagram" class="w-10 h-10 flex items-center justify-center rounded-sm text-text-primary hover:bg-surface-hover">
+          <i data-lucide="instagram" class="w-6 h-6" stroke-width="1.75" aria-hidden="true"></i>
+        </a>
+        <nav class="flex flex-col items-center gap-2">
+          <a href="#home" aria-label="Home" class="w-11 h-11 flex items-center justify-center rounded-sm text-text-muted hover:text-text-primary hover:bg-surface-hover">
+            <i data-lucide="home" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+          </a>
+          <a href="#search" aria-label="Search" class="w-11 h-11 flex items-center justify-center rounded-sm text-text-muted hover:text-text-primary hover:bg-surface-hover">
+            <i data-lucide="search" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+          </a>
+          <a href="#explore" aria-label="Explore" class="w-11 h-11 flex items-center justify-center rounded-sm text-text-muted hover:text-text-primary hover:bg-surface-hover">
+            <i data-lucide="compass" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+          </a>
+          <a href="#reels" aria-label="Reels" class="w-11 h-11 flex items-center justify-center rounded-sm text-text-muted hover:text-text-primary hover:bg-surface-hover">
+            <i data-lucide="clapperboard" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+          </a>
+          <a href="#messages" aria-label="Messages" class="w-11 h-11 flex items-center justify-center rounded-sm text-text-muted hover:text-text-primary hover:bg-surface-hover">
+            <i data-lucide="send" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+          </a>
+          <a href="#notifications" aria-label="Notifications" class="w-11 h-11 flex items-center justify-center rounded-sm text-text-muted hover:text-text-primary hover:bg-surface-hover">
+            <i data-lucide="heart" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+          </a>
+          <a href="#create" aria-label="Create" class="w-11 h-11 flex items-center justify-center rounded-sm text-text-muted hover:text-text-primary hover:bg-surface-hover">
+            <i data-lucide="plus-square" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+          </a>
+          <a href="#profile" aria-label="Profile" class="w-11 h-11 flex items-center justify-center rounded-sm text-text-primary bg-surface-container border border-border">
+            <img src="../assets/asset-65992858f080.jpg" alt="Profile avatar" class="w-6 h-6 rounded-full object-cover" data-stitch-original-src="e77820517bba883c===../../images/avatar_alexphoto.jpg">
+          </a>
+        </nav>
+      </div>
+      <div class="pb-14">
+        <button type="button" aria-label="More options" class="w-11 h-11 flex items-center justify-center rounded-sm text-text-muted hover:text-text-primary hover:bg-surface-hover">
+          <i data-lucide="menu" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Instagram Profile Canvas (offset right so 320px left drawer never covers grid) -->
+    <main class="flex-1 min-w-0 pl-[300px] pr-9 pt-8 pb-24 flex justify-center">
+      <div class="w-full max-w-[935px] flex flex-col gap-7">
+
+        <!-- Profile Header -->
+        <header class="flex items-center gap-10 px-4">
+          <div class="w-32 h-32 shrink-0 rounded-full overflow-hidden border border-border bg-surface">
+            <img src="../assets/asset-65992858f080.jpg" alt="@alexphoto profile photo" class="w-full h-full object-cover" data-stitch-original-src="e77820517bba883c===../../images/avatar_alexphoto.jpg">
+          </div>
+          <div class="flex flex-col gap-3 min-w-0">
+            <div class="flex flex-wrap items-center gap-3">
+              <h1 class="font-headline text-headline-lg text-text-primary tracking-tight">alexphoto</h1>
+              <button type="button" class="h-8 px-4 rounded-md bg-surface-container hover:bg-surface-hover text-text-primary border border-border text-label-sm font-medium">
+                <span data-design-text-token="label-sm">Following</span>
+              </button>
+              <button type="button" class="h-8 px-4 rounded-md bg-surface-container hover:bg-surface-hover text-text-primary border border-border text-label-sm font-medium">
+                <span data-design-text-token="label-sm">Message</span>
+              </button>
+              <button type="button" aria-label="Profile options" class="h-8 w-8 inline-flex items-center justify-center rounded-md text-text-muted hover:text-text-primary hover:bg-surface-hover">
+                <i data-lucide="more-horizontal" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div class="flex items-center gap-8 text-body-md tabular-nums">
+              <span><strong class="font-semibold text-text-primary">148</strong> <span class="text-text-muted">posts</span></span>
+              <span><strong class="font-semibold text-text-primary">42.8K</strong> <span class="text-text-muted">followers</span></span>
+              <span><strong class="font-semibold text-text-primary">310</strong> <span class="text-text-muted">following</span></span>
+            </div>
+            <div class="text-body-md text-text-primary">
+              <p class="font-medium">Alex Mercer</p>
+              <p class="text-text-muted">35mm street, brutalist concrete &amp; coastal light. Tokyo / Seattle.</p>
+            </div>
+          </div>
+        </header>
+
+        <!-- IG Profile Tabs -->
+        <div class="border-t border-border flex items-center justify-center gap-12">
+          <a href="#posts" class="py-3 border-t-2 border-text-primary text-label-sm font-medium text-text-primary inline-flex items-center gap-1.5 uppercase tracking-wider">
+            <i data-lucide="grid-3x3" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>
+            <span>Posts</span>
+          </a>
+          <a href="#reels" class="py-3 border-t-2 border-transparent text-label-sm font-medium text-text-muted hover:text-text-primary inline-flex items-center gap-1.5 uppercase tracking-wider">
+            <i data-lucide="clapperboard" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>
+            <span>Reels</span>
+          </a>
+          <a href="#tagged" class="py-3 border-t-2 border-transparent text-label-sm font-medium text-text-muted hover:text-text-primary inline-flex items-center gap-1.5 uppercase tracking-wider">
+            <i data-lucide="user-square-2" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>
+            <span>Tagged</span>
+          </a>
+        </div>
+
+        <!-- 3-Column Instagram Profile Grid with Always-Visible Dual-Rim Checkboxes -->
+        <section aria-label="Profile posts grid" class="grid grid-cols-3 gap-1">
+
+          <!-- Post 1 (CHECKED) -->
+          <article class="relative aspect-square bg-surface overflow-hidden group">
+            <img src="../assets/asset-21ae3425e7cf.jpg" alt="Tokyo neon rain street" class="w-full h-full object-cover" data-stitch-original-src="a6b8306468f7a843===../../images/grid_tokyo_rain.jpg">
+            <button type="button" aria-label="Select post 1" aria-pressed="true" class="absolute top-2.5 left-2.5 z-20 w-6 h-6 rounded-sm bg-accent text-on-primary flex items-center justify-center ring-2 ring-background/90 border border-on-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+              <i data-lucide="check" class="w-3.5 h-3.5" stroke-width="2.5" aria-hidden="true"></i>
+            </button>
+            <span class="absolute top-2.5 right-2.5 text-on-primary drop-shadow" aria-hidden="true">
+              <i data-lucide="layers" class="w-4 h-4" stroke-width="1.75"></i>
+            </span>
+          </article>
+
+          <!-- Post 2 (CHECKED) -->
+          <article class="relative aspect-square bg-surface overflow-hidden group">
+            <img src="../assets/asset-48883a3ef281.jpg" alt="Brutalist concrete architecture" class="w-full h-full object-cover" data-stitch-original-src="342e7dd3321c69ce===../../images/grid_brutalist_arch.jpg">
+            <button type="button" aria-label="Select post 2" aria-pressed="true" class="absolute top-2.5 left-2.5 z-20 w-6 h-6 rounded-sm bg-accent text-on-primary flex items-center justify-center ring-2 ring-background/90 border border-on-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+              <i data-lucide="check" class="w-3.5 h-3.5" stroke-width="2.5" aria-hidden="true"></i>
+            </button>
+          </article>
+
+          <!-- Post 3 (UNCHECKED) -->
+          <article class="relative aspect-square bg-surface overflow-hidden group">
+            <img src="../assets/asset-0f598ae8cb69.jpg" alt="Coastal cliff at blue hour" class="w-full h-full object-cover" data-stitch-original-src="bc4e40e42c96bd53===../../images/grid_coastal_cliff.jpg">
+            <button type="button" aria-label="Select post 3" aria-pressed="false" class="absolute top-2.5 left-2.5 z-20 w-6 h-6 rounded-sm bg-surface/85 hover:bg-surface-hover flex items-center justify-center ring-2 ring-background/90 border border-outline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            </button>
+            <span class="absolute top-2.5 right-2.5 text-on-primary drop-shadow" aria-hidden="true">
+              <i data-lucide="play" class="w-4 h-4" stroke-width="1.75"></i>
+            </span>
+          </article>
+
+          <!-- Post 4 (CHECKED) -->
+          <article class="relative aspect-square bg-surface overflow-hidden group">
+            <img src="../assets/asset-69b0b30eebfd.jpg" alt="Camera and 35mm lens flatlay" class="w-full h-full object-cover" data-stitch-original-src="d04581a62d653a3d===../../images/grid_camera_flatlay.jpg">
+            <button type="button" aria-label="Select post 4" aria-pressed="true" class="absolute top-2.5 left-2.5 z-20 w-6 h-6 rounded-sm bg-accent text-on-primary flex items-center justify-center ring-2 ring-background/90 border border-on-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+              <i data-lucide="check" class="w-3.5 h-3.5" stroke-width="2.5" aria-hidden="true"></i>
+            </button>
+          </article>
+
+          <!-- Post 5 (UNCHECKED) -->
+          <article class="relative aspect-square bg-surface overflow-hidden group">
+            <img src="../assets/asset-e6a5820c0c9b.jpg" alt="Misty evergreen pine forest" class="w-full h-full object-cover" data-stitch-original-src="68922e949674a5a1===../../images/grid_pine_mist.jpg">
+            <button type="button" aria-label="Select post 5" aria-pressed="false" class="absolute top-2.5 left-2.5 z-20 w-6 h-6 rounded-sm bg-surface/85 hover:bg-surface-hover flex items-center justify-center ring-2 ring-background/90 border border-outline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            </button>
+            <span class="absolute top-2.5 right-2.5 text-on-primary drop-shadow" aria-hidden="true">
+              <i data-lucide="layers" class="w-4 h-4" stroke-width="1.75"></i>
+            </span>
+          </article>
+
+          <!-- Post 6 (UNCHECKED) -->
+          <article class="relative aspect-square bg-surface overflow-hidden group">
+            <img src="../assets/asset-8791555ea02a.jpg" alt="Espresso cup dark still life" class="w-full h-full object-cover" data-stitch-original-src="7c2d7d4a0c062946===../../images/grid_espresso_studio.jpg">
+            <button type="button" aria-label="Select post 6" aria-pressed="false" class="absolute top-2.5 left-2.5 z-20 w-6 h-6 rounded-sm bg-surface/85 hover:bg-surface-hover flex items-center justify-center ring-2 ring-background/90 border border-outline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            </button>
+          </article>
+
+        </section>
+      </div>
+    </main>
+
+    <!-- Classic ~16px Windows Right Scrollbar Lane (completely unobstructed) -->
+    <div aria-hidden="true" class="w-4 shrink-0 bg-surface border-l border-border flex flex-col items-center py-1">
+      <div class="w-2.5 h-36 rounded-sm bg-surface-hover mt-1"></div>
+    </div>
+
+    <!-- Instagram Bottom-Right Messages Pill (completely unobstructed) -->
+    <button type="button" class="fixed right-7 bottom-4 z-10 h-10 px-4 rounded-full bg-surface-dim hover:bg-surface-hover border border-border text-text-primary inline-flex items-center gap-2.5">
+      <i data-lucide="send" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+      <span class="text-body-md font-medium">Messages</span>
+      <span class="w-2 h-2 rounded-full bg-accent" aria-hidden="true"></span>
+    </button>
+
+    <!-- =================================================================== -->
+    <!-- INSTAVAULT OVERLAY: OPTION A (SHARP FLAT, OPAQUE, 1px HAIRLINE)     -->
+    <!-- =================================================================== -->
+
+    <!-- Open 320px Docked Drawer on the Bottom-Left (above 40x40px launcher) -->
+    <aside aria-label="InstaVault selection drawer" data-component-id="modal-drawer" data-component-type="modal" data-component-variant="drawer" class="fixed left-4 bottom-16 z-30 w-[320px] bg-surface border border-border rounded-sm flex flex-col overflow-hidden">
+      <!-- Drawer Header -->
+      <header class="px-3.5 py-3 border-b border-border flex items-center justify-between gap-2 bg-surface">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-6 h-6 rounded-sm bg-primary text-on-primary inline-flex items-center justify-center shrink-0">
+            <i data-lucide="bookmark-check" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>
+          </span>
+          <h2 data-design-text-token="headline-sm" class="text-headline-sm font-semibold tracking-tight text-text-primary">InstaVault</h2>
+          <!-- Color-blind safe status badge: filled circle + color + text -->
+          <span data-component-id="badge-online" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-surface-container border border-border text-text-primary text-label-sm">
+            <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm">Online</span>
+          </span>
+        </div>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Close InstaVault drawer" class="h-8 w-8 inline-flex items-center justify-center rounded-sm text-text-muted hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+          <i data-lucide="x" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+        </button>
+      </header>
+
+      <!-- Drawer Body -->
+      <div class="p-3.5 flex flex-col gap-3.5 bg-surface">
+
+        <!-- Segmented Tabs: Select / Range / Date -->
+        <div role="tablist" aria-label="Selection mode" class="grid grid-cols-3 gap-1 p-1 rounded-sm bg-surface-container border border-border">
+          <button type="button" role="tab" aria-selected="true" class="h-7 rounded-sm bg-surface text-text-primary border border-border text-label-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <span data-design-text-token="label-sm">Select</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="h-7 rounded-sm text-text-muted hover:text-text-primary text-label-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <span data-design-text-token="label-sm">Range</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="h-7 rounded-sm text-text-muted hover:text-text-primary text-label-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <span data-design-text-token="label-sm">Date</span>
+          </button>
+        </div>
+
+        <!-- Power-Select Controls -->
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="text-label-sm font-medium text-text-muted">Power-Select</span>
+            <span class="font-mono text-mono-sm text-text-muted tabular-nums">148 total</span>
+          </div>
+
+          <!-- Row 1: Select all / Clear -->
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" class="h-9 px-3 rounded-sm bg-surface-container hover:bg-surface-hover text-text-primary border border-outline text-label-sm font-medium inline-flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+              <i data-lucide="check-square" class="w-4 h-4 text-accent" stroke-width="1.75" aria-hidden="true"></i>
+              <span data-design-text-token="label-sm">Select all</span>
+            </button>
+            <button type="button" class="h-9 px-3 rounded-sm bg-surface-container hover:bg-surface-hover text-text-primary border border-outline text-label-sm font-medium inline-flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+              <i data-lucide="eraser" class="w-4 h-4 text-text-muted" stroke-width="1.75" aria-hidden="true"></i>
+              <span data-design-text-token="label-sm">Clear</span>
+            </button>
+          </div>
+
+          <!-- Row 2: - [12] + stepper & First N -->
+          <div class="flex items-center gap-2">
+            <div class="h-9 flex items-center rounded-sm bg-surface-container border border-outline overflow-hidden flex-1">
+              <button type="button" aria-label="Decrease count" class="w-9 h-full inline-flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-surface-hover border-r border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                <i data-lucide="minus" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>
+              </button>
+              <span class="flex-1 text-center font-mono text-mono-sm text-text-primary tabular-nums select-none">12</span>
+              <button type="button" aria-label="Increase count" class="w-9 h-full inline-flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-surface-hover border-l border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                <i data-lucide="plus" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>
+              </button>
+            </div>
+            <button type="button" class="h-9 px-3.5 rounded-sm bg-surface-container hover:bg-surface-hover text-text-primary border border-outline text-label-sm font-medium shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+              <span data-design-text-token="label-sm">First N</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Save video thumbnail Switch -->
+        <div class="h-9 px-3 rounded-sm bg-surface-container border border-border flex items-center justify-between gap-2">
+          <label for="save-thumb-toggle" class="text-body-md text-text-primary cursor-pointer select-none">Save video thumbnail</label>
+          <button id="save-thumb-toggle" type="button" role="switch" aria-checked="true" class="w-9 h-5 rounded-sm bg-primary p-0.5 flex items-center justify-end border border-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <span class="w-3.5 h-3.5 rounded-sm bg-on-primary"></span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Pinned Footer -->
+      <footer class="p-3.5 bg-surface-dim border-t border-border flex flex-col gap-2.5">
+        <div class="flex items-center justify-between text-body-sm tabular-nums">
+          <span class="text-text-muted font-mono text-mono-sm">@alexphoto · 12 selected</span>
+          <span class="text-text-muted font-mono text-mono-sm">:19201</span>
+        </div>
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full h-9 px-3.5 rounded-sm bg-primary hover:bg-primary-hover text-on-primary text-label-sm font-medium inline-flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface tabular-nums">
+          <i data-lucide="bookmark-plus" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="label-sm">Save 12 posts</span>
+        </button>
+      </footer>
+    </aside>
+
+    <!-- Bottom-Left Floating 40x40px Launcher Slot (Expanded State) -->
+    <button type="button" aria-label="Toggle InstaVault drawer" aria-expanded="true" class="fixed left-4 bottom-4 z-30 w-10 h-10 rounded-sm bg-primary hover:bg-primary-hover text-on-primary border border-outline inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+      <i data-lucide="panel-left-close" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+    </button>
+
+  </div>
+
+
+
+</body></html>

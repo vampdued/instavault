@@ -168,6 +168,19 @@ test('pollHealth returns online stats+settings and handles offline errors', asyn
   const offlineHealth = await offlineClient.pollHealth();
   assert.equal(offlineHealth.online, false);
   assert.match(offlineHealth.error.message, /ECONNREFUSED/);
+
+  const proxiedCalls = [];
+  const proxiedClient = createDaemonClient({
+    storage: createMemoryStorageAdapter(),
+    runtimeHealth: async (opts) => {
+      proxiedCalls.push(opts);
+      return { online: true, stats: { totalDownloads: 7 }, settings: null, error: null };
+    },
+  });
+  const proxiedHealth = await proxiedClient.pollHealth({ timeoutMs: 900 });
+  assert.equal(proxiedHealth.online, true);
+  assert.equal(proxiedHealth.stats.totalDownloads, 7);
+  assert.deepEqual(proxiedCalls, [{ timeoutMs: 900 }]);
 });
 
 test('SSE lifecycle with in-memory EventSource adapter', async () => {

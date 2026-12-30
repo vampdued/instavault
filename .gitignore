@@ -59,3 +59,6 @@ instavault-extension.zip
 instavault-server-linux.tar.gz
 instavault-extension-v*.zip
 instavault-server-v*-linux.tar.gz
+
+# --- Local Stitch Mock Photo Assets (HTML/spec tracked; 8 MB photos kept local) ---
+docs/stitch/assets/

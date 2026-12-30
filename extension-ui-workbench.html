@@ -1,0 +1,3565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>InstaVault UI Workbench — Cool Slate-Graphite shadcn/ui (new-york-v4 · Blue)</title>
+<style>
+  /* =====================================================================
+     Workbench Shell (isolated from extension component styles)
+     ===================================================================== */
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    background: oklch(0.125 0.009 255);
+    color: oklch(0.975 0.004 255);
+    padding-bottom: 12px;
+  }
+  body.wb-light {
+    background: oklch(0.962 0.005 255);
+    color: oklch(0.145 0.012 255);
+  }
+  .wb-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 9999;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    padding: 10px 16px;
+    background: oklch(0.160 0.010 255 / 95%);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid oklch(0.92 0.01 255 / 10%);
+  }
+  body.wb-light .wb-topbar {
+    background: oklch(1 0 0 / 96%);
+    border-bottom-color: oklch(0.920 0.007 255);
+  }
+  .wb-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 13.5px;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .wb-title small {
+    color: oklch(0.710 0.018 255);
+    font-weight: 400;
+    font-size: 12px;
+  }
+  body.wb-light .wb-title small { color: oklch(0.545 0.016 255); }
+  .wb-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .wb-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 8px;
+    background: oklch(0.245 0.012 255);
+  }
+  body.wb-light .wb-group {
+    background: oklch(0.968 0.005 255);
+    border: 1px solid oklch(0.920 0.007 255);
+  }
+  .wb-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: oklch(0.710 0.018 255);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    height: 26px;
+    padding: 0 9px;
+    border-radius: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
+  }
+  .wb-btn:hover { color: oklch(0.975 0.004 255); }
+  body.wb-light .wb-btn { color: oklch(0.545 0.016 255); }
+  body.wb-light .wb-btn:hover { color: oklch(0.145 0.012 255); }
+  .wb-btn.active {
+    background: oklch(0.160 0.010 255);
+    color: oklch(0.975 0.004 255);
+    border-color: oklch(0.92 0.01 255 / 14%);
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.25);
+  }
+  body.wb-light .wb-btn.active {
+    background: oklch(1 0 0);
+    color: oklch(0.145 0.012 255);
+    border-color: oklch(0.920 0.007 255);
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  }
+  .wb-notes {
+    max-width: 1260px;
+    margin: 10px auto 0;
+    padding: 0 16px;
+  }
+  .wb-note-text {
+    font-size: 12px;
+    color: oklch(0.710 0.018 255);
+    margin: 0;
+  }
+  body.wb-light .wb-note-text { color: oklch(0.44 0.015 255); }
+  .wb-note-text strong { color: oklch(0.975 0.004 255); font-weight: 600; }
+  body.wb-light .wb-note-text strong { color: oklch(0.145 0.012 255); }
+  .wb-note-text code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: oklch(0.92 0.01 255 / 9%);
+    color: oklch(0.92 0.008 255);
+  }
+  body.wb-light .wb-note-text code {
+    background: oklch(0 0 0 / 6%);
+    color: oklch(0.205 0 0);
+  }
+
+  /* Toast feedback inside workbench */
+  .wb-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%) translateY(14px);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 10000;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: oklch(0.245 0.012 255);
+    color: oklch(0.975 0.004 255);
+    border: 1px solid oklch(0.92 0.012 255 / 16%);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+    font-size: 12.5px;
+    font-weight: 500;
+    transition: opacity 160ms ease, transform 160ms ease;
+  }
+  body.wb-light .wb-toast {
+    background: oklch(0.155 0.014 255);
+    color: oklch(0.985 0 0);
+    border-color: transparent;
+  }
+  .wb-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Simulated Instagram Stage */
+  .ig-wrap {
+    max-width: 1260px;
+    margin: 10px auto 0;
+    padding: 0 16px;
+  }
+  .ig-stage {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #0C1014;
+    border: 1px solid oklch(0.92 0.01 255 / 10%);
+    color: oklch(0.975 0.004 255);
+    min-height: 580px;
+    display: grid;
+    grid-template-columns: 56px 1fr;
+  }
+  .ig-stage.is-light {
+    background: #FFFFFF;
+    border-color: oklch(0.920 0.007 255);
+    color: oklch(0.145 0.012 255);
+  }
+  .ig-rail {
+    border-right: 1px solid oklch(0.92 0.01 255 / 8%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 18px 0;
+    gap: 20px;
+  }
+  .ig-stage.is-light .ig-rail { border-right-color: oklch(0.920 0.007 255); }
+  .ig-rail-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: oklch(0.92 0.01 255 / 12%);
+  }
+  .ig-rail-dot.round { border-radius: 50%; }
+  .ig-stage.is-light .ig-rail-dot { background: oklch(0 0 0 / 9%); }
+  .ig-main {
+    position: relative;
+    padding: 14px 20px 44px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .ig-feed-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .ig-feed-layout { grid-template-columns: 1fr; }
+  }
+  .ig-post {
+    position: relative;
+    border-radius: 10px;
+    background: #0C1014;
+    border: 1px solid oklch(0.92 0.01 255 / 10%);
+    overflow: hidden;
+  }
+  .ig-stage.is-light .ig-post {
+    background: #FFFFFF;
+    border-color: oklch(0.920 0.007 255);
+  }
+  .ig-post-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    gap: 10px;
+  }
+  .ig-post-user { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .ig-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f59e0b, #ec4899, #8b5cf6);
+    flex-shrink: 0;
+    padding: 2px;
+  }
+  .ig-avatar-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: #1f2937;
+    border: 2px solid #0C1014;
+  }
+  .ig-stage.is-light .ig-avatar-inner { border-color: #FFFFFF; }
+  .ig-username { font-size: 13px; font-weight: 600; line-height: 1.25; }
+  .ig-sub { font-size: 11px; color: #9AA3B2; }
+  .ig-stage.is-light .ig-sub { color: #5C687A; }
+  .ig-post-actions-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .ig-follow-btn {
+    padding: 5px 12px;
+    border-radius: 8px;
+    background: oklch(0.92 0.01 255 / 12%);
+    color: #F4F6F9;
+    font-size: 12px;
+    font-weight: 600;
+    border: 0;
+  }
+  .ig-stage.is-light .ig-follow-btn { background: #EFEFEF; color: #0F172A; }
+  .ig-dots { color: #9AA3B2; display: inline-flex; }
+  .ig-media {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 26% 32%, rgba(99, 102, 241, 0.42), transparent 52%),
+      radial-gradient(circle at 75% 70%, rgba(236, 72, 153, 0.35), transparent 55%),
+      linear-gradient(155deg, #1b2230 0%, #0f172a 55%, #1e1526 100%);
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: 12px;
+  }
+  .ig-media-badge {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: rgba(12, 16, 20, 0.65);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ig-post-foot {
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #9AA3B2;
+  }
+  .ig-stage.is-light .ig-post-foot { color: #475569; }
+  .ig-post-foot-icons { display: flex; gap: 14px; align-items: center; }
+  .ig-stat { display: inline-flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; }
+
+  .ig-grid-head { font-size: 12px; font-weight: 500; color: oklch(0.710 0.018 255); margin: 2px 0 8px; }
+  .ig-stage.is-light .ig-grid-head { color: oklch(0.545 0.016 255); }
+  .ig-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .ig-tile {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .ig-tile.t1 { background: linear-gradient(160deg, #334155, #0f172a); }
+  .ig-tile.t2 { background: linear-gradient(155deg, #FFFFFF, #E6EAF0); }
+  .ig-tile.t3 { background: linear-gradient(155deg, #2563eb, #1e1b4b); }
+  .ig-tile-tag {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    background: rgba(12, 16, 20, 0.56);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ig-messages-pill {
+    position: absolute;
+    right: 18px;
+    bottom: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: #22262C;
+    color: #F4F6F9;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+  .ig-stage.is-light .ig-messages-pill {
+    background: #FFFFFF;
+    color: #0F172A;
+    border: 1px solid oklch(0.920 0.007 255);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  }
+
+  .drawer-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 14px;
+    min-height: 400px;
+  }
+
+  /* Showcase layout grid (workbench layout only) */
+  .comp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 14px;
+    align-items: start;
+  }
+  .comp-cell { display: flex; flex-direction: column; gap: 6px; }
+  .comp-label {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: oklch(0.710 0.018 255);
+  }
+  .ig-stage.is-light .comp-label { color: oklch(0.545 0.016 255); }
+  .comp-stack { display: flex; flex-direction: column; gap: 10px; }
+  .comp-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .edge-frame {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    width: 88px;
+    height: 104px;
+    border-radius: 10px 0 0 10px;
+    background: oklch(0.160 0.010 255);
+    border: 1px solid oklch(0.92 0.01 255 / 10%);
+    border-right: 2px solid oklch(0.92 0.01 255 / 18%);
+  }
+  .ig-stage.is-light .edge-frame {
+    background: oklch(0.968 0.005 255);
+    border-color: oklch(0.920 0.007 255);
+    border-right: 2px solid oklch(0.84 0.010 255);
+  }
+
+  /* =====================================================================
+     CURRENT (EXACT REPO CSS — scoped under .v-current)
+     ===================================================================== */
+.v-current { 
+  
+  --iv-blue: #1E5FD8;
+  --iv-blue-hover: #1544BF;
+  --iv-sky: #5B9BFF;
+
+  
+  --iv-color-scheme: light;
+  --iv-surface: rgba(255, 255, 255, 0.94);
+  --iv-surface-solid: #FFFFFF;
+  --iv-surface-inset: #F4F6F9;
+  --iv-surface-hover: rgba(15, 23, 42, 0.06);
+  --iv-surface-tint: rgba(30, 95, 216, 0.08);
+  --iv-surface-tint-hover: rgba(30, 95, 216, 0.14);
+  --iv-backdrop: rgba(12, 16, 20, 0.42);
+
+  --iv-text: #0F172A;
+  --iv-text-secondary: #475569;
+  --iv-text-muted: #5B6B8C;
+  --iv-text-on-accent: #FFFFFF;
+  --iv-accent-text: #1E5FD8;
+  --iv-focus: #1E5FD8;
+
+  
+  --iv-border: rgba(15, 23, 42, 0.12);
+  --iv-border-strong: rgba(15, 23, 42, 0.18);
+  --iv-border-control: #78869B;
+  --iv-divider: rgba(15, 23, 42, 0.09);
+
+  
+  --iv-ok: #059669;
+  --iv-ok-text: #047857;
+  --iv-ok-halo: rgba(5, 150, 105, 0.22);
+  --iv-danger: #B91C1C;
+  --iv-danger-bg: rgba(220, 38, 38, 0.08);
+  --iv-danger-border: #DC2626;
+  --iv-danger-halo: rgba(220, 38, 38, 0.22);
+  --iv-checking: #6B7280;
+  --iv-checking-halo: rgba(107, 114, 128, 0.22);
+
+  
+  --iv-disabled-bg: #E2E8F0;
+  --iv-disabled-text: #475569;
+
+  
+  --iv-switch-off: #64748B;
+  --iv-chip-bg: #E8F0FD;
+  --iv-chip-border: rgba(30, 95, 216, 0.18);
+  --iv-chip-text: #0F172A;
+  --iv-shimmer-a: rgba(15, 23, 42, 0.06);
+  --iv-shimmer-b: rgba(15, 23, 42, 0.12);
+
+  
+  --iv-font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --iv-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --iv-r-sm: 6px;
+  --iv-r-md: 8px;
+  --iv-r-lg: 10px;
+  --iv-r-xl: 12px;
+  --iv-r-2xl: 16px;
+  --iv-r-pill: 999px;
+
+  --iv-shadow-dock: -4px 6px 20px rgba(15, 23, 42, 0.12);
+  --iv-shadow-panel: 0 16px 40px rgba(15, 23, 42, 0.16);
+  --iv-shadow-bar: 0 8px 28px rgba(15, 23, 42, 0.18);
+  --iv-shadow-pop: 0 8px 24px rgba(15, 23, 42, 0.18);
+
+  --iv-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --iv-dur-fast: 140ms;
+  --iv-dur-med: 220ms;
+
+  
+  --iv-mark-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='54 54 404 404' width='24' height='24'%3E%3Cpath fill-rule='evenodd' fill='%231E5FD8' d='M170 54 H342 A116 116 0 0 1 458 170 V342 A116 116 0 0 1 342 458 H170 A116 116 0 0 1 54 342 V170 A116 116 0 0 1 170 54 Z M154 256 a102 102 0 1 0 204 0 a102 102 0 1 0 -204 0 Z M196 256 a60 60 0 1 0 120 0 a60 60 0 1 0 -120 0 Z M249.24 281.16 L249.77 281.79 L250.36 282.36 L251.00 282.87 L251.69 283.33 L252.42 283.71 L253.18 284.02 L253.96 284.25 L254.77 284.41 L255.59 284.49 L256.41 284.49 L257.23 284.41 L258.04 284.25 L258.82 284.02 L259.58 283.71 L260.31 283.33 L261.00 282.87 L261.64 282.36 L262.23 281.79 L262.76 281.16 L291.76 243.16 L292.23 242.47 L292.63 241.74 L292.96 240.97 L293.22 240.18 L293.39 239.36 L293.48 238.53 L293.49 237.70 L293.42 236.87 L293.27 236.05 L293.04 235.25 L292.73 234.47 L292.35 233.73 L291.90 233.03 L291.38 232.38 L290.79 231.78 L290.16 231.24 L289.47 230.77 L288.74 230.37 L287.97 230.04 L287.18 229.78 L286.36 229.61 L285.53 229.52 L284.70 229.51 L283.87 229.58 L283.05 229.73 L282.25 229.96 L281.47 230.27 L280.73 230.65 L280.03 231.10 L279.38 231.62 L278.78 232.21 L278.24 232.84 L256.00 261.99 L233.76 232.84 L233.22 232.21 L232.62 231.62 L231.97 231.10 L231.27 230.65 L230.53 230.27 L229.75 229.96 L228.95 229.73 L228.13 229.58 L227.30 229.51 L226.47 229.52 L225.64 229.61 L224.82 229.78 L224.03 230.04 L223.26 230.37 L222.53 230.77 L221.84 231.24 L221.21 231.78 L220.62 232.38 L220.10 233.03 L219.65 233.73 L219.27 234.47 L218.96 235.25 L218.73 236.05 L218.58 236.87 L218.51 237.70 L218.52 238.53 L218.61 239.36 L218.78 240.18 L219.04 240.97 L219.37 241.74 L219.77 242.47 L220.24 243.16 L249.24 281.16 Z M349 140 a23 23 0 1 0 46 0 a23 23 0 1 0 -46 0 Z'/%3E%3C/svg%3E");
+  --iv-logo-img: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDEzIDI0MCIgd2lkdGg9IjEwMTMiIGhlaWdodD0iMjQwIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMzIuMDc5MjA3OTIwNzkyMDggLTMyLjA3OTIwNzkyMDc5MjA4KSBzY2FsZSgwLjU5NDA1OTQwNTk0MDU5NCkiPjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgZmlsbD0iIzFFNUZEOCIgZD0iTTE3MCA1NCBIMzQyIEExMTYgMTE2IDAgMCAxIDQ1OCAxNzAgVjM0MiBBMTE2IDExNiAwIDAgMSAzNDIgNDU4IEgxNzAgQTExNiAxMTYgMCAwIDEgNTQgMzQyIFYxNzAgQTExNiAxMTYgMCAwIDEgMTcwIDU0IFogTTE1NCAyNTYgYTEwMiAxMDIgMCAxIDAgMjA0IDAgYTEwMiAxMDIgMCAxIDAgLTIwNCAwIFogTTE5NiAyNTYgYTYwIDYwIDAgMSAwIDEyMCAwIGE2MCA2MCAwIDEgMCAtMTIwIDAgWiBNMjQ5LjI0IDI4MS4xNiBMMjQ5Ljc3IDI4MS43OSBMMjUwLjM2IDI4Mi4zNiBMMjUxLjAwIDI4Mi44NyBMMjUxLjY5IDI4My4zMyBMMjUyLjQyIDI4My43MSBMMjUzLjE4IDI4NC4wMiBMMjUzLjk2IDI4NC4yNSBMMjU0Ljc3IDI4NC40MSBMMjU1LjU5IDI4NC40OSBMMjU2LjQxIDI4NC40OSBMMjU3LjIzIDI4NC40MSBMMjU4LjA0IDI4NC4yNSBMMjU4LjgyIDI4NC4wMiBMMjU5LjU4IDI4My43MSBMMjYwLjMxIDI4My4zMyBMMjYxLjAwIDI4Mi44NyBMMjYxLjY0IDI4Mi4zNiBMMjYyLjIzIDI4MS43OSBMMjYyLjc2IDI4MS4xNiBMMjkxLjc2IDI0My4xNiBMMjkyLjIzIDI0Mi40NyBMMjkyLjYzIDI0MS43NCBMMjkyLjk2IDI0MC45NyBMMjkzLjIyIDI0MC4xOCBMMjkzLjM5IDIzOS4zNiBMMjkzLjQ4IDIzOC41MyBMMjkzLjQ5IDIzNy43MCBMMjkzLjQyIDIzNi44NyBMMjkzLjI3IDIzNi4wNSBMMjkzLjA0IDIzNS4yNSBMMjkyLjczIDIzNC40NyBMMjkyLjM1IDIzMy43MyBMMjkxLjkwIDIzMy4wMyBMMjkxLjM4IDIzMi4zOCBMMjkwLjc5IDIzMS43OCBMMjkwLjE2IDIzMS4yNCBMMjg5LjQ3IDIzMC43NyBMMjg4Ljc0IDIzMC4zNyBMMjg3Ljk3IDIzMC4wNCBMMjg3LjE4IDIyOS43OCBMMjg2LjM2IDIyOS42MSBMMjg1LjUzIDIyOS41MiBMMjg0LjcwIDIyOS41MSBMMjgzLjg3IDIyOS41OCBMMjgzLjA1IDIyOS43MyBMMjgyLjI1IDIyOS45NiBMMjgxLjQ3IDIzMC4yNyBMMjgwLjczIDIzMC42NSBMMjgwLjAzIDIzMS4xMCBMMjc5LjM4IDIzMS42MiBMMjc4Ljc4IDIzMi4yMSBMMjc4LjI0IDIzMi44NCBMMjU2LjAwIDI2MS45OSBMMjMzLjc2IDIzMi44NCBMMjMzLjIyIDIzMi4yMSBMMjMyLjYyIDIzMS42MiBMMjMxLjk3IDIzMS4xMCBMMjMxLjI3IDIzMC42NSBMMjMwLjUzIDIzMC4yNyBMMjI5Ljc1IDIyOS45NiBMMjI4Ljk1IDIyOS43MyBMMjI4LjEzIDIyOS41OCBMMjI3LjMwIDIyOS41MSBMMjI2LjQ3IDIyOS41MiBMMjI1LjY0IDIyOS42MSBMMjI0LjgyIDIyOS43OCBMMjI0LjAzIDIzMC4wNCBMMjIzLjI2IDIzMC4zNyBMMjIyLjUzIDIzMC43NyBMMjIxLjg0IDIzMS4yNCBMMjIxLjIxIDIzMS43OCBMMjIwLjYyIDIzMi4zOCBMMjIwLjEwIDIzMy4wMyBMMjE5LjY1IDIzMy43MyBMMjE5LjI3IDIzNC40NyBMMjE4Ljk2IDIzNS4yNSBMMjE4LjczIDIzNi4wNSBMMjE4LjU4IDIzNi44NyBMMjE4LjUxIDIzNy43MCBMMjE4LjUyIDIzOC41MyBMMjE4LjYxIDIzOS4zNiBMMjE4Ljc4IDI0MC4xOCBMMjE5LjA0IDI0MC45NyBMMjE5LjM3IDI0MS43NCBMMjE5Ljc3IDI0Mi40NyBMMjIwLjI0IDI0My4xNiBMMjQ5LjI0IDI4MS4xNiBaIE0zNDkgMTQwIGEyMyAyMyAwIDEgMCA0NiAwIGEyMyAyMyAwIDEgMCAtNDYgMCBaICIvPjwvZz48cGF0aCBkPSJNMzI4Ljc4NDE3OTY4NzUgNjUuODY5MTQwNjI1SDMxMi4wODQ5NjA5Mzc1VjE3NS4wSDMyOC43ODQxNzk2ODc1Wk0zNjQuMDcyMjY1NjI1IDEyNi41MTM2NzE4NzVDMzY0LjA3MjI2NTYyNSAxMTMuNTQ5ODA0Njg3NSAzNzIuMTI4OTA2MjUgMTA2LjE1MjM0Mzc1IDM4My4xMTUyMzQzNzUgMTA2LjE1MjM0Mzc1QzM5My44MDg1OTM3NSAxMDYuMTUyMzQzNzUgNDAwLjQwMDM5MDYyNSAxMTMuMTgzNTkzNzUgNDAwLjQwMDM5MDYyNSAxMjQuOTc1NTg1OTM3NVYxNzUuMEg0MTYuNTEzNjcxODc1VjEyMi45OTgwNDY4NzVDNDE2LjUxMzY3MTg3NSAxMDIuNzgzMjAzMTI1IDQwNS4zODA4NTkzNzUgOTIuMDg5ODQzNzUgMzg4LjY4MTY0MDYyNSA5Mi4wODk4NDM3NUMzNzcuMTA5Mzc1IDkyLjA4OTg0Mzc1IDM2OC41NDAwMzkwNjI1IDk3LjI5MDAzOTA2MjUgMzYzLjQxMzA4NTkzNzUgMTA4Ljg2MjMwNDY4NzVMMzYzLjMzOTg0Mzc1IDkzLjExNTIzNDM3NUgzNDcuOTU4OTg0Mzc1VjE3NS4wSDM2NC4wNzIyNjU2MjVaTTQ2My44MTM0NzY1NjI1IDE3Ni42ODQ1NzAzMTI1QzQ4My44MDg1OTM3NSAxNzYuNjg0NTcwMzEyNSA0OTcuNTc4MTI1IDE2Ni4xMzc2OTUzMTI1IDQ5Ny41NzgxMjUgMTUxLjE5NjI4OTA2MjVDNDk3LjU3ODEyNSAxMzkuODQzNzUgNDkwLjQwMDM5MDYyNSAxMzIuNTE5NTMxMjUgNDc1LjIzOTI1NzgxMjUgMTI5LjA3NzE0ODQzNzVMNDYyLjA1NTY2NDA2MjUgMTI2LjE0NzQ2MDkzNzVDNDUzLjA0Njg3NSAxMjQuMDk2Njc5Njg3NSA0NDkuMzg0NzY1NjI1IDEyMC44NzQwMjM0Mzc1IDQ0OS4zODQ3NjU2MjUgMTE1LjQ1NDEwMTU2MjVDNDQ5LjM4NDc2NTYyNSAxMDkuMzAxNzU3ODEyNSA0NTYuMTIzMDQ2ODc1IDEwNC44MzM5ODQzNzUgNDY0Ljk4NTM1MTU2MjUgMTA0LjgzMzk4NDM3NUM0NzQuNjUzMzIwMzEyNSAxMDQuODMzOTg0Mzc1IDQ3OS4yNjc1NzgxMjUgMTA5Ljk2MDkzNzUgNDgxLjM5MTYwMTU2MjUgMTE1LjY3MzgyODEyNUw0OTUuODIwMzEyNSAxMTIuNTI0NDE0MDYyNUM0OTIuMzA0Njg3NSAxMDAuMzY2MjEwOTM3NSA0ODIuNTYzNDc2NTYyNSA5Mi4wODk4NDM3NSA0NjQuODM4ODY3MTg3NSA5Mi4wODk4NDM3NUM0NDYuMzA4NTkzNzUgOTIuMDg5ODQzNzUgNDMzLjEyNSAxMDEuODMxMDU0Njg3NSA0MzMuMTI1IDExNi40Nzk0OTIxODc1QzQzMy4xMjUgMTI4LjE5ODI0MjE4NzUgNDQwLjQ0OTIxODc1IDEzNS42Njg5NDUzMTI1IDQ1NS42ODM1OTM3NSAxMzkuMTExMzI4MTI1TDQ2OS40NTMxMjUgMTQyLjI2MDc0MjE4NzVDNDc3LjIxNjc5Njg3NSAxNDQuMDE4NTU0Njg3NSA0ODAuOTUyMTQ4NDM3NSAxNDcuMzg3Njk1MzEyNSA0ODAuOTUyMTQ4NDM3NSAxNTIuNTg3ODkwNjI1QzQ4MC45NTIxNDg0Mzc1IDE1OC42NjY5OTIxODc1IDQ3NC4zNjAzNTE1NjI1IDE2My42NDc0NjA5Mzc1IDQ2My45NTk5NjA5Mzc1IDE2My42NDc0NjA5Mzc1QzQ1NC40Mzg0NzY1NjI1IDE2My42NDc0NjA5Mzc1IDQ0OC4yMTI4OTA2MjUgMTU5LjY5MjM4MjgxMjUgNDQ1Ljk0MjM4MjgxMjUgMTUxLjEyMzA0Njg3NUw0MzAuNzgxMjUgMTU0LjI3MjQ2MDkzNzVDNDMzLjcxMDkzNzUgMTY4Ljc3NDQxNDA2MjUgNDQ2LjAxNTYyNSAxNzYuNjg0NTcwMzEyNSA0NjMuODEzNDc2NTYyNSAxNzYuNjg0NTcwMzEyNVpNNTQ2LjQ4OTI1NzgxMjUgOTMuMTE1MjM0Mzc1SDUzMC4xNTYyNVY3My42MzI4MTI1SDUxNC4wNDI5Njg3NVY5My4xMTUyMzQzNzVINTAyLjEwNDQ5MjE4NzVWMTA2LjIyNTU4NTkzNzVINTE0LjA0Mjk2ODc1VjE1NC4xOTkyMTg3NUM1MTQuMDQyOTY4NzUgMTY4LjExNTIzNDM3NSA1MjIuNjEyMzA0Njg3NSAxNzYuMDk4NjMyODEyNSA1MzcuNDgwNDY4NzUgMTc2LjA5ODYzMjgxMjVDNTQxLjIxNTgyMDMxMjUgMTc2LjA5ODYzMjgxMjUgNTQ1LjMxNzM4MjgxMjUgMTc1LjU4NTkzNzUgNTQ4Ljc1OTc2NTYyNSAxNzQuNDE0MDYyNUw1NDUuOTAzMzIwMzEyNSAxNjEuNTIzNDM3NUM1NDMuOTI1NzgxMjUgMTYxLjk2Mjg5MDYyNSA1NDAuNzc2MzY3MTg3NSAxNjIuNDAyMzQzNzUgNTM5LjA5MTc5Njg3NSAxNjIuNDAyMzQzNzVDNTMyLjcxOTcyNjU2MjUgMTYyLjQwMjM0Mzc1IDUzMC4xNTYyNSAxNTkuNDcyNjU2MjUgNTMwLjE1NjI1IDE1Mi44ODA4NTkzNzVWMTA2LjIyNTU4NTkzNzVINTQ2LjQ4OTI1NzgxMjVaTTU4MS43MDQxMDE1NjI1IDE3Ni44MzEwNTQ2ODc1QzU5NC45NjA5Mzc1IDE3Ni44MzEwNTQ2ODc1IDYwMi43MjQ2MDkzNzUgMTcwLjE2NjAxNTYyNSA2MDUuODc0MDIzNDM3NSAxNjMuNzkzOTQ1MzEyNUg2MDYuNjc5Njg3NVYxNzUuMEg2MjIuMjgwMjczNDM3NVYxMjAuNjU0Mjk2ODc1QzYyMi4yODAyNzM0Mzc1IDk2Ljk5NzA3MDMxMjUgNjAzLjQ1NzAzMTI1IDkyLjA4OTg0Mzc1IDU5MC4yNzM0Mzc1IDkyLjA4OTg0Mzc1QzU3NS42OTgyNDIxODc1IDkyLjA4OTg0Mzc1IDU2MS45Mjg3MTA5Mzc1IDk3LjgwMjczNDM3NSA1NTYuMzYyMzA0Njg3NSAxMTIuNDUxMTcxODc1TDU3MS41MjM0Mzc1IDExNi40MDYyNUM1NzMuNzkzOTQ1MzEyNSAxMTAuODM5ODQzNzUgNTc5Ljc5OTgwNDY4NzUgMTA1LjIwMDE5NTMxMjUgNTkwLjQ5MzE2NDA2MjUgMTA1LjIwMDE5NTMxMjVDNjAwLjc0NzA3MDMxMjUgMTA1LjIwMDE5NTMxMjUgNjA2LjE2Njk5MjE4NzUgMTEwLjQ3MzYzMjgxMjUgNjA2LjE2Njk5MjE4NzUgMTE5LjU1NTY2NDA2MjVWMTE5Ljk5NTExNzE4NzVDNjA2LjE2Njk5MjE4NzUgMTI1Ljc4MTI1IDU5OS45NDE0MDYyNSAxMjUuNzA4MDA3ODEyNSA1ODUuNTEyNjk1MzEyNSAxMjcuMzkyNTc4MTI1QzU3MC4wNTg1OTM3NSAxMjkuMTUwMzkwNjI1IDU1NC4wMTg1NTQ2ODc1IDEzMy4yNTE5NTMxMjUgNTU0LjAxODU1NDY4NzUgMTUxLjg1NTQ2ODc1QzU1NC4wMTg1NTQ2ODc1IDE2Ny45Njg3NSA1NjYuMTAzNTE1NjI1IDE3Ni44MzEwNTQ2ODc1IDU4MS43MDQxMDE1NjI1IDE3Ni44MzEwNTQ2ODc1Wk01ODUuMjkyOTY4NzUgMTYzLjg2NzE4NzVDNTc2LjI4NDE3OTY4NzUgMTYzLjg2NzE4NzUgNTY5LjgzODg2NzE4NzUgMTU5LjgzODg2NzE4NzUgNTY5LjgzODg2NzE4NzUgMTUyLjA3NTE5NTMxMjVDNTY5LjgzODg2NzE4NzUgMTQzLjY1MjM0Mzc1IDU3Ny4zMDk1NzAzMTI1IDE0MC41NzYxNzE4NzUgNTg2LjM5MTYwMTU2MjUgMTM5LjMzMTA1NDY4NzVDNTkxLjM3MjA3MDMxMjUgMTM4LjY3MTg3NSA2MDMuODIzMjQyMTg3NSAxMzcuMzUzNTE1NjI1IDYwNi4yNDAyMzQzNzUgMTM1LjAwOTc2NTYyNVYxNDUuNDgzMzk4NDM3NUM2MDYuMjQwMjM0Mzc1IDE1NS4wNzgxMjUgNTk4LjQwMzMyMDMxMjUgMTYzLjg2NzE4NzUgNTg1LjI5Mjk2ODc1IDE2My44NjcxODc1WiIgZmlsbD0iIzBCMUY0RCIvPjxwYXRoIGQ9Ik02NzAuMzEyNSAxNzUuMEg3MDQuODgyODEyNUw3NDEuMzU3NDIxODc1IDY1Ljg2OTE0MDYyNUg3MTIuNjQ2NDg0Mzc1TDY5OC4wNzEyODkwNjI1IDExMy41NDk4MDQ2ODc1QzY5NC40MDkxNzk2ODc1IDEyNi4wMDA5NzY1NjI1IDY5MS4xMTMyODEyNSAxMzkuMjU3ODEyNSA2ODcuNzQ0MTQwNjI1IDE1My44MzMwMDc4MTI1QzY4NC4yMjg1MTU2MjUgMTM5LjMzMTA1NDY4NzUgNjgwLjc4NjEzMjgxMjUgMTI1LjkyNzczNDM3NSA2NzcuMDUwNzgxMjUgMTEzLjU0OTgwNDY4NzVMNjYxLjg4OTY0ODQzNzUgNjUuODY5MTQwNjI1SDYzMi44MTI1Wk03NzIuMzk3NDYwOTM3NSAxNzYuNDY0ODQzNzVDNzgzLjc1IDE3Ni40NjQ4NDM3NSA3OTEuNjYwMTU2MjUgMTcxLjkyMzgyODEyNSA3OTYuMTI3OTI5Njg3NSAxNjMuNTAwOTc2NTYyNUg3OTYuNzg3MTA5Mzc1VjE3NS4wSDgyMC44MTA1NDY4NzVWMTE5LjQwOTE3OTY4NzVDODIwLjgxMDU0Njg3NSAxMDEuODMxMDU0Njg3NSA4MDQuNzcwNTA3ODEyNSA5Mi4wODk4NDM3NSA3ODQuNDA5MTc5Njg3NSA5Mi4wODk4NDM3NUM3NjMuOTAxMzY3MTg3NSA5Mi4wODk4NDM3NSA3NTEuMDEwNzQyMTg3NSAxMDEuNjg0NTcwMzEyNSA3NDcuNzg4MDg1OTM3NSAxMTUuNjczODI4MTI1TDc3MC45MzI2MTcxODc1IDExOC42NzY3NTc4MTI1Qzc3Mi4zMjQyMTg3NSAxMTMuNTQ5ODA0Njg3NSA3NzcuMDg0OTYwOTM3NSAxMTAuMjUzOTA2MjUgNzg0LjE4OTQ1MzEyNSAxMTAuMjUzOTA2MjVDNzkxLjE0NzQ2MDkzNzUgMTEwLjI1MzkwNjI1IDc5NS4zMjIyNjU2MjUgMTEzLjQ3NjU2MjUgNzk1LjMyMjI2NTYyNSAxMTkuMTE2MjEwOTM3NVYxMTkuNDA5MTc5Njg3NUM3OTUuMzIyMjY1NjI1IDEyNC40NjI4OTA2MjUgNzg5Ljc1NTg1OTM3NSAxMjUuNDg4MjgxMjUgNzc1LjkxMzA4NTkzNzUgMTI2LjY2MDE1NjI1Qzc1OS4zNjAzNTE1NjI1IDEyOC4wNTE3NTc4MTI1IDc0NS40NDQzMzU5Mzc1IDEzNC4xMzA4NTkzNzUgNzQ1LjQ0NDMzNTkzNzUgMTUyLjI5NDkyMTg3NUM3NDUuNDQ0MzM1OTM3NSAxNjguNDgxNDQ1MzEyNSA3NTYuNjUwMzkwNjI1IDE3Ni40NjQ4NDM3NSA3NzIuMzk3NDYwOTM3NSAxNzYuNDY0ODQzNzVaTTc4MC4xNjExMzI4MTI1IDE1OS41NDU4OTg0Mzc1Qzc3NC4wMDg3ODkwNjI1IDE1OS41NDU4OTg0Mzc1IDc2OS42MTQyNTc4MTI1IDE1Ni42MTYyMTA5Mzc1IDc2OS42MTQyNTc4MTI1IDE1MS4xMjMwNDY4NzVDNzY5LjYxNDI1NzgxMjUgMTQ1LjcwMzEyNSA3NzMuODYyMzA0Njg3NSAxNDIuNDgwNDY4NzUgNzgxLjQwNjI1IDE0MS4zODE4MzU5Mzc1Qzc4Ni4xNjY5OTIxODc1IDE0MC42NDk0MTQwNjI1IDc5Mi42MTIzMDQ2ODc1IDEzOS41NTA3ODEyNSA3OTUuNTQxOTkyMTg3NSAxMzguMDEyNjk1MzEyNVYxNDUuODQ5NjA5Mzc1Qzc5NS41NDE5OTIxODc1IDE1My45MDYyNSA3ODguNzMwNDY4NzUgMTU5LjU0NTg5ODQzNzUgNzgwLjE2MTEzMjgxMjUgMTU5LjU0NTg5ODQzNzVaTTg2Mi4zOTc0NjA5Mzc1IDE3Ni4wMjUzOTA2MjVDODc1LjU4MTA1NDY4NzUgMTc2LjAyNTM5MDYyNSA4ODMuNjM3Njk1MzEyNSAxNjguNzAxMTcxODc1IDg4OC4wMzIyMjY1NjI1IDE1Ny4yNzUzOTA2MjVMODg4LjM5ODQzNzUgMTc1LjBIOTEyLjQyMTg3NVY5My4xMTUyMzQzNzVIODg2Ljg2MDM1MTU2MjVWMTM5Ljg0Mzc1Qzg4Ni44NjAzNTE1NjI1IDE0OS4zNjUyMzQzNzUgODgxLjIyMDcwMzEyNSAxNTUuMDA0ODgyODEyNSA4NzIuODcxMDkzNzUgMTU1LjAwNDg4MjgxMjVDODY0LjUyMTQ4NDM3NSAxNTUuMDA0ODgyODEyNSA4NTkuNTQxMDE1NjI1IDE0OS41MTE3MTg3NSA4NTkuNTQxMDE1NjI1IDE0MC4yODMyMDMxMjVWOTMuMTE1MjM0Mzc1SDgzMy45Nzk0OTIxODc1VjE0NS4yNjM2NzE4NzVDODMzLjk3OTQ5MjE4NzUgMTYzLjc5Mzk0NTMxMjUgODQ1LjE4NTU0Njg3NSAxNzYuMDI1MzkwNjI1IDg2Mi4zOTc0NjA5Mzc1IDE3Ni4wMjUzOTA2MjVaTTk1MS4wNzkxMDE1NjI1IDY1Ljg2OTE0MDYyNUg5MjUuNTE3NTc4MTI1VjE3NS4wSDk1MS4wNzkxMDE1NjI1Wk0xMDA4LjQxMzA4NTkzNzUgOTMuMTE1MjM0Mzc1SDk5My42OTE0MDYyNVY3My42MzI4MTI1SDk2OC4xMjk4ODI4MTI1VjkzLjExNTIzNDM3NUg5NTcuMjkwMDM5MDYyNVYxMTIuMDg0OTYwOTM3NUg5NjguMTI5ODgyODEyNVYxNTIuMjIxNjc5Njg3NUM5NjguMTI5ODgyODEyNSAxNjcuODIyMjY1NjI1IDk3Ny4yODUxNTYyNSAxNzYuMTcxODc1IDk5NC42NDM1NTQ2ODc1IDE3Ni4xNzE4NzVDOTk5LjQ3NzUzOTA2MjUgMTc2LjE3MTg3NSAxMDA0Ljg5NzQ2MDkzNzUgMTc1LjY1OTE3OTY4NzUgMTAxMC42MTAzNTE1NjI1IDE3NC4wNDc4NTE1NjI1TDEwMDcuMzE0NDUzMTI1IDE1NS40NDQzMzU5Mzc1QzEwMDUuOTIyODUxNTYyNSAxNTUuODEwNTQ2ODc1IDEwMDEuOTY3NzczNDM3NSAxNTYuMzIzMjQyMTg3NSAxMDAwLjIwOTk2MDkzNzUgMTU2LjMyMzI0MjE4NzVDOTk1LjU5NTcwMzEyNSAxNTYuMzIzMjQyMTg3NSA5OTMuNjkxNDA2MjUgMTU0LjI3MjQ2MDkzNzUgOTkzLjY5MTQwNjI1IDE0OS45NTExNzE4NzVWMTEyLjA4NDk2MDkzNzVIMTAwOC40MTMwODU5Mzc1WiIgZmlsbD0iIzFFNUZEOCIvPjwvc3ZnPg==');
+  --iv-arrow-down: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iOCIgaGVpZ2h0PSI2IiB2aWV3Qm94PSIwIDAgOCA2IiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8cGF0aCBkPSJNMSAxTDQgNEw3IDEiIHN0cm9rZT0iIzBCMUY0RCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4=');
+  --iv-arrow-up: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iOCIgaGVpZ2h0PSI2IiB2aWV3Qm94PSIwIDAgOCA2IiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8cGF0aCBkPSJNMSA1TDQgMkw3IDUiIHN0cm9rZT0iIzBCMUY0RCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4=');
+ }
+.v-current.is-dark, .v-current.is-dark, .v-current.is-dark, .v-current.is-dark, .v-current.is-dark, .v-current.is-dark { 
+  --iv-color-scheme: dark;
+  --iv-surface: rgba(22, 26, 32, 0.94);
+  --iv-surface-solid: #161A20;
+  --iv-surface-inset: #0C1014;
+  --iv-surface-hover: rgba(255, 255, 255, 0.08);
+  --iv-surface-tint: rgba(91, 155, 255, 0.12);
+  --iv-surface-tint-hover: rgba(91, 155, 255, 0.2);
+  --iv-backdrop: rgba(0, 0, 0, 0.68);
+
+  --iv-text: #F5F6F7;
+  --iv-text-secondary: #C5CBD3;
+  --iv-text-muted: #9CA3AF;
+  --iv-text-on-accent: #FFFFFF;
+  --iv-accent-text: #8DB4FF;
+  --iv-focus: #5B9BFF;
+
+  --iv-border: rgba(255, 255, 255, 0.12);
+  --iv-border-strong: rgba(255, 255, 255, 0.18);
+  --iv-border-control: #6B7280;
+  --iv-divider: rgba(255, 255, 255, 0.1);
+
+  --iv-ok: #10B981;
+  --iv-ok-text: #34D399;
+  --iv-ok-halo: rgba(16, 185, 129, 0.22);
+  --iv-danger: #F87171;
+  --iv-danger-bg: rgba(239, 68, 68, 0.14);
+  --iv-danger-border: #F87171;
+  --iv-danger-halo: rgba(248, 113, 113, 0.24);
+  --iv-progress-fill: #5B9BFF;
+  --iv-checking: #9CA3AF;
+  --iv-checking-halo: rgba(156, 163, 175, 0.22);
+
+  
+  --iv-disabled-bg: #242933;
+  --iv-disabled-text: #9CA3AF;
+
+  --iv-switch-off: #6B7280;
+  --iv-chip-bg: #1F242D;
+  --iv-chip-border: rgba(255, 255, 255, 0.12);
+  --iv-chip-text: #F5F6F7;
+  --iv-shimmer-a: rgba(255, 255, 255, 0.06);
+  --iv-shimmer-b: rgba(255, 255, 255, 0.12);
+
+  --iv-shadow-dock: -6px 8px 24px rgba(0, 0, 0, 0.55);
+  --iv-shadow-panel: 0 18px 48px rgba(0, 0, 0, 0.65);
+  --iv-shadow-bar: 0 10px 32px rgba(0, 0, 0, 0.6);
+  --iv-shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.6);
+
+  --iv-mark-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='54 54 404 404' width='24' height='24'%3E%3Cpath fill-rule='evenodd' fill='%23FFFFFF' d='M170 54 H342 A116 116 0 0 1 458 170 V342 A116 116 0 0 1 342 458 H170 A116 116 0 0 1 54 342 V170 A116 116 0 0 1 170 54 Z M154 256 a102 102 0 1 0 204 0 a102 102 0 1 0 -204 0 Z M196 256 a60 60 0 1 0 120 0 a60 60 0 1 0 -120 0 Z M249.24 281.16 L249.77 281.79 L250.36 282.36 L251.00 282.87 L251.69 283.33 L252.42 283.71 L253.18 284.02 L253.96 284.25 L254.77 284.41 L255.59 284.49 L256.41 284.49 L257.23 284.41 L258.04 284.25 L258.82 284.02 L259.58 283.71 L260.31 283.33 L261.00 282.87 L261.64 282.36 L262.23 281.79 L262.76 281.16 L291.76 243.16 L292.23 242.47 L292.63 241.74 L292.96 240.97 L293.22 240.18 L293.39 239.36 L293.48 238.53 L293.49 237.70 L293.42 236.87 L293.27 236.05 L293.04 235.25 L292.73 234.47 L292.35 233.73 L291.90 233.03 L291.38 232.38 L290.79 231.78 L290.16 231.24 L289.47 230.77 L288.74 230.37 L287.97 230.04 L287.18 229.78 L286.36 229.61 L285.53 229.52 L284.70 229.51 L283.87 229.58 L283.05 229.73 L282.25 229.96 L281.47 230.27 L280.73 230.65 L280.03 231.10 L279.38 231.62 L278.78 232.21 L278.24 232.84 L256.00 261.99 L233.76 232.84 L233.22 232.21 L232.62 231.62 L231.97 231.10 L231.27 230.65 L230.53 230.27 L229.75 229.96 L228.95 229.73 L228.13 229.58 L227.30 229.51 L226.47 229.52 L225.64 229.61 L224.82 229.78 L224.03 230.04 L223.26 230.37 L222.53 230.77 L221.84 231.24 L221.21 231.78 L220.62 232.38 L220.10 233.03 L219.65 233.73 L219.27 234.47 L218.96 235.25 L218.73 236.05 L218.58 236.87 L218.51 237.70 L218.52 238.53 L218.61 239.36 L218.78 240.18 L219.04 240.97 L219.37 241.74 L219.77 242.47 L220.24 243.16 L249.24 281.16 Z M349 140 a23 23 0 1 0 46 0 a23 23 0 1 0 -46 0 Z'/%3E%3C/svg%3E");
+  --iv-logo-img: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDEzIDI0MCIgd2lkdGg9IjEwMTMiIGhlaWdodD0iMjQwIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMzIuMDc5MjA3OTIwNzkyMDggLTMyLjA3OTIwNzkyMDc5MjA4KSBzY2FsZSgwLjU5NDA1OTQwNTk0MDU5NCkiPjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgZmlsbD0iI0ZGRkZGRiIgZD0iTTE3MCA1NCBIMzQyIEExMTYgMTE2IDAgMCAxIDQ1OCAxNzAgVjM0MiBBMTE2IDExNiAwIDAgMSAzNDIgNDU4IEgxNzAgQTExNiAxMTYgMCAwIDEgNTQgMzQyIFYxNzAgQTExNiAxMTYgMCAwIDEgMTcwIDU0IFogTTE1NCAyNTYgYTEwMiAxMDIgMCAxIDAgMjA0IDAgYTEwMiAxMDIgMCAxIDAgLTIwNCAwIFogTTE5NiAyNTYgYTYwIDYwIDAgMSAwIDEyMCAwIGE2MCA2MCAwIDEgMCAtMTIwIDAgWiBNMjQ5LjI0IDI4MS4xNiBMMjQ5Ljc3IDI4MS43OSBMMjUwLjM2IDI4Mi4zNiBMMjUxLjAwIDI4Mi44NyBMMjUxLjY5IDI4My4zMyBMMjUyLjQyIDI4My43MSBMMjUzLjE4IDI4NC4wMiBMMjUzLjk2IDI4NC4yNSBMMjU0Ljc3IDI4NC40MSBMMjU1LjU5IDI4NC40OSBMMjU2LjQxIDI4NC40OSBMMjU3LjIzIDI4NC40MSBMMjU4LjA0IDI4NC4yNSBMMjU4LjgyIDI4NC4wMiBMMjU5LjU4IDI4My43MSBMMjYwLjMxIDI4My4zMyBMMjYxLjAwIDI4Mi44NyBMMjYxLjY0IDI4Mi4zNiBMMjYyLjIzIDI4MS43OSBMMjYyLjc2IDI4MS4xNiBMMjkxLjc2IDI0My4xNiBMMjkyLjIzIDI0Mi40NyBMMjkyLjYzIDI0MS43NCBMMjkyLjk2IDI0MC45NyBMMjkzLjIyIDI0MC4xOCBMMjkzLjM5IDIzOS4zNiBMMjkzLjQ4IDIzOC41MyBMMjkzLjQ5IDIzNy43MCBMMjkzLjQyIDIzNi44NyBMMjkzLjI3IDIzNi4wNSBMMjkzLjA0IDIzNS4yNSBMMjkyLjczIDIzNC40NyBMMjkyLjM1IDIzMy43MyBMMjkxLjkwIDIzMy4wMyBMMjkxLjM4IDIzMi4zOCBMMjkwLjc5IDIzMS43OCBMMjkwLjE2IDIzMS4yNCBMMjg5LjQ3IDIzMC43NyBMMjg4Ljc0IDIzMC4zNyBMMjg3Ljk3IDIzMC4wNCBMMjg3LjE4IDIyOS43OCBMMjg2LjM2IDIyOS42MSBMMjg1LjUzIDIyOS41MiBMMjg0LjcwIDIyOS41MSBMMjgzLjg3IDIyOS41OCBMMjgzLjA1IDIyOS43MyBMMjgyLjI1IDIyOS45NiBMMjgxLjQ3IDIzMC4yNyBMMjgwLjczIDIzMC42NSBMMjgwLjAzIDIzMS4xMCBMMjc5LjM4IDIzMS42MiBMMjc4Ljc4IDIzMi4yMSBMMjc4LjI0IDIzMi44NCBMMjU2LjAwIDI2MS45OSBMMjMzLjc2IDIzMi44NCBMMjMzLjIyIDIzMi4yMSBMMjMyLjYyIDIzMS42MiBMMjMxLjk3IDIzMS4xMCBMMjMxLjI3IDIzMC42NSBMMjMwLjUzIDIzMC4yNyBMMjI5Ljc1IDIyOS45NiBMMjI4Ljk1IDIyOS43MyBMMjI4LjEzIDIyOS41OCBMMjI3LjMwIDIyOS41MSBMMjI2LjQ3IDIyOS41MiBMMjI1LjY0IDIyOS42MSBMMjI0LjgyIDIyOS43OCBMMjI0LjAzIDIzMC4wNCBMMjIzLjI2IDIzMC4zNyBMMjIyLjUzIDIzMC43NyBMMjIxLjg0IDIzMS4yNCBMMjIxLjIxIDIzMS43OCBMMjIwLjYyIDIzMi4zOCBMMjIwLjEwIDIzMy4wMyBMMjE5LjY1IDIzMy43MyBMMjE5LjI3IDIzNC40NyBMMjE4Ljk2IDIzNS4yNSBMMjE4LjczIDIzNi4wNSBMMjE4LjU4IDIzNi44NyBMMjE4LjUxIDIzNy43MCBMMjE4LjUyIDIzOC41MyBMMjE4LjYxIDIzOS4zNiBMMjE4Ljc4IDI0MC4xOCBMMjE5LjA0IDI0MC45NyBMMjE5LjM3IDI0MS43NCBMMjE5Ljc3IDI0Mi40NyBMMjIwLjI0IDI0My4xNiBMMjQ5LjI0IDI4MS4xNiBaIE0zNDkgMTQwIGEyMyAyMyAwIDEgMCA0NiAwIGEyMyAyMyAwIDEgMCAtNDYgMCBaICIvPjwvZz48cGF0aCBkPSJNMzI4Ljc4NDE3OTY4NzUgNjUuODY5MTQwNjI1SDMxMi4wODQ5NjA5Mzc1VjE3NS4wSDMyOC43ODQxNzk2ODc1Wk0zNjQuMDcyMjY1NjI1IDEyNi41MTM2NzE4NzVDMzY0LjA3MjI2NTYyNSAxMTMuNTQ5ODA0Njg3NSAzNzIuMTI4OTA2MjUgMTA2LjE1MjM0Mzc1IDM4My4xMTUyMzQzNzUgMTA2LjE1MjM0Mzc1QzM5My44MDg1OTM3NSAxMDYuMTUyMzQzNzUgNDAwLjQwMDM5MDYyNSAxMTMuMTgzNTkzNzUgNDAwLjQwMDM5MDYyNSAxMjQuOTc1NTg1OTM3NVYxNzUuMEg0MTYuNTEzNjcxODc1VjEyMi45OTgwNDY4NzVDNDE2LjUxMzY3MTg3NSAxMDIuNzgzMjAzMTI1IDQwNS4zODA4NTkzNzUgOTIuMDg5ODQzNzUgMzg4LjY4MTY0MDYyNSA5Mi4wODk4NDM3NUMzNzcuMTA5Mzc1IDkyLjA4OTg0Mzc1IDM2OC41NDAwMzkwNjI1IDk3LjI5MDAzOTA2MjUgMzYzLjQxMzA4NTkzNzUgMTA4Ljg2MjMwNDY4NzVMMzYzLjMzOTg0Mzc1IDkzLjExNTIzNDM3NUgzNDcuOTU4OTg0Mzc1VjE3NS4wSDM2NC4wNzIyNjU2MjVaTTQ2My44MTM0NzY1NjI1IDE3Ni42ODQ1NzAzMTI1QzQ4My44MDg1OTM3NSAxNzYuNjg0NTcwMzEyNSA0OTcuNTc4MTI1IDE2Ni4xMzc2OTUzMTI1IDQ5Ny41NzgxMjUgMTUxLjE5NjI4OTA2MjVDNDk3LjU3ODEyNSAxMzkuODQzNzUgNDkwLjQwMDM5MDYyNSAxMzIuNTE5NTMxMjUgNDc1LjIzOTI1NzgxMjUgMTI5LjA3NzE0ODQzNzVMNDYyLjA1NTY2NDA2MjUgMTI2LjE0NzQ2MDkzNzVDNDUzLjA0Njg3NSAxMjQuMDk2Njc5Njg3NSA0NDkuMzg0NzY1NjI1IDEyMC44NzQwMjM0Mzc1IDQ0OS4zODQ3NjU2MjUgMTE1LjQ1NDEwMTU2MjVDNDQ5LjM4NDc2NTYyNSAxMDkuMzAxNzU3ODEyNSA0NTYuMTIzMDQ2ODc1IDEwNC44MzM5ODQzNzUgNDY0Ljk4NTM1MTU2MjUgMTA0LjgzMzk4NDM3NUM0NzQuNjUzMzIwMzEyNSAxMDQuODMzOTg0Mzc1IDQ3OS4yNjc1NzgxMjUgMTA5Ljk2MDkzNzUgNDgxLjM5MTYwMTU2MjUgMTE1LjY3MzgyODEyNUw0OTUuODIwMzEyNSAxMTIuNTI0NDE0MDYyNUM0OTIuMzA0Njg3NSAxMDAuMzY2MjEwOTM3NSA0ODIuNTYzNDc2NTYyNSA5Mi4wODk4NDM3NSA0NjQuODM4ODY3MTg3NSA5Mi4wODk4NDM3NUM0NDYuMzA4NTkzNzUgOTIuMDg5ODQzNzUgNDMzLjEyNSAxMDEuODMxMDU0Njg3NSA0MzMuMTI1IDExNi40Nzk0OTIxODc1QzQzMy4xMjUgMTI4LjE5ODI0MjE4NzUgNDQwLjQ0OTIxODc1IDEzNS42Njg5NDUzMTI1IDQ1NS42ODM1OTM3NSAxMzkuMTExMzI4MTI1TDQ2OS40NTMxMjUgMTQyLjI2MDc0MjE4NzVDNDc3LjIxNjc5Njg3NSAxNDQuMDE4NTU0Njg3NSA0ODAuOTUyMTQ4NDM3NSAxNDcuMzg3Njk1MzEyNSA0ODAuOTUyMTQ4NDM3NSAxNTIuNTg3ODkwNjI1QzQ4MC45NTIxNDg0Mzc1IDE1OC42NjY5OTIxODc1IDQ3NC4zNjAzNTE1NjI1IDE2My42NDc0NjA5Mzc1IDQ2My45NTk5NjA5Mzc1IDE2My42NDc0NjA5Mzc1QzQ1NC40Mzg0NzY1NjI1IDE2My42NDc0NjA5Mzc1IDQ0OC4yMTI4OTA2MjUgMTU5LjY5MjM4MjgxMjUgNDQ1Ljk0MjM4MjgxMjUgMTUxLjEyMzA0Njg3NUw0MzAuNzgxMjUgMTU0LjI3MjQ2MDkzNzVDNDMzLjcxMDkzNzUgMTY4Ljc3NDQxNDA2MjUgNDQ2LjAxNTYyNSAxNzYuNjg0NTcwMzEyNSA0NjMuODEzNDc2NTYyNSAxNzYuNjg0NTcwMzEyNVpNNTQ2LjQ4OTI1NzgxMjUgOTMuMTE1MjM0Mzc1SDUzMC4xNTYyNVY3My42MzI4MTI1SDUxNC4wNDI5Njg3NVY5My4xMTUyMzQzNzVINTAyLjEwNDQ5MjE4NzVWMTA2LjIyNTU4NTkzNzVINTE0LjA0Mjk2ODc1VjE1NC4xOTkyMTg3NUM1MTQuMDQyOTY4NzUgMTY4LjExNTIzNDM3NSA1MjIuNjEyMzA0Njg3NSAxNzYuMDk4NjMyODEyNSA1MzcuNDgwNDY4NzUgMTc2LjA5ODYzMjgxMjVDNTQxLjIxNTgyMDMxMjUgMTc2LjA5ODYzMjgxMjUgNTQ1LjMxNzM4MjgxMjUgMTc1LjU4NTkzNzUgNTQ4Ljc1OTc2NTYyNSAxNzQuNDE0MDYyNUw1NDUuOTAzMzIwMzEyNSAxNjEuNTIzNDM3NUM1NDMuOTI1NzgxMjUgMTYxLjk2Mjg5MDYyNSA1NDAuNzc2MzY3MTg3NSAxNjIuNDAyMzQzNzUgNTM5LjA5MTc5Njg3NSAxNjIuNDAyMzQzNzVDNTMyLjcxOTcyNjU2MjUgMTYyLjQwMjM0Mzc1IDUzMC4xNTYyNSAxNTkuNDcyNjU2MjUgNTMwLjE1NjI1IDE1Mi44ODA4NTkzNzVWMTA2LjIyNTU4NTkzNzVINTQ2LjQ4OTI1NzgxMjVaTTU4MS43MDQxMDE1NjI1IDE3Ni44MzEwNTQ2ODc1QzU5NC45NjA5Mzc1IDE3Ni44MzEwNTQ2ODc1IDYwMi43MjQ2MDkzNzUgMTcwLjE2NjAxNTYyNSA2MDUuODc0MDIzNDM3NSAxNjMuNzkzOTQ1MzEyNUg2MDYuNjc5Njg3NVYxNzUuMEg2MjIuMjgwMjczNDM3NVYxMjAuNjU0Mjk2ODc1QzYyMi4yODAyNzM0Mzc1IDk2Ljk5NzA3MDMxMjUgNjAzLjQ1NzAzMTI1IDkyLjA4OTg0Mzc1IDU5MC4yNzM0Mzc1IDkyLjA4OTg0Mzc1QzU3NS42OTgyNDIxODc1IDkyLjA4OTg0Mzc1IDU2MS45Mjg3MTA5Mzc1IDk3LjgwMjczNDM3NSA1NTYuMzYyMzA0Njg3NSAxMTIuNDUxMTcxODc1TDU3MS41MjM0Mzc1IDExNi40MDYyNUM1NzMuNzkzOTQ1MzEyNSAxMTAuODM5ODQzNzUgNTc5Ljc5OTgwNDY4NzUgMTA1LjIwMDE5NTMxMjUgNTkwLjQ5MzE2NDA2MjUgMTA1LjIwMDE5NTMxMjVDNjAwLjc0NzA3MDMxMjUgMTA1LjIwMDE5NTMxMjUgNjA2LjE2Njk5MjE4NzUgMTEwLjQ3MzYzMjgxMjUgNjA2LjE2Njk5MjE4NzUgMTE5LjU1NTY2NDA2MjVWMTE5Ljk5NTExNzE4NzVDNjA2LjE2Njk5MjE4NzUgMTI1Ljc4MTI1IDU5OS45NDE0MDYyNSAxMjUuNzA4MDA3ODEyNSA1ODUuNTEyNjk1MzEyNSAxMjcuMzkyNTc4MTI1QzU3MC4wNTg1OTM3NSAxMjkuMTUwMzkwNjI1IDU1NC4wMTg1NTQ2ODc1IDEzMy4yNTE5NTMxMjUgNTU0LjAxODU1NDY4NzUgMTUxLjg1NTQ2ODc1QzU1NC4wMTg1NTQ2ODc1IDE2Ny45Njg3NSA1NjYuMTAzNTE1NjI1IDE3Ni44MzEwNTQ2ODc1IDU4MS43MDQxMDE1NjI1IDE3Ni44MzEwNTQ2ODc1Wk01ODUuMjkyOTY4NzUgMTYzLjg2NzE4NzVDNTc2LjI4NDE3OTY4NzUgMTYzLjg2NzE4NzUgNTY5LjgzODg2NzE4NzUgMTU5LjgzODg2NzE4NzUgNTY5LjgzODg2NzE4NzUgMTUyLjA3NTE5NTMxMjVDNTY5LjgzODg2NzE4NzUgMTQzLjY1MjM0Mzc1IDU3Ny4zMDk1NzAzMTI1IDE0MC41NzYxNzE4NzUgNTg2LjM5MTYwMTU2MjUgMTM5LjMzMTA1NDY4NzVDNTkxLjM3MjA3MDMxMjUgMTM4LjY3MTg3NSA2MDMuODIzMjQyMTg3NSAxMzcuMzUzNTE1NjI1IDYwNi4yNDAyMzQzNzUgMTM1LjAwOTc2NTYyNVYxNDUuNDgzMzk4NDM3NUM2MDYuMjQwMjM0Mzc1IDE1NS4wNzgxMjUgNTk4LjQwMzMyMDMxMjUgMTYzLjg2NzE4NzUgNTg1LjI5Mjk2ODc1IDE2My44NjcxODc1WiIgZmlsbD0iI0ZGRkZGRiIvPjxwYXRoIGQ9Ik02NzAuMzEyNSAxNzUuMEg3MDQuODgyODEyNUw3NDEuMzU3NDIxODc1IDY1Ljg2OTE0MDYyNUg3MTIuNjQ2NDg0Mzc1TDY5OC4wNzEyODkwNjI1IDExMy41NDk4MDQ2ODc1QzY5NC40MDkxNzk2ODc1IDEyNi4wMDA5NzY1NjI1IDY5MS4xMTMyODEyNSAxMzkuMjU3ODEyNSA2ODcuNzQ0MTQwNjI1IDE1My44MzMwMDc4MTI1QzY4NC4yMjg1MTU2MjUgMTM5LjMzMTA1NDY4NzUgNjgwLjc4NjEzMjgxMjUgMTI1LjkyNzczNDM3NSA2NzcuMDUwNzgxMjUgMTEzLjU0OTgwNDY4NzVMNjYxLjg4OTY0ODQzNzUgNjUuODY5MTQwNjI1SDYzMi44MTI1Wk03NzIuMzk3NDYwOTM3NSAxNzYuNDY0ODQzNzVDNzgzLjc1IDE3Ni40NjQ4NDM3NSA3OTEuNjYwMTU2MjUgMTcxLjkyMzgyODEyNSA3OTYuMTI3OTI5Njg3NSAxNjMuNTAwOTc2NTYyNUg3OTYuNzg3MTA5Mzc1VjE3NS4wSDgyMC44MTA1NDY4NzVWMTE5LjQwOTE3OTY4NzVDODIwLjgxMDU0Njg3NSAxMDEuODMxMDU0Njg3NSA4MDQuNzcwNTA3ODEyNSA5Mi4wODk4NDM3NSA3ODQuNDA5MTc5Njg3NSA5Mi4wODk4NDM3NUM3NjMuOTAxMzY3MTg3NSA5Mi4wODk4NDM3NSA3NTEuMDEwNzQyMTg3NSAxMDEuNjg0NTcwMzEyNSA3NDcuNzg4MDg1OTM3NSAxMTUuNjczODI4MTI1TDc3MC45MzI2MTcxODc1IDExOC42NzY3NTc4MTI1Qzc3Mi4zMjQyMTg3NSAxMTMuNTQ5ODA0Njg3NSA3NzcuMDg0OTYwOTM3NSAxMTAuMjUzOTA2MjUgNzg0LjE4OTQ1MzEyNSAxMTAuMjUzOTA2MjVDNzkxLjE0NzQ2MDkzNzUgMTEwLjI1MzkwNjI1IDc5NS4zMjIyNjU2MjUgMTEzLjQ3NjU2MjUgNzk1LjMyMjI2NTYyNSAxMTkuMTE2MjEwOTM3NVYxMTkuNDA5MTc5Njg3NUM3OTUuMzIyMjY1NjI1IDEyNC40NjI4OTA2MjUgNzg5Ljc1NTg1OTM3NSAxMjUuNDg4MjgxMjUgNzc1LjkxMzA4NTkzNzUgMTI2LjY2MDE1NjI1Qzc1OS4zNjAzNTE1NjI1IDEyOC4wNTE3NTc4MTI1IDc0NS40NDQzMzU5Mzc1IDEzNC4xMzA4NTkzNzUgNzQ1LjQ0NDMzNTkzNzUgMTUyLjI5NDkyMTg3NUM3NDUuNDQ0MzM1OTM3NSAxNjguNDgxNDQ1MzEyNSA3NTYuNjUwMzkwNjI1IDE3Ni40NjQ4NDM3NSA3NzIuMzk3NDYwOTM3NSAxNzYuNDY0ODQzNzVaTTc4MC4xNjExMzI4MTI1IDE1OS41NDU4OTg0Mzc1Qzc3NC4wMDg3ODkwNjI1IDE1OS41NDU4OTg0Mzc1IDc2OS42MTQyNTc4MTI1IDE1Ni42MTYyMTA5Mzc1IDc2OS42MTQyNTc4MTI1IDE1MS4xMjMwNDY4NzVDNzY5LjYxNDI1NzgxMjUgMTQ1LjcwMzEyNSA3NzMuODYyMzA0Njg3NSAxNDIuNDgwNDY4NzUgNzgxLjQwNjI1IDE0MS4zODE4MzU5Mzc1Qzc4Ni4xNjY5OTIxODc1IDE0MC42NDk0MTQwNjI1IDc5Mi42MTIzMDQ2ODc1IDEzOS41NTA3ODEyNSA3OTUuNTQxOTkyMTg3NSAxMzguMDEyNjk1MzEyNVYxNDUuODQ5NjA5Mzc1Qzc5NS41NDE5OTIxODc1IDE1My45MDYyNSA3ODguNzMwNDY4NzUgMTU5LjU0NTg5ODQzNzUgNzgwLjE2MTEzMjgxMjUgMTU5LjU0NTg5ODQzNzVaTTg2Mi4zOTc0NjA5Mzc1IDE3Ni4wMjUzOTA2MjVDODc1LjU4MTA1NDY4NzUgMTc2LjAyNTM5MDYyNSA4ODMuNjM3Njk1MzEyNSAxNjguNzAxMTcxODc1IDg4OC4wMzIyMjY1NjI1IDE1Ny4yNzUzOTA2MjVMODg4LjM5ODQzNzUgMTc1LjBIOTEyLjQyMTg3NVY5My4xMTUyMzQzNzVIODg2Ljg2MDM1MTU2MjVWMTM5Ljg0Mzc1Qzg4Ni44NjAzNTE1NjI1IDE0OS4zNjUyMzQzNzUgODgxLjIyMDcwMzEyNSAxNTUuMDA0ODgyODEyNSA4NzIuODcxMDkzNzUgMTU1LjAwNDg4MjgxMjVDODY0LjUyMTQ4NDM3NSAxNTUuMDA0ODgyODEyNSA4NTkuNTQxMDE1NjI1IDE0OS41MTE3MTg3NSA4NTkuNTQxMDE1NjI1IDE0MC4yODMyMDMxMjVWOTMuMTE1MjM0Mzc1SDgzMy45Nzk0OTIxODc1VjE0NS4yNjM2NzE4NzVDODMzLjk3OTQ5MjE4NzUgMTYzLjc5Mzk0NTMxMjUgODQ1LjE4NTU0Njg3NSAxNzYuMDI1MzkwNjI1IDg2Mi4zOTc0NjA5Mzc1IDE3Ni4wMjUzOTA2MjVaTTk1MS4wNzkxMDE1NjI1IDY1Ljg2OTE0MDYyNUg5MjUuNTE3NTc4MTI1VjE3NS4wSDk1MS4wNzkxMDE1NjI1Wk0xMDA4LjQxMzA4NTkzNzUgOTMuMTE1MjM0Mzc1SDk5My42OTE0MDYyNVY3My42MzI4MTI1SDk2OC4xMjk4ODI4MTI1VjkzLjExNTIzNDM3NUg5NTcuMjkwMDM5MDYyNVYxMTIuMDg0OTYwOTM3NUg5NjguMTI5ODgyODEyNVYxNTIuMjIxNjc5Njg3NUM5NjguMTI5ODgyODEyNSAxNjcuODIyMjY1NjI1IDk3Ny4yODUxNTYyNSAxNzYuMTcxODc1IDk5NC42NDM1NTQ2ODc1IDE3Ni4xNzE4NzVDOTk5LjQ3NzUzOTA2MjUgMTc2LjE3MTg3NSAxMDA0Ljg5NzQ2MDkzNzUgMTc1LjY1OTE3OTY4NzUgMTAxMC42MTAzNTE1NjI1IDE3NC4wNDc4NTE1NjI1TDEwMDcuMzE0NDUzMTI1IDE1NS40NDQzMzU5Mzc1QzEwMDUuOTIyODUxNTYyNSAxNTUuODEwNTQ2ODc1IDEwMDEuOTY3NzczNDM3NSAxNTYuMzIzMjQyMTg3NSAxMDAwLjIwOTk2MDkzNzUgMTU2LjMyMzI0MjE4NzVDOTk1LjU5NTcwMzEyNSAxNTYuMzIzMjQyMTg3NSA5OTMuNjkxNDA2MjUgMTU0LjI3MjQ2MDkzNzUgOTkzLjY5MTQwNjI1IDE0OS45NTExNzE4NzVWMTEyLjA4NDk2MDkzNzVIMTAwOC40MTMwODU5Mzc1WiIgZmlsbD0iIzhEQjRGRiIvPjwvc3ZnPg==');
+  --iv-arrow-down: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iOCIgaGVpZ2h0PSI2IiB2aWV3Qm94PSIwIDAgOCA2IiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8cGF0aCBkPSJNMSAxTDQgNEw3IDEiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPC9zdmc+');
+  --iv-arrow-up: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iOCIgaGVpZ2h0PSI2IiB2aWV3Qm94PSIwIDAgOCA2IiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8cGF0aCBkPSJNMSA1TDQgMkw3IDUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPC9zdmc+');
+ }
+.v-current :is(
+  .iv-launcher-dock, .v-current .iv-edge-drawer, .v-current .mdfi-settings-menu-base, .v-current .mdfi-dialog-base, .v-current .iv-story-bar, .v-current .iv-post-bar
+) :is(button, .v-current input, .v-current [tabindex="0"], .v-current [contenteditable="true"]):focus-visible { 
+  outline: 2px solid var(--iv-focus);
+  outline-offset: 2px;
+ }
+.v-current .iv-launcher-dock { 
+  position: fixed;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2147483635;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 40px;
+  padding: 6px 0;
+  border-radius: var(--iv-r-xl) 0 0 var(--iv-r-xl);
+  background: var(--iv-surface);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--iv-border);
+  border-right: none;
+  box-shadow: var(--iv-shadow-dock);
+  color-scheme: var(--iv-color-scheme);
+  transition: width var(--iv-dur-fast) ease, transform var(--iv-dur-med) var(--iv-ease-out),
+    opacity var(--iv-dur-fast) ease, border-color var(--iv-dur-fast) ease;
+  pointer-events: auto;
+ }
+.v-current .iv-launcher-dock:hover { 
+  width: 46px;
+  border-color: var(--iv-focus);
+ }
+.v-current .iv-launcher-dock.iv-drawer-open { 
+  transform: translate(110%, -50%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+ }
+.v-current .iv-launcher-dock .mdfi-new-main-btn-div-base { 
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 0;
+  margin: 0;
+  border: none;
+  border-radius: var(--iv-r-md);
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+ }
+.v-current .mdfi-new-main-btn-base { 
+  display: block;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border: none;
+  background-color: transparent;
+  background-image: var(--iv-mark-svg);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  transition: transform var(--iv-dur-fast) ease;
+ }
+.v-current .iv-launcher-dock .mdfi-new-main-btn-div-base:hover .mdfi-new-main-btn-base { 
+  transform: scale(1.06);
+ }
+.v-current .iv-daemon-dot { 
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--iv-ok);
+  box-shadow: 0 0 0 2px var(--iv-ok-halo);
+  flex-shrink: 0;
+ }
+.v-current .iv-daemon-dot.iv-checking { 
+  background: var(--iv-checking);
+  box-shadow: 0 0 0 2px var(--iv-checking-halo);
+ }
+.v-current .iv-daemon-dot.iv-offline { 
+  background: var(--iv-danger);
+  box-shadow: 0 0 0 2px var(--iv-danger-halo);
+ }
+.v-current .iv-edge-badge { 
+  display: none;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: var(--iv-r-pill);
+  background: var(--iv-blue);
+  color: var(--iv-text-on-accent);
+  font-family: var(--iv-font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+ }
+.v-current .iv-edge-badge.iv-show { 
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+ }
+.v-current .mdfi-new-menu-div-base, .v-current .mdfi-new-menu-div-base.iv-edge-drawer { 
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  bottom: auto;
+  left: auto;
+  width: 320px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(760px - 98px);
+  padding: 0;
+  border-radius: var(--iv-r-2xl);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+  z-index: 2147483641;
+  font-family: var(--iv-font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--iv-text);
+  background: var(--iv-surface);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--iv-border-strong);
+  box-shadow: var(--iv-shadow-panel);
+  color-scheme: var(--iv-color-scheme);
+  transform: translateX(348px);
+  opacity: 0;
+  transition: transform var(--iv-dur-med) var(--iv-ease-out), opacity 180ms ease;
+ }
+.v-current .mdfi-new-menu-div-base.iv-edge-drawer * { 
+  box-sizing: border-box;
+ }
+.v-current .mdfi-new-menu-div-base.iv-edge-drawer.iv-open { 
+  transform: translateX(0);
+  opacity: 1;
+ }
+.v-current .iv-edge-drawer .mdfi-haeder { 
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 12px 12px 11px 14px;
+  border-bottom: 1px solid var(--iv-divider);
+  flex-shrink: 0;
+ }
+.v-current .iv-drawer-brand { 
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+ }
+.v-current .iv-edge-drawer .mdfi-header-logo { 
+  display: block;
+  width: 102px;
+  height: 24px;
+  flex-shrink: 0;
+  background-image: var(--iv-logo-img);
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-position: left center;
+  user-select: none;
+ }
+.v-current .iv-daemon-chip { 
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: var(--iv-r-pill);
+  background: var(--iv-surface-inset);
+  border: 1px solid var(--iv-border);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--iv-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+ }
+.v-current .iv-drawer-header-actions { 
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+ }
+.v-current .iv-edge-drawer .mdfi-header-settings, .v-current .iv-drawer-close, .v-current .iv-settings-close { 
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: var(--iv-r-md);
+  background: transparent;
+  color: var(--iv-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color var(--iv-dur-fast) ease, color var(--iv-dur-fast) ease;
+ }
+.v-current .iv-edge-drawer .mdfi-header-settings:hover { 
+  background: var(--iv-surface-hover);
+  color: var(--iv-accent-text);
+ }
+.v-current .iv-drawer-close:hover, .v-current .iv-settings-close:hover { 
+  background: var(--iv-surface-hover);
+  color: var(--iv-text);
+ }
+.v-current .iv-settings-close { 
+  font-size: 18px;
+  line-height: 1;
+ }
+.v-current .iv-drawer-body { 
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+ }
+.v-current .iv-seg-tabs { 
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  padding: 3px;
+  border-radius: var(--iv-r-lg);
+  background: var(--iv-surface-inset);
+  border: 1px solid var(--iv-border);
+ }
+.v-current .iv-seg-tab { 
+  position: relative;
+  min-height: 32px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--iv-text-secondary);
+  font-family: var(--iv-font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--iv-dur-fast) ease, color var(--iv-dur-fast) ease;
+ }
+.v-current .iv-seg-tab:hover:not(:disabled):not([aria-selected="true"]) { 
+  color: var(--iv-text);
+  background: var(--iv-surface-hover);
+ }
+.v-current .iv-seg-tab[aria-selected="true"], .v-current .iv-seg-tab.active { 
+  background: var(--iv-blue);
+  color: var(--iv-text-on-accent);
+ }
+.v-current .iv-seg-tab[aria-selected="true"]::after { 
+  content: "";
+  position: absolute;
+  inset: auto 12px 3px;
+  border-bottom: 2px solid var(--iv-text-on-accent);
+  border-radius: 1px;
+  opacity: 0.9;
+ }
+.v-current .iv-seg-tab:disabled { 
+  color: var(--iv-text-muted);
+  opacity: 0.68;
+  cursor: not-allowed;
+ }
+.v-current .iv-edge-drawer .iv-tab-panel { 
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+ }
+.v-current .iv-edge-drawer .iv-tab-panel[hidden] { 
+  display: none;
+ }
+.v-current .iv-panel-desc { 
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--iv-text-secondary);
+  margin: 0;
+ }
+.v-current .iv-panel-note { 
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--iv-text-muted);
+ }
+.v-current .iv-power-select { 
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: var(--iv-r-lg);
+  background: var(--iv-surface-inset);
+  border: 1px solid var(--iv-border);
+ }
+.v-current .iv-ps-row { 
+  display: flex;
+  align-items: center;
+  gap: 6px;
+ }
+.v-current .iv-ps-btn { 
+  flex: 1;
+  min-height: 32px;
+  padding: 0 10px;
+  margin: 0;
+  border-radius: 7px;
+  border: 1px solid var(--iv-border-control);
+  background: var(--iv-surface-solid);
+  color: var(--iv-text);
+  font-family: var(--iv-font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--iv-dur-fast) ease, border-color var(--iv-dur-fast) ease,
+    color var(--iv-dur-fast) ease;
+ }
+.v-current .iv-ps-btn.iv-ps-apply { 
+  flex: 0 0 auto;
+  min-width: 72px;
+ }
+.v-current .iv-ps-btn:hover:not(:disabled) { 
+  background: var(--iv-surface-tint);
+  border-color: var(--iv-focus);
+  color: var(--iv-accent-text);
+ }
+.v-current .iv-ps-lbl { 
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--iv-text-secondary);
+  flex-shrink: 0;
+ }
+.v-current .iv-ps-num { 
+  flex: 1;
+  min-width: 56px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid var(--iv-border-control);
+  background: var(--iv-surface-solid);
+  color: var(--iv-text);
+  font-family: var(--iv-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12.5px;
+  text-align: center;
+  color-scheme: var(--iv-color-scheme);
+ }
+.v-current .iv-ps-hint { 
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--iv-text-muted);
+  text-align: center;
+ }
+.v-current .iv-edge-drawer .mdfi-row { 
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  align-items: stretch;
+ }
+.v-current .iv-edge-drawer .mdfi-col { 
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  text-align: left;
+ }
+.v-current .iv-edge-drawer .mdfi-col label { 
+  position: static;
+  opacity: 1;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--iv-text-secondary);
+ }
+.v-current .iv-edge-drawer .mdfi-col input { 
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  margin: 0;
+  text-align: left;
+  box-sizing: border-box;
+  border-radius: var(--iv-r-md);
+  background: var(--iv-surface-inset);
+  border: 1px solid var(--iv-border-control);
+  color: var(--iv-text);
+  font-family: var(--iv-font-sans);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  color-scheme: var(--iv-color-scheme);
+  transition: border-color var(--iv-dur-fast) ease;
+ }
+.v-current .iv-edge-drawer .mdfi-col input:focus { 
+  border-color: var(--iv-focus);
+ }
+.v-current .iv-toggle-row { 
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 38px;
+  padding: 10px 0 2px;
+  border-top: 1px solid var(--iv-divider);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--iv-text-secondary);
+  cursor: pointer;
+  user-select: none;
+ }
+.v-current .iv-switch { 
+  position: relative;
+  width: 38px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--iv-r-pill);
+  background: var(--iv-switch-off);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color var(--iv-dur-fast) ease;
+ }
+.v-current .iv-switch[aria-checked="true"] { 
+  background: var(--iv-blue);
+ }
+.v-current .iv-switch::after { 
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+  transition: transform 160ms var(--iv-ease-out);
+ }
+.v-current .iv-switch[aria-checked="true"]::after { 
+  transform: translateX(16px);
+ }
+.v-current .iv-route-hint { 
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--iv-text-muted);
+  padding: 8px 10px;
+  border-radius: var(--iv-r-md);
+  background: var(--iv-surface-inset);
+  border: 1px solid var(--iv-border);
+ }
+.v-current .iv-drawer-footer { 
+  padding: 12px 14px 14px;
+  border-top: 1px solid var(--iv-divider);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+ }
+.v-current .iv-drawer-meta { 
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--iv-text-muted);
+ }
+.v-current .iv-route-pill { 
+  font-weight: 600;
+  color: var(--iv-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+ }
+.v-current .iv-sel-count { 
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+ }
+.v-current .mdfi-btn-download { 
+  width: 100%;
+  height: 38px;
+  padding: 0 14px;
+  margin: 0;
+  border: none;
+  border-radius: var(--iv-r-lg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--iv-font-sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--iv-dur-fast) ease, transform var(--iv-dur-fast) ease;
+ }
+.v-current .mdfi-btn-download:not(:disabled) { 
+  background: var(--iv-blue);
+  color: var(--iv-text-on-accent);
+ }
+.v-current .mdfi-btn-download:hover:not(:disabled) { 
+  background: var(--iv-blue-hover);
+ }
+.v-current .mdfi-btn-download:active:not(:disabled) { 
+  transform: translateY(1px);
+ }
+.v-current .mdfi-btn-download:disabled, .v-current .mdfi-btn-download[disabled] { 
+  background: var(--iv-disabled-bg);
+  color: var(--iv-disabled-text);
+  cursor: not-allowed;
+ }
+.v-current .mdfi-marked-post-lbl-base { 
+  width: auto;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  margin-left: 8px;
+  border-radius: var(--iv-r-md);
+  background: #FFFFFF;
+  color: var(--iv-blue);
+  font-weight: 600;
+  font-size: 12.5px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+ }
+.v-current .mdfi-skeleton { 
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+ }
+.v-current .mdfi-skeleton-left { 
+  flex-shrink: 0;
+ }
+.v-current .mdfi-skeleton-right { 
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+ }
+.v-current .mdfi-skeleton-right-top { 
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+ }
+.v-current .mdfi-skeleton-right-bottom { 
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 4px;
+ }
+.v-current .mdfi-skeleton .circle, .v-current .mdfi-skeleton .line { 
+  background: linear-gradient(90deg, var(--iv-shimmer-a) 25%, var(--iv-shimmer-b) 50%, var(--iv-shimmer-a) 75%);
+  background-size: 400px 100%;
+  animation: ivShimmer 1.6s infinite linear;
+ }
+.v-current .mdfi-skeleton .circle { 
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+ }
+.v-current .mdfi-skeleton .line { 
+  height: 12px;
+  width: 56%;
+  border-radius: 4px;
+ }
+.v-current .mdfi-skeleton .line.w { 
+  width: 92%;
+  height: 10px;
+ }
+.v-current .mdfi-skeleton .line.i { 
+  width: 100%;
+  height: 30px;
+  border-radius: var(--iv-r-md);
+ }
+@keyframes ivShimmer { 
+  from { background-position: 200px 0; }
+  to { background-position: -200px 0; }
+ }
+.v-current .mdfi-checkbox-container { 
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: auto;
+  bottom: auto;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  box-sizing: border-box;
+  user-select: none;
+ }
+.v-current article .mdfi-checkbox-container { 
+  top: 10px;
+  right: 52px;
+  left: auto;
+ }
+.v-current .mdfi-checkbox-container input, .v-current .mdfi-checkbox-container-settings input { 
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  pointer-events: none;
+ }
+.v-current .mdfi-checkbox-container .mdfi-checkbox-checkmark { 
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2px solid #FFFFFF;
+  background: rgba(12, 16, 20, 0.58);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  transition: transform var(--iv-dur-fast) ease, background-color var(--iv-dur-fast) ease,
+    border-color var(--iv-dur-fast) ease;
+ }
+.v-current .mdfi-checkbox-container:hover .mdfi-checkbox-checkmark { 
+  transform: scale(1.08);
+  border-color: var(--iv-sky);
+  background: rgba(12, 16, 20, 0.78);
+ }
+.v-current .mdfi-checkbox-container input:focus-visible ~ .mdfi-checkbox-checkmark { 
+  outline: 2px solid var(--iv-blue);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px #FFFFFF, 0 2px 8px rgba(0, 0, 0, 0.4);
+ }
+.v-current .mdfi-checkbox-container-settings input:focus-visible ~ .mdfi-checkbox-checkmark { 
+  outline: 2px solid var(--iv-focus);
+  outline-offset: 2px;
+ }
+.v-current .mdfi-checkbox-container input:checked ~ .mdfi-checkbox-checkmark { 
+  background: var(--iv-blue);
+  border-color: var(--iv-blue);
+ }
+.v-current .mdfi-checkbox-container input:checked:hover ~ .mdfi-checkbox-checkmark { 
+  background: var(--iv-blue-hover);
+  border-color: var(--iv-blue-hover);
+ }
+.v-current .mdfi-checkbox-container .mdfi-checkbox-checkmark::after { 
+  content: "";
+  display: none;
+  width: 5px;
+  height: 9px;
+  margin-top: -2px;
+  border: solid #FFFFFF;
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg);
+  box-sizing: border-box;
+ }
+.v-current .mdfi-checkbox-container input:checked ~ .mdfi-checkbox-checkmark::after { 
+  display: block;
+ }
+.v-current .mdfi-checkbox-container-settings { 
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+ }
+.v-current .mdfi-checkbox-container-settings .mdfi-checkbox-checkmark { 
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  box-sizing: border-box;
+  border: 2px solid var(--iv-border-control);
+  background: var(--iv-surface-solid);
+  border-radius: 4px;
+  transition: border-color var(--iv-dur-fast) ease, background-color var(--iv-dur-fast) ease;
+ }
+.v-current .mdfi-checkbox-container-settings:hover .mdfi-checkbox-checkmark { 
+  border-color: var(--iv-focus);
+ }
+.v-current .mdfi-checkbox-container-settings input:checked ~ .mdfi-checkbox-checkmark { 
+  background: var(--iv-blue);
+  border-color: var(--iv-blue);
+ }
+.v-current .mdfi-checkbox-container-settings .mdfi-checkbox-checkmark::after { 
+  content: "";
+  display: none;
+  width: 4px;
+  height: 8px;
+  margin-top: -1px;
+  border: solid #FFFFFF;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  box-sizing: border-box;
+ }
+.v-current .mdfi-checkbox-container-settings input:checked ~ .mdfi-checkbox-checkmark::after { 
+  display: block;
+ }
+.v-current .mdfi-settings-menu-base, .v-current .mdfi-settings-menu-base { 
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  bottom: auto;
+  left: auto;
+  width: 320px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(760px - 98px);
+  margin: 0;
+  padding: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  border-radius: var(--iv-r-2xl);
+  border: 1px solid var(--iv-border-strong);
+  background: var(--iv-surface);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: var(--iv-shadow-panel);
+  color: var(--iv-text);
+  font-family: var(--iv-font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+  color-scheme: var(--iv-color-scheme);
+  z-index: 2147483642;
+ }
+.v-current .__unused-closed { 
+  display: none;
+ }
+.v-current .__unused-backdrop { 
+  background: var(--iv-backdrop);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+ }
+.v-current .mdfi-settings-menu-base * { 
+  box-sizing: border-box;
+ }
+.v-current .mdfi-settings-title { 
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 12px;
+ }
+.v-current .iv-settings-heading { 
+  margin: 0;
+  font-family: var(--iv-font-sans);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--iv-text);
+ }
+.v-current .mdfi-settings-menu-base .options .dw-thumb { 
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  margin: 0;
+  cursor: pointer;
+  user-select: none;
+ }
+.v-current .mdfi-settings-menu-base .options .dw-thumb .title { 
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--iv-text);
+ }
+.v-current .mdfi-settings-menu-base .mdfi-delim { 
+  width: 100%;
+  height: 1px;
+  margin: 12px 0;
+  background: var(--iv-divider);
+ }
+.v-current .mdfi-settings-menu-base .options .file { 
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin: 0;
+ }
+.v-current .mdfi-settings-field-head { 
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+ }
+.v-current .mdfi-settings-menu-base .options .file .title { 
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--iv-text);
+ }
+.v-current .mdfi-settings-field-head .restore { 
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 4px 6px;
+  margin: 0;
+  border: 0;
+  border-radius: var(--iv-r-sm);
+  background: transparent;
+  color: var(--iv-accent-text);
+  font-family: var(--iv-font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--iv-dur-fast) ease;
+ }
+.v-current .mdfi-settings-field-head .restore:hover { 
+  background: var(--iv-surface-tint);
+ }
+.v-current .mdfi-settings-field-head .restore .text { 
+  color: inherit;
+  pointer-events: none;
+ }
+.v-current .mdfi-settings-menu-base .options .file .input-view { 
+  width: 100%;
+  margin-top: 8px;
+ }
+.v-current .mdfi-settings-menu-base .options .file .input-view .wrap { 
+  width: 100%;
+  min-height: 38px;
+  padding: 5px 8px;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  border-radius: var(--iv-r-md);
+  background: var(--iv-surface-inset);
+  border: 1px solid var(--iv-border-control);
+  color: var(--iv-text);
+  font-family: var(--iv-font-mono);
+  font-size: 12.5px;
+ }
+.v-current .mdfi-settings-menu-base .options .file .input-view .wrap.warn { 
+  border-color: var(--iv-danger);
+ }
+.v-current .mdfi-settings-menu-base .options .file .input-view tag { 
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: var(--iv-chip-bg);
+  border: 1px solid var(--iv-chip-border);
+  color: var(--iv-chip-text);
+  font-family: var(--iv-font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: default;
+  pointer-events: none;
+  flex-shrink: 0;
+ }
+.v-current .iv-field-error { 
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.35;
+  font-weight: 500;
+  color: var(--iv-danger);
+ }
+.v-current .iv-field-error[hidden] { 
+  display: none;
+ }
+.v-current .mdfi-settings-menu-base .options .dropdown { 
+  position: relative;
+  margin-top: 10px;
+  width: 168px;
+  max-width: 100%;
+ }
+.v-current .iv-dropdown-trigger { 
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: var(--iv-r-md);
+  border: 1px solid var(--iv-border-control);
+  background: var(--iv-surface-inset);
+  color: var(--iv-text);
+  font-family: var(--iv-font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color var(--iv-dur-fast) ease, background-color var(--iv-dur-fast) ease;
+ }
+.v-current .iv-dropdown-trigger:hover { 
+  border-color: var(--iv-focus);
+ }
+.v-current .iv-dropdown-trigger::after { 
+  content: "";
+  width: 10px;
+  height: 8px;
+  background-image: var(--iv-arrow-down);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  flex-shrink: 0;
+ }
+.v-current .iv-dropdown-trigger[aria-expanded="true"]::after { 
+  background-image: var(--iv-arrow-up);
+ }
+.v-current .mdfi-settings-menu-base .options .dropdown .list { 
+  display: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  width: 100%;
+  max-height: 196px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  z-index: 10;
+  border-radius: var(--iv-r-lg);
+  border: 1px solid var(--iv-border-strong);
+  background: var(--iv-surface-solid);
+  box-shadow: var(--iv-shadow-pop);
+ }
+.v-current .mdfi-settings-menu-base .options .dropdown .list.iv-open { 
+  display: block;
+ }
+.v-current .mdfi-settings-menu-base .options .dropdown .list li { 
+  display: flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: var(--iv-r-sm);
+  color: var(--iv-text);
+  font-family: var(--iv-font-sans);
+  font-size: 13px;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+ }
+.v-current .mdfi-settings-menu-base .options .dropdown .list li:hover, .v-current .mdfi-settings-menu-base .options .dropdown .list li:focus-visible { 
+  background: var(--iv-surface-tint);
+  color: var(--iv-accent-text);
+  outline: none;
+ }
+.v-current .mdfi-settings-menu-base .options .dropdown .list li:focus-visible { 
+  box-shadow: inset 0 0 0 2px var(--iv-focus);
+ }
+.v-current .mdfi-settings-menu-base .options .file .sample { 
+  margin-top: 10px;
+  font-family: var(--iv-font-mono);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--iv-text-secondary);
+  word-break: break-all;
+ }
+.v-current .iv-settings-note { 
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--iv-text-muted);
+ }
+.v-current .mdfi-settings-control { 
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+ }
+.v-current .mdfi-settings-control .cancel, .v-current .mdfi-settings-control .save { 
+  flex: 1;
+  min-height: 36px;
+  padding: 0 12px;
+  margin: 0;
+  border-radius: var(--iv-r-md);
+  font-family: var(--iv-font-sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--iv-dur-fast) ease, border-color var(--iv-dur-fast) ease,
+    color var(--iv-dur-fast) ease;
+ }
+.v-current .mdfi-settings-control .cancel { 
+  background: transparent;
+  border: 1px solid var(--iv-border-control);
+  color: var(--iv-text);
+ }
+.v-current .mdfi-settings-control .cancel:hover { 
+  background: var(--iv-surface-hover);
+ }
+.v-current .mdfi-settings-control .save { 
+  border: none;
+  background: var(--iv-blue);
+  color: var(--iv-text-on-accent);
+ }
+.v-current .mdfi-settings-control .save:hover:not(:disabled) { 
+  background: var(--iv-blue-hover);
+ }
+.v-current .mdfi-settings-control .save:disabled { 
+  background: var(--iv-disabled-bg);
+  color: var(--iv-disabled-text);
+  cursor: not-allowed;
+ }
+.v-current .iv-settings-dash-wrap { 
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--iv-divider);
+ }
+.v-current .mdfi-settings-dashboard-link { 
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 12px;
+  margin: 0;
+  border-radius: var(--iv-r-md);
+  border: 1px solid var(--iv-border-control);
+  background: var(--iv-surface-tint);
+  color: var(--iv-accent-text);
+  font-family: var(--iv-font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--iv-dur-fast) ease, border-color var(--iv-dur-fast) ease;
+ }
+.v-current .mdfi-settings-dashboard-link:hover { 
+  background: var(--iv-surface-tint-hover);
+  border-color: var(--iv-focus);
+ }
+.v-current .mdfi-interceptor-loader-base { 
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 760px;
+  background: var(--iv-backdrop);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 2147483645;
+  animation: ivFadeIn 180ms var(--iv-ease-out);
+ }
+.v-current .mdfi-dialog-base, .v-current .mdfi-dialog-base { 
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: 420px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(760px - 32px);
+  overflow-y: auto;
+  height: fit-content;
+  padding: 20px 22px;
+  box-sizing: border-box;
+  border-radius: var(--iv-r-2xl);
+  border: 1px solid var(--iv-border-strong);
+  background: var(--iv-surface-solid);
+  box-shadow: var(--iv-shadow-panel);
+  color: var(--iv-text);
+  font-family: var(--iv-font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+  color-scheme: var(--iv-color-scheme);
+  z-index: 2147483646;
+  animation: ivDialogIn var(--iv-dur-med) var(--iv-ease-out);
+ }
+.v-current .__unused-closed { 
+  display: none;
+ }
+.v-current .__unused-modal { 
+  overscroll-behavior: contain;
+ }
+.v-current .__unused-backdrop { 
+  background: var(--iv-backdrop);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+ }
+.v-current .mdfi-dialog-header { 
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+ }
+.v-current .mdfi-dialog-brand { 
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+ }
+.v-current .mdfi-dialog-logo-base { 
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  background-image: var(--iv-mark-svg);
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+ }
+.v-current .mdfi-dialog-title-base { 
+  margin: 0;
+  font-family: var(--iv-font-sans);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--iv-text);
+ }
+.v-current .mdfi-dialog-progress-percantage-base { 
+  font-family: var(--iv-font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--iv-accent-text);
+  flex-shrink: 0;
+ }
+.v-current .mdfi-dialog-complete .mdfi-dialog-progress-percantage-base { 
+  color: var(--iv-ok-text);
+ }
+.v-current .mdfi-dialog-loader-base { 
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+ }
+.v-current .mdfi-dialog-status-row { 
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 12px;
+ }
+.v-current .mdfi-dialog-status-text { 
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--iv-text-secondary);
+ }
+.v-current .mdfi-dialog-complete .mdfi-dialog-status-text { 
+  color: var(--iv-ok-text);
+  font-weight: 600;
+ }
+.v-current .mdfi-dialog-message-base { 
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--iv-text);
+ }
+.v-current .mdfi-dialog-notice-icon { 
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  color: var(--iv-danger);
+  flex-shrink: 0;
+ }
+.v-current progress.mdfi-dialog-progress-full-base { 
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 8px;
+  margin: 0 0 16px;
+  border: none;
+  border-radius: var(--iv-r-pill);
+  overflow: hidden;
+  background: var(--iv-surface-tint);
+ }
+.v-current progress.mdfi-dialog-progress-full-base::-webkit-progress-bar { 
+  background: var(--iv-surface-tint);
+  border-radius: var(--iv-r-pill);
+ }
+.v-current progress.mdfi-dialog-progress-full-base::-webkit-progress-value { 
+  background: var(--iv-progress-fill, var(--iv-blue));
+  border-radius: var(--iv-r-pill);
+  transition: width 220ms var(--iv-ease-out);
+ }
+.v-current .mdfi-dialog-complete progress.mdfi-dialog-progress-full-base::-webkit-progress-value { 
+  background: var(--iv-ok);
+ }
+.v-current .mdfi-dialog-footer { 
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+ }
+.v-current .mdfi-dialog-footer-end { 
+  justify-content: flex-end;
+  margin-top: 6px;
+ }
+.v-current .mdfi-dialog-subtext { 
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--iv-text-muted);
+ }
+.v-current .mdfi-dialog-cancel-base { 
+  min-height: 34px;
+  padding: 0 16px;
+  border-radius: var(--iv-r-md);
+  border: 1px solid var(--iv-border-control);
+  background: var(--iv-surface-inset);
+  color: var(--iv-text);
+  font-family: var(--iv-font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--iv-dur-fast) ease, border-color var(--iv-dur-fast) ease,
+    color var(--iv-dur-fast) ease;
+ }
+.v-current .mdfi-dialog-cancel-base:hover { 
+  background: var(--iv-danger-bg);
+  border-color: var(--iv-danger-border);
+  color: var(--iv-danger);
+ }
+.v-current .mdfi-dialog-cancel-base.mdfi-btn-complete, .v-current .mdfi-dialog-cancel-base.iv-btn-primary { 
+  background: var(--iv-blue);
+  border-color: transparent;
+  color: var(--iv-text-on-accent);
+ }
+.v-current .mdfi-dialog-cancel-base.mdfi-btn-complete:hover, .v-current .mdfi-dialog-cancel-base.iv-btn-primary:hover { 
+  background: var(--iv-blue-hover);
+  color: var(--iv-text-on-accent);
+ }
+@keyframes ivFadeIn { 
+  from { opacity: 0; }
+  to { opacity: 1; }
+ }
+@keyframes ivDialogIn { 
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+ }
+.v-current .iv-story-bar, .v-current .iv-post-bar { 
+  position: fixed;
+  z-index: 2147483640;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: var(--iv-r-xl);
+  background: var(--iv-surface);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--iv-border-strong);
+  box-shadow: var(--iv-shadow-bar);
+  color-scheme: var(--iv-color-scheme);
+  pointer-events: auto;
+  flex-wrap: nowrap;
+  max-width: calc(100vw - 24px);
+ }
+.v-current .iv-story-bar { 
+  top: 16px;
+  left: 20px;
+ }
+.v-current .iv-post-bar { 
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+ }
+.v-current .mdfi-stories-btn-base { 
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  margin: 0;
+  border-radius: var(--iv-r-md);
+  border: 1px solid var(--iv-border-control);
+  background: var(--iv-surface-solid);
+  color: var(--iv-text);
+  font-family: var(--iv-font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--iv-dur-fast) ease, border-color var(--iv-dur-fast) ease,
+    color var(--iv-dur-fast) ease;
+ }
+.v-current .mdfi-stories-btn-base:hover { 
+  background: var(--iv-surface-hover);
+  border-color: var(--iv-focus);
+ }
+.v-current .mdfi-stories-btn-base.iv-btn-primary { 
+  background: var(--iv-blue);
+  border-color: transparent;
+  color: var(--iv-text-on-accent);
+ }
+.v-current .mdfi-stories-btn-base.iv-btn-primary:hover { 
+  background: var(--iv-blue-hover);
+ }
+.v-current .mdfi-stories-btn-icon { 
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  pointer-events: none;
+ }
+@media (forced-colors: active) {
+.v-current .iv-launcher-dock, .v-current .mdfi-new-menu-div-base.iv-edge-drawer, .v-current .mdfi-settings-menu-base, .v-current .mdfi-dialog-base, .v-current .iv-story-bar, .v-current .iv-post-bar { 
+    border: 1px solid CanvasText;
+   }
+.v-current .iv-seg-tab[aria-selected="true"]::after { 
+    border-bottom-color: Highlight;
+   }
+.v-current .mdfi-checkbox-container .mdfi-checkbox-checkmark, .v-current .mdfi-checkbox-container-settings .mdfi-checkbox-checkmark { 
+    border-color: CanvasText;
+   }
+.v-current .mdfi-checkbox-container input:checked ~ .mdfi-checkbox-checkmark, .v-current .mdfi-checkbox-container-settings input:checked ~ .mdfi-checkbox-checkmark { 
+    border-color: Highlight;
+    background: Highlight;
+   }
+.v-current .mdfi-checkbox-container input:checked ~ .mdfi-checkbox-checkmark::after, .v-current .mdfi-checkbox-container-settings input:checked ~ .mdfi-checkbox-checkmark::after { 
+    border-color: HighlightText;
+   }
+.v-current .iv-switch { 
+    border: 1px solid CanvasText;
+   }
+.v-current .iv-switch::after { 
+    background: CanvasText;
+   }
+.v-current .iv-switch[aria-checked="true"] { 
+    background: Highlight;
+    border-color: Highlight;
+   }
+.v-current .iv-switch[aria-checked="true"]::after { 
+    background: HighlightText;
+   }
+}
+@media (prefers-reduced-motion: reduce) {
+.v-current .iv-launcher-dock, .v-current .mdfi-new-main-btn-base, .v-current .mdfi-new-menu-div-base, .v-current .mdfi-new-menu-div-base.iv-edge-drawer, .v-current .mdfi-new-menu-div-base.iv-edge-drawer *, .v-current .mdfi-checkbox-container .mdfi-checkbox-checkmark, .v-current .mdfi-checkbox-container-settings .mdfi-checkbox-checkmark, .v-current .iv-switch, .v-current .iv-switch::after, .v-current .mdfi-btn-download, .v-current .mdfi-stories-btn-base, .v-current .mdfi-dialog-base, .v-current .mdfi-interceptor-loader-base, .v-current progress.mdfi-dialog-progress-full-base::-webkit-progress-value, .v-current .mdfi-skeleton .circle, .v-current .mdfi-skeleton .line { 
+    transition: none;
+    animation: none;
+   }
+}
+
+  .v-current .mdfi-new-menu-div-base.iv-edge-drawer,
+  .v-current .mdfi-settings-menu-base,
+  .v-current .mdfi-dialog-base,
+  .v-current .iv-launcher-dock,
+  .v-current .iv-story-bar,
+  .v-current .iv-post-bar {
+    position: relative !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    inset: auto !important;
+    transform: none !important;
+    opacity: 1 !important;
+    margin: 0 !important;
+    display: flex !important;
+    z-index: 1 !important;
+    max-width: 100% !important;
+  }
+  .v-current .mdfi-settings-menu-base,
+  .v-current .mdfi-dialog-base { display: block !important; }
+  .v-current .iv-launcher-dock { width: 40px !important; }
+  .v-current .ig-post-with-follow article .mdfi-checkbox-container {
+    position: absolute;
+    top: 10px;
+    right: 52px;
+    left: auto;
+    z-index: 6;
+  }
+
+  /* =====================================================================
+     INSTAVAULT SHADCN/UI (new-york-v4 · Blue · Cool Slate-Graphite)
+     Pure semantic OKLCH tokens matched to Instagram #0C1014 (hue 255),
+     zero warm brown cast, zero heavy navy, zero Tailwind Preflight leak,
+     zero muddy red dialog boxes, and crisp in-place stepper interaction.
+     ===================================================================== */
+  .v-shadcn,
+  .v-shadcn *,
+  .v-shadcn *::before,
+  .v-shadcn *::after {
+    box-sizing: border-box;
+  }
+
+  .v-shadcn {
+    --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --text-xs: 12px;
+    --text-sm: 13px;
+    --text-base: 14px;
+    --text-lg: 15.5px;
+
+    --radius: 0.625rem; /* 10px */
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 10px;
+    --radius-xl: 14px;
+    --radius-full: 9999px;
+
+    /* Cool IG-matched Slate-Graphite + shadcn Blue — Dark (hue 255) */
+    color-scheme: dark;
+    --background: oklch(0.160 0.010 255);      /* #0A0E12 */
+    --foreground: oklch(0.975 0.004 255);      /* crisp cool white */
+    --card: oklch(0.215 0.012 255);            /* #161A1F — Drawer & Dialogs */
+    --card-foreground: oklch(0.975 0.004 255);
+    --popover: oklch(0.250 0.012 255);         /* #1E2228 — Menus lifted 1 step above --card */
+    --popover-foreground: oklch(0.975 0.004 255);
+    --muted: oklch(0.268 0.012 255);           /* #23272D — recessed wells */
+    --muted-foreground: oklch(0.715 0.016 255);/* #9CA5B3 — >= 6.8:1 on --card */
+    --secondary: oklch(0.275 0.012 255);       /* #24282E */
+    --secondary-foreground: oklch(0.975 0.004 255);
+    --accent: oklch(0.305 0.014 255);          /* #2C313A */
+    --accent-foreground: oklch(0.975 0.004 255);
+    --tab-active-bg: oklch(0.320 0.015 255);   /* #303640 — crisp lifted active tab */
+
+    --primary: oklch(0.546 0.245 262.881);     /* official shadcn Blue / blue-600 */
+    --primary-hover: oklch(0.505 0.245 263.2); /* 5.80:1 with #EFF6FF */
+    --primary-active: oklch(0.455 0.235 263.5);
+    --primary-foreground: oklch(0.97 0.014 254.604);
+
+    --destructive: oklch(0.704 0.191 22.216);
+    --destructive-foreground: oklch(0.985 0 0);
+    --ring-destructive: oklch(0.704 0.191 22.216 / 38%);
+
+    --status-ok: oklch(0.715 0.165 162.5);
+    --progress-track: color-mix(in oklch, var(--primary) 22%, transparent);
+    --progress-track-done: oklch(0.715 0.165 162.5 / 20%);
+
+    --border: oklch(0.92 0.012 255 / 12%);
+    --input: oklch(0.92 0.012 255 / 18%);
+    --input-bg: oklch(0.92 0.012 255 / 5%);    /* dark:bg-input/30 */
+    --ring: oklch(0.595 0.232 262.881);
+    --ring-soft: oklch(0.546 0.245 262.881 / 42%);
+    --switch-off: oklch(0.92 0.010 255 / 40%); /* 3.26:1 WCAG 1.4.11 vs #161A1F */
+
+    /* Dual-rim media checkbox tokens (visible on pure-white, dark, AND blue tiles) */
+    --media-check-bg: oklch(0.13 0.010 255 / 58%);
+    --media-check-bg-hover: oklch(0.13 0.010 255 / 78%);
+    --media-check-border: oklch(1 0 0 / 94%);
+    --media-check-rim: oklch(0 0 0 / 48%);
+    --media-check-checked-rim: oklch(1 0 0 / 85%);
+
+    /* Standard Tailwind v4 shadows (no glossy specular glints) */
+    --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.16);
+    --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.22), 0 1px 2px -1px rgb(0 0 0 / 0.16);
+    --shadow-md: 0 4px 10px -2px rgb(0 0 0 / 0.34), 0 2px 4px -2px rgb(0 0 0 / 0.22);
+    --shadow-lg: 0 12px 28px -6px rgb(0 0 0 / 0.48), 0 4px 8px -4px rgb(0 0 0 / 0.28);
+
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .v-shadcn.is-light {
+    color-scheme: light;
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.145 0.012 255);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.145 0.012 255);
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.145 0.012 255);
+    --muted: oklch(0.958 0.006 255);
+    --muted-foreground: oklch(0.515 0.018 255); /* >= 5.2:1 on #fff & 4.7:1 on --muted */
+    --secondary: oklch(0.952 0.007 255);
+    --secondary-foreground: oklch(0.195 0.014 255);
+    --accent: oklch(0.935 0.009 255);
+    --accent-foreground: oklch(0.145 0.012 255);
+    --tab-active-bg: oklch(1 0 0);
+
+    --primary: oklch(0.488 0.243 264.376);      /* official shadcn Blue / blue-700 */
+    --primary-hover: oklch(0.440 0.238 264.376);
+    --primary-active: oklch(0.400 0.230 264.376);
+    --primary-foreground: oklch(0.97 0.014 254.604);
+
+    --destructive: oklch(0.555 0.235 27.0);
+    --destructive-foreground: oklch(0.985 0 0);
+    --ring-destructive: oklch(0.555 0.235 27.0 / 26%);
+
+    --status-ok: oklch(0.508 0.118 165.612);    /* emerald-700 — 5.36:1 on #fff */
+    --progress-track: color-mix(in oklch, var(--primary) 18%, transparent);
+    --progress-track-done: oklch(0.508 0.118 165.612 / 18%);
+
+    --border: oklch(0.895 0.008 255);
+    --input: oklch(0.855 0.010 255);
+    --input-bg: oklch(1 0 0);
+    --ring: oklch(0.488 0.243 264.376);
+    --ring-soft: oklch(0.488 0.243 264.376 / 30%);
+    --switch-off: oklch(0.625 0.014 255);       /* cool >= 3.4:1 vs #fff */
+
+    --shadow-xs: 0 1px 2px 0 rgb(15 23 42 / 0.05);
+    --shadow-sm: 0 1px 3px 0 rgb(15 23 42 / 0.08), 0 1px 2px -1px rgb(15 23 42 / 0.05);
+    --shadow-md: 0 6px 14px -3px rgb(15 23 42 / 0.12), 0 2px 4px -2px rgb(15 23 42 / 0.06);
+    --shadow-lg: 0 14px 30px -6px rgb(15 23 42 / 0.16), 0 4px 10px -2px rgb(15 23 42 / 0.07);
+  }
+
+  /* Official shadcn/ui selection tokens */
+  .v-shadcn ::selection {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  /* Production porting note: in extension/css/style.css, fixed drawer/dialog wrappers
+     use overflow-y: auto; overscroll-behavior: contain; max-height sized to clear
+     Instagram's bottom-right Messages pill (omitted from workbench so inline preview
+     does not use viewport-height units). */
+
+  /* Brand logo & mark slots */
+  .v-shadcn .sc-logo {
+    height: 19px;
+    aspect-ratio: 1013 / 240;
+    width: auto;
+    flex-shrink: 0;
+    display: block;
+    background: var(--sc-logo-url) left center / contain no-repeat;
+  }
+  .v-shadcn .sc-mark {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    display: block;
+    background: var(--sc-mark-url) center / contain no-repeat;
+  }
+
+  /* ----- Card (Main Drawer) ----- */
+  .v-shadcn .sc-card {
+    width: 324px;
+    max-width: 100%;
+    background: var(--card);
+    color: var(--card-foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-md);
+    display: flex;
+    flex-direction: column;
+    color-scheme: inherit;
+    overflow: hidden;
+  }
+  .v-shadcn .sc-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 11px 10px 11px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .v-shadcn .sc-card-content {
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+  .v-shadcn .sc-card-footer {
+    padding: 11px 16px 14px;
+    border-top: 1px solid var(--border);
+    background: color-mix(in oklch, var(--muted) 42%, var(--card));
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  /* ----- Separators ----- */
+  .v-shadcn .sc-sep-h { width: 100%; height: 1px; background: var(--border); flex-shrink: 0; }
+  .v-shadcn .sc-sep-v { width: 1px; height: 16px; background: var(--border); flex-shrink: 0; }
+
+  /* ----- Badge & Shape-Coded Status Dot (no glow halo) ----- */
+  .v-shadcn .sc-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: fit-content;
+    flex-shrink: 0;
+    border-radius: var(--radius-full);
+    border: 1px solid transparent;
+    padding: 2px 9px;
+    font-size: var(--text-xs);
+    font-weight: 500;
+    line-height: 1.3;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .v-shadcn .sc-badge-default {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  .v-shadcn .sc-badge-outline {
+    border-color: var(--border);
+    color: var(--foreground);
+    background: transparent;
+  }
+  .v-shadcn .sc-badge-offline {
+    border-color: var(--border);
+    color: var(--destructive);
+    background: var(--muted);
+  }
+  .v-shadcn .sc-badge-count {
+    min-width: 20px;
+    height: 18px;
+    padding: 0 6px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .v-shadcn .sc-cta-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 19px;
+    padding: 0 6px;
+    border-radius: var(--radius-full);
+    background: oklch(0 0 0 / 22%); /* 6.94:1 Dark, 8.69:1 Light */
+    color: var(--primary-foreground);
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .v-shadcn .sc-dot {
+    width: 6.5px;
+    height: 6.5px;
+    border-radius: var(--radius-full);
+    background: var(--status-ok);
+    flex-shrink: 0;
+  }
+  .v-shadcn .sc-dot.offline {
+    border-radius: 1.5px; /* distinct square shape + red color */
+    background: var(--destructive);
+  }
+  .v-shadcn .sc-dot.checking {
+    background: var(--muted-foreground);
+    animation: scPulse 1.2s ease-in-out infinite;
+  }
+  @keyframes scPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+
+  /* ----- Buttons (pure shadcn, zero translateY jitter inside joined ButtonGroup) ----- */
+  .v-shadcn .sc-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-shrink: 0;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: var(--radius-md);
+    border: 1px solid transparent;
+    font-family: inherit;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    user-select: none;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease, box-shadow 120ms ease, opacity 120ms ease;
+  }
+  .v-shadcn .sc-btn svg { display: block; flex-shrink: 0; pointer-events: none; }
+  .v-shadcn .sc-btn:focus-visible {
+    border-color: var(--ring);
+    box-shadow: 0 0 0 3px var(--ring-soft);
+  }
+  .v-shadcn .sc-btn:disabled { pointer-events: none; opacity: 0.48; }
+  .v-shadcn .sc-btn-default {
+    background: var(--primary);
+    color: var(--primary-foreground);
+    box-shadow: var(--shadow-xs);
+  }
+  .v-shadcn .sc-btn-default:hover { background: var(--primary-hover); }
+  .v-shadcn .sc-btn-default:active { background: var(--primary-active); }
+  .v-shadcn .sc-btn-outline {
+    background: var(--input-bg);
+    color: var(--foreground);
+    border-color: var(--input);
+    box-shadow: var(--shadow-xs);
+  }
+  .v-shadcn .sc-btn-outline:hover { background: var(--accent); color: var(--accent-foreground); }
+  .v-shadcn .sc-btn-outline:active { background: color-mix(in oklch, var(--accent) 85%, var(--foreground) 10%); }
+  .v-shadcn .sc-btn-secondary {
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+    border-color: var(--border);
+    box-shadow: var(--shadow-xs);
+  }
+  .v-shadcn .sc-btn-secondary:hover { background: var(--accent); color: var(--accent-foreground); }
+  .v-shadcn .sc-btn-ghost { background: transparent; color: var(--foreground); }
+  .v-shadcn .sc-btn-ghost:hover { background: var(--accent); color: var(--accent-foreground); }
+  .v-shadcn .sc-btn-ghost:active { background: color-mix(in oklch, var(--accent) 85%, var(--foreground) 10%); }
+  .v-shadcn .sc-btn-sm { height: 32px; padding: 0 11px; font-size: var(--text-sm); }
+  .v-shadcn .sc-btn-xs { height: 26px; padding: 0 8px; font-size: var(--text-xs); }
+  .v-shadcn .sc-label-row .sc-btn-xs { margin-right: -8px; }
+  .v-shadcn .sc-btn-icon-sm { width: 32px; height: 32px; padding: 0; color: var(--muted-foreground); }
+  .v-shadcn .sc-btn-icon-sm:hover { color: var(--foreground); }
+  .v-shadcn .sc-btn-full { width: 100%; }
+
+  /* ----- Tabs (borderless recessed bg-muted track — clean, zero triple borders) ----- */
+  .v-shadcn .sc-tabs-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: 100%;
+    height: 36px;
+    align-items: center;
+    border-radius: var(--radius-lg);
+    background: var(--muted);
+    padding: 3px;
+    gap: 2px;
+  }
+  .v-shadcn .sc-tabs-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding: 0 8px;
+    border-radius: calc(var(--radius-lg) - 3px);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted-foreground);
+    font-family: inherit;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    outline: none;
+    transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+  }
+  .v-shadcn .sc-tabs-trigger:hover:not(:disabled):not([data-state="active"]) { color: var(--foreground); }
+  .v-shadcn .sc-tabs-trigger[data-state="active"] {
+    background: var(--tab-active-bg);
+    color: var(--foreground);
+    border-color: var(--border);
+    box-shadow: var(--shadow-xs);
+    font-weight: 600;
+  }
+  .v-shadcn .sc-tabs-trigger:focus-visible {
+    border-color: var(--ring);
+    box-shadow: 0 0 0 3px var(--ring-soft);
+  }
+  .v-shadcn .sc-tabs-trigger:disabled { pointer-events: none; opacity: 0.42; }
+
+  /* ----- Input & Asymmetric Stepper ButtonGroup ----- */
+  .v-shadcn .sc-input {
+    width: 100%;
+    min-width: 0;
+    height: 36px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--input);
+    background: var(--input-bg);
+    color: var(--foreground);
+    padding: 0 10px;
+    font-family: inherit;
+    font-size: var(--text-sm);
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+    box-shadow: var(--shadow-xs);
+    outline: none;
+    color-scheme: inherit;
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+  }
+  .v-shadcn .sc-input::placeholder { color: var(--muted-foreground); }
+  .v-shadcn .sc-input:focus-visible {
+    border-color: var(--ring);
+    box-shadow: 0 0 0 3px var(--ring-soft);
+  }
+  .v-shadcn .sc-input[aria-invalid="true"] {
+    border-color: var(--destructive);
+    box-shadow: 0 0 0 3px var(--ring-destructive);
+  }
+  .v-shadcn .sc-input[type="number"] { appearance: textfield; -moz-appearance: textfield; }
+  .v-shadcn .sc-input[type="number"]::-webkit-inner-spin-button,
+  .v-shadcn .sc-input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+  .v-shadcn .sc-stepper-row {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 8px;
+    align-items: stretch;
+  }
+  .v-shadcn .sc-btn-group { display: flex; width: 100%; align-items: stretch; }
+  .v-shadcn .sc-btn-group > * { position: relative; border-radius: 0; }
+  .v-shadcn .sc-btn-group > *:not(:first-child) { margin-left: -1px; }
+  .v-shadcn .sc-btn-group > *:first-child {
+    border-top-left-radius: var(--radius-md);
+    border-bottom-left-radius: var(--radius-md);
+  }
+  .v-shadcn .sc-btn-group > *:last-child {
+    border-top-right-radius: var(--radius-md);
+    border-bottom-right-radius: var(--radius-md);
+  }
+  .v-shadcn .sc-btn-group > *:hover { z-index: 1; }
+  .v-shadcn .sc-btn-group > *:active,
+  .v-shadcn .sc-btn-group > *:focus-visible { z-index: 2; }
+  .v-shadcn .sc-btn-group .sc-btn-step { width: 32px; height: 36px; padding: 0; }
+  .v-shadcn .sc-btn-group .sc-input { flex: 1; text-align: center; font-weight: 600; padding: 0 2px; }
+
+  /* ----- Switch (non-nested label + button, WCAG >= 3.2:1 OFF track) ----- */
+  .v-shadcn .sc-switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 26px;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--foreground);
+    user-select: none;
+  }
+  .v-shadcn .sc-switch-label { cursor: pointer; }
+  .v-shadcn .sc-switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    width: 34px;
+    height: 18px;
+    padding: 0;
+    border-radius: var(--radius-full);
+    border: 1px solid transparent;
+    background: var(--switch-off);
+    box-shadow: var(--shadow-xs);
+    flex-shrink: 0;
+    cursor: pointer;
+    outline: none;
+    transition: background-color 140ms ease, box-shadow 140ms ease;
+  }
+  .v-shadcn .sc-switch[aria-checked="true"] { background: var(--primary); }
+  .v-shadcn .sc-switch:focus-visible { box-shadow: 0 0 0 3px var(--ring-soft); }
+  .v-shadcn .sc-switch:disabled { pointer-events: none; opacity: 0.45; }
+  .v-shadcn .sc-switch-thumb {
+    display: block;
+    width: 14px;
+    height: 14px;
+    border-radius: var(--radius-full);
+    background: var(--primary-foreground);
+    box-shadow: var(--shadow-xs);
+    transform: translateX(1px);
+    transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    pointer-events: none;
+  }
+  .v-shadcn .sc-switch[aria-checked="true"] .sc-switch-thumb { transform: translateX(17px); }
+
+  /* ----- Skeleton Loader (Checking state) ----- */
+  .v-shadcn .sc-skeleton-group { display: flex; flex-direction: column; gap: 10px; }
+  .v-shadcn .sc-skel {
+    border-radius: var(--radius-md);
+    background: linear-gradient(90deg, var(--muted) 25%, var(--accent) 50%, var(--muted) 75%);
+    background-size: 200% 100%;
+    animation: scShimmer 1.4s ease-in-out infinite;
+  }
+  .v-shadcn .sc-skel-h9 { height: 36px; width: 100%; }
+  .v-shadcn .sc-skel-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .v-shadcn .sc-skel-sm { height: 14px; width: 65%; border-radius: var(--radius-sm); }
+  @keyframes scShimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  /* ----- Dual-Rim Media Checkbox (clear on pure-white, dark, AND blue tiles) ----- */
+  .v-shadcn .sc-media-check {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    z-index: 6;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .ig-tile .sc-media-check { top: 2px; left: 2px; }
+  .v-shadcn .sc-media-check input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+  }
+  .v-shadcn .sc-checkbox-box {
+    width: 22px;
+    height: 22px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--media-check-border);
+    background: var(--media-check-bg);
+    box-shadow: 0 0 0 1px var(--media-check-rim), var(--shadow-sm);
+    color: var(--primary-foreground);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease, transform 100ms ease;
+  }
+  .v-shadcn .sc-checkbox-box svg {
+    width: 14px;
+    height: 14px;
+    opacity: 0;
+    transform: scale(0.75);
+    transition: opacity 100ms ease, transform 100ms ease;
+  }
+  .v-shadcn .sc-media-check:hover .sc-checkbox-box { background: var(--media-check-bg-hover); transform: scale(1.06); }
+  .v-shadcn .sc-media-check:hover input:not(:checked) + .sc-checkbox-box svg { opacity: 0.55; transform: scale(1); }
+  .v-shadcn .sc-media-check input:checked + .sc-checkbox-box {
+    background: var(--primary);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 1.5px var(--media-check-checked-rim), var(--shadow-sm);
+  }
+  .v-shadcn .sc-media-check input:checked + .sc-checkbox-box svg { opacity: 1; transform: scale(1); }
+  .v-shadcn .sc-media-check input:focus-visible + .sc-checkbox-box {
+    box-shadow: 0 0 0 2px var(--media-check-border), 0 0 0 4.5px var(--ring);
+  }
+  .ig-tile.is-checked::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 2px var(--primary);
+    pointer-events: none;
+  }
+
+  /* ----- Dialogs (lifted --card surface matching Drawer, never sunken #0A0A0A) ----- */
+  .v-shadcn .sc-dialog {
+    width: 380px;
+    max-width: 100%;
+    padding: 18px 20px;
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--card-foreground);
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .v-shadcn .sc-dialog-sm { width: 360px; }
+  .v-shadcn .sc-dialog-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .v-shadcn .sc-dialog-title-group { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .v-shadcn .sc-dialog-title {
+    margin: 0;
+    font-size: var(--text-lg);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: var(--foreground);
+  }
+  .v-shadcn .sc-dialog-desc {
+    margin: 3px 0 0;
+    font-size: var(--text-sm);
+    line-height: 1.4;
+    color: var(--muted-foreground);
+  }
+  .v-shadcn .sc-dialog-footer { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+  .v-shadcn .sc-dialog-footer.between { justify-content: space-between; }
+
+  /* ----- DropdownMenu (lifted 1 step on --popover) ----- */
+  .v-shadcn .sc-menu-wrap { position: relative; align-self: flex-start; }
+  .v-shadcn .sc-menu-trigger svg:last-child { transition: transform 140ms ease; }
+  .v-shadcn .sc-menu-trigger[aria-expanded="true"] svg:last-child { transform: rotate(180deg); }
+  .v-shadcn .sc-menu-content {
+    position: absolute;
+    top: calc(100% + 5px);
+    left: 0;
+    z-index: 30;
+    min-width: 176px;
+    max-height: 196px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 4px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--popover);
+    color: var(--popover-foreground);
+    box-shadow: var(--shadow-md);
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .v-shadcn .sc-menu-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 6px 9px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: var(--text-sm);
+    line-height: 1.3;
+    text-align: left;
+    cursor: pointer;
+    outline: none;
+  }
+  .v-shadcn .sc-menu-item:hover,
+  .v-shadcn .sc-menu-item:focus-visible { background: var(--accent); color: var(--accent-foreground); }
+  .v-shadcn .sc-menu-item[aria-checked="true"] { color: var(--muted-foreground); }
+
+  /* ----- Progress ----- */
+  .v-shadcn .sc-progress {
+    position: relative;
+    height: 8px;
+    width: 100%;
+    overflow: hidden;
+    border-radius: var(--radius-full);
+    background: var(--progress-track);
+  }
+  .v-shadcn .sc-progress-indicator {
+    height: 100%;
+    width: 100%;
+    border-radius: inherit;
+    background: var(--primary);
+    transition: transform 200ms ease;
+  }
+  .v-shadcn .sc-progress.done { background: var(--progress-track-done); }
+  .v-shadcn .sc-progress.done .sc-progress-indicator { background: var(--status-ok); }
+
+  /* ----- Alerts & Clean Borderless Dialog Notice (verbatim alert.tsx, zero muddy mauve box) ----- */
+  .v-shadcn .sc-alert {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    background: var(--muted);
+    color: var(--foreground);
+    padding: 9px 11px;
+    font-size: var(--text-sm);
+    line-height: 1.4;
+  }
+  .v-shadcn .sc-alert-left { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+  .v-shadcn .sc-alert svg { flex-shrink: 0; margin-top: 2px; color: var(--muted-foreground); }
+  .v-shadcn .sc-alert-destructive svg { color: var(--destructive); }
+  .v-shadcn .sc-notice-body {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    color: var(--muted-foreground);
+  }
+  .v-shadcn .sc-notice-body svg { flex-shrink: 0; margin-top: 2px; color: var(--destructive); }
+
+  /* ----- Field Primitives & Interactive Tag Editor ----- */
+  .v-shadcn .sc-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .v-shadcn .sc-stack { display: flex; flex-direction: column; gap: 9px; }
+  .v-shadcn .sc-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .v-shadcn .sc-label { font-size: var(--text-xs); font-weight: 600; line-height: 1.2; color: var(--foreground); }
+  .v-shadcn .sc-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .v-shadcn .sc-muted { margin: 0; font-size: var(--text-xs); line-height: 1.45; color: var(--muted-foreground); }
+  .v-shadcn .sc-error {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--text-xs);
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--destructive);
+  }
+  .v-shadcn .sc-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: var(--text-xs);
+    line-height: 1.35;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .v-shadcn .sc-meta-row strong { color: var(--foreground); font-weight: 600; }
+  .v-shadcn .sc-brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .v-shadcn .sc-icon-row { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+
+  .v-shadcn .sc-tags {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    min-height: 38px;
+    padding: 5px 8px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--input);
+    background: var(--input-bg);
+    box-shadow: var(--shadow-xs);
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+  }
+  .v-shadcn .sc-tags:focus-within { border-color: var(--ring); box-shadow: 0 0 0 3px var(--ring-soft); }
+  .v-shadcn .sc-tags[aria-invalid="true"] { border-color: var(--destructive); box-shadow: 0 0 0 3px var(--ring-destructive); }
+  .v-shadcn .sc-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 24px;
+    padding: 0 4px 0 8px;
+    border-radius: var(--radius-sm);
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+    border: 1px solid var(--border);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    line-height: 1;
+  }
+  .v-shadcn .sc-chip-rm {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--muted-foreground);
+    cursor: pointer;
+    outline: none;
+    transition: background-color 100ms ease, color 100ms ease;
+  }
+  .v-shadcn .sc-chip-rm:hover,
+  .v-shadcn .sc-chip-rm:focus-visible { background: var(--accent); color: var(--foreground); }
+  .v-shadcn .sc-tag-sep { color: var(--muted-foreground); font-size: var(--text-sm); font-family: var(--font-mono); }
+  .v-shadcn .sc-tags-empty { color: var(--muted-foreground); font-size: var(--text-xs); padding: 0 2px; }
+  .v-shadcn .sc-mono {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    line-height: 1.45;
+    color: var(--muted-foreground);
+    word-break: break-all;
+  }
+  .v-shadcn .sc-pct { font-size: var(--text-sm); font-weight: 600; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+  .v-shadcn .sc-pct.done { color: var(--status-ok); }
+  .v-shadcn .sc-done-text { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-sm); font-weight: 600; color: var(--status-ok); }
+
+  /* ----- Pull Tab & Story Action Bar (concentric 12px − 4px = 8px) ----- */
+  .v-shadcn .sc-pulltab {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 42px;
+    padding: 10px 0;
+    border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+    background: var(--card);
+    color: var(--card-foreground);
+    border: 1px solid var(--border);
+    border-right: 0;
+    box-shadow: var(--shadow-md);
+    cursor: pointer;
+    outline: none;
+    transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 120ms ease;
+  }
+  .v-shadcn .sc-pulltab:hover { transform: translateX(-3px); background: var(--accent); }
+  .v-shadcn .sc-pulltab:focus-visible { border-color: var(--ring); box-shadow: 0 0 0 3px var(--ring-soft); }
+  .v-shadcn .sc-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    max-width: 100%;
+    overflow-x: auto;
+    border-radius: calc(var(--radius-md) + 4px);
+    background: var(--card);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* Forced Colors & Reduced Motion */
+  @media (forced-colors: active) {
+    .v-shadcn .sc-card,
+    .v-shadcn .sc-dialog,
+    .v-shadcn .sc-pulltab,
+    .v-shadcn .sc-bar,
+    .v-shadcn .sc-btn,
+    .v-shadcn .sc-input,
+    .v-shadcn .sc-tags,
+    .v-shadcn .sc-alert { border: 1px solid CanvasText; }
+    .v-shadcn .sc-tabs-trigger[data-state="active"] { background: Highlight; color: HighlightText; }
+    .v-shadcn .sc-switch { border: 1px solid CanvasText; }
+    .v-shadcn .sc-switch[aria-checked="true"] { background: Highlight; border-color: Highlight; }
+    .v-shadcn .sc-media-check input:checked + .sc-checkbox-box { background: Highlight; border-color: Highlight; color: HighlightText; }
+    .v-shadcn .sc-progress-indicator { background: Highlight; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .v-shadcn *, .v-shadcn *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+  <header class="wb-topbar">
+    <div class="wb-title">
+      InstaVault UI Workbench
+      <small>Cool Slate-Graphite shadcn/ui (new-york-v4 · Blue)</small>
+    </div>
+    <div class="wb-controls">
+      <div class="wb-group" role="tablist" aria-label="Variant">
+        <button type="button" class="wb-btn active" data-variant="shadcn">shadcn/ui Blue</button>
+        <button type="button" class="wb-btn" data-variant="current">Current Repo</button>
+      </div>
+      <div class="wb-group" role="group" aria-label="View">
+        <button type="button" class="wb-btn active" data-view="all">All Components</button>
+        <button type="button" class="wb-btn" data-view="feed">Feed &amp; Drawer</button>
+      </div>
+      <div class="wb-group" role="group" aria-label="Page route">
+        <button type="button" class="wb-btn active" data-route="home">Home</button>
+        <button type="button" class="wb-btn" data-route="profile">@Profile</button>
+        <button type="button" class="wb-btn" data-route="guide">Guide</button>
+      </div>
+      <div class="wb-group" role="group" aria-label="Daemon status">
+        <button type="button" class="wb-btn active" data-daemon="connected">Online</button>
+        <button type="button" class="wb-btn" data-daemon="offline">Offline</button>
+        <button type="button" class="wb-btn" data-daemon="checking">Checking</button>
+      </div>
+      <div class="wb-group" role="group" aria-label="Theme">
+        <button type="button" class="wb-btn active" data-theme="dark">Dark</button>
+        <button type="button" class="wb-btn" data-theme="light">Light</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="wb-notes">
+    <p class="wb-note-text" id="variantDesc"></p>
+  </div>
+
+  <div class="ig-wrap">
+    <div class="ig-stage v-shadcn is-dark" id="stage"></div>
+  </div>
+  <div class="wb-toast" id="wbToast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const LOGO_LIGHT = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDEzIDI0MCIgd2lkdGg9IjEwMTMiIGhlaWdodD0iMjQwIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMzIuMDc5MjA3OTIwNzkyMDggLTMyLjA3OTIwNzkyMDc5MjA4KSBzY2FsZSgwLjU5NDA1OTQwNTk0MDU5NCkiPjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgZmlsbD0iIzFFNUZEOCIgZD0iTTE3MCA1NCBIMzQyIEExMTYgMTE2IDAgMCAxIDQ1OCAxNzAgVjM0MiBBMTE2IDExNiAwIDAgMSAzNDIgNDU4IEgxNzAgQTExNiAxMTYgMCAwIDEgNTQgMzQyIFYxNzAgQTExNiAxMTYgMCAwIDEgMTcwIDU0IFogTTE1NCAyNTYgYTEwMiAxMDIgMCAxIDAgMjA0IDAgYTEwMiAxMDIgMCAxIDAgLTIwNCAwIFogTTE5NiAyNTYgYTYwIDYwIDAgMSAwIDEyMCAwIGE2MCA2MCAwIDEgMCAtMTIwIDAgWiBNMjQ5LjI0IDI4MS4xNiBMMjQ5Ljc3IDI4MS43OSBMMjUwLjM2IDI4Mi4zNiBMMjUxLjAwIDI4Mi44NyBMMjUxLjY5IDI4My4zMyBMMjUyLjQyIDI4My43MSBMMjUzLjE4IDI4NC4wMiBMMjUzLjk2IDI4NC4yNSBMMjU0Ljc3IDI4NC40MSBMMjU1LjU5IDI4NC40OSBMMjU2LjQxIDI4NC40OSBMMjU3LjIzIDI4NC40MSBMMjU4LjA0IDI4NC4yNSBMMjU4LjgyIDI4NC4wMiBMMjU5LjU4IDI4My43MSBMMjYwLjMxIDI4My4zMyBMMjYxLjAwIDI4Mi44NyBMMjYxLjY0IDI4Mi4zNiBMMjYyLjIzIDI4MS43OSBMMjYyLjc2IDI4MS4xNiBMMjkxLjc2IDI0My4xNiBMMjkyLjIzIDI0Mi40NyBMMjkyLjYzIDI0MS43NCBMMjkyLjk2IDI0MC45NyBMMjkzLjIyIDI0MC4xOCBMMjkzLjM5IDIzOS4zNiBMMjkzLjQ4IDIzOC41MyBMMjkzLjQ5IDIzNy43MCBMMjkzLjQyIDIzNi44NyBMMjkzLjI3IDIzNi4wNSBMMjkzLjA0IDIzNS4yNSBMMjkyLjczIDIzNC40NyBMMjkyLjM1IDIzMy43MyBMMjkxLjkwIDIzMy4wMyBMMjkxLjM4IDIzMi4zOCBMMjkwLjc5IDIzMS43OCBMMjkwLjE2IDIzMS4yNCBMMjg5LjQ3IDIzMC43NyBMMjg4Ljc0IDIzMC4zNyBMMjg3Ljk3IDIzMC4wNCBMMjg3LjE4IDIyOS43OCBMMjg2LjM2IDIyOS42MSBMMjg1LjUzIDIyOS41MiBMMjg0LjcwIDIyOS41MSBMMjgzLjg3IDIyOS41OCBMMjgzLjA1IDIyOS43MyBMMjgyLjI1IDIyOS45NiBMMjgxLjQ3IDIzMC4yNyBMMjgwLjczIDIzMC42NSBMMjgwLjAzIDIzMS4xMCBMMjc5LjM4IDIzMS42MiBMMjc4Ljc4IDIzMi4yMSBMMjc4LjI0IDIzMi44NCBMMjU2LjAwIDI2MS45OSBMMjMzLjc2IDIzMi44NCBMMjMzLjIyIDIzMi4yMSBMMjMyLjYyIDIzMS42MiBMMjMxLjk3IDIzMS4xMCBMMjMxLjI3IDIzMC42NSBMMjMwLjUzIDIzMC4yNyBMMjI5Ljc1IDIyOS45NiBMMjI4Ljk1IDIyOS43MyBMMjI4LjEzIDIyOS41OCBMMjI3LjMwIDIyOS41MSBMMjI2LjQ3IDIyOS41MiBMMjI1LjY0IDIyOS42MSBMMjI0LjgyIDIyOS43OCBMMjI0LjAzIDIzMC4wNCBMMjIzLjI2IDIzMC4zNyBMMjIyLjUzIDIzMC43NyBMMjIxLjg0IDIzMS4yNCBMMjIxLjIxIDIzMS43OCBMMjIwLjYyIDIzMi4zOCBMMjIwLjEwIDIzMy4wMyBMMjE5LjY1IDIzMy43MyBMMjE5LjI3IDIzNC40NyBMMjE4Ljk2IDIzNS4yNSBMMjE4LjczIDIzNi4wNSBMMjE4LjU4IDIzNi44NyBMMjE4LjUxIDIzNy43MCBMMjE4LjUyIDIzOC41MyBMMjE4LjYxIDIzOS4zNiBMMjE4Ljc4IDI0MC4xOCBMMjE5LjA0IDI0MC45NyBMMjE5LjM3IDI0MS43NCBMMjE5Ljc3IDI0Mi40NyBMMjIwLjI0IDI0My4xNiBMMjQ5LjI0IDI4MS4xNiBaIE0zNDkgMTQwIGEyMyAyMyAwIDEgMCA0NiAwIGEyMyAyMyAwIDEgMCAtNDYgMCBaICIvPjwvZz48cGF0aCBkPSJNMzI4Ljc4NDE3OTY4NzUgNjUuODY5MTQwNjI1SDMxMi4wODQ5NjA5Mzc1VjE3NS4wSDMyOC43ODQxNzk2ODc1Wk0zNjQuMDcyMjY1NjI1IDEyNi41MTM2NzE4NzVDMzY0LjA3MjI2NTYyNSAxMTMuNTQ5ODA0Njg3NSAzNzIuMTI4OTA2MjUgMTA2LjE1MjM0Mzc1IDM4My4xMTUyMzQzNzUgMTA2LjE1MjM0Mzc1QzM5My44MDg1OTM3NSAxMDYuMTUyMzQzNzUgNDAwLjQwMDM5MDYyNSAxMTMuMTgzNTkzNzUgNDAwLjQwMDM5MDYyNSAxMjQuOTc1NTg1OTM3NVYxNzUuMEg0MTYuNTEzNjcxODc1VjEyMi45OTgwNDY4NzVDNDE2LjUxMzY3MTg3NSAxMDIuNzgzMjAzMTI1IDQwNS4zODA4NTkzNzUgOTIuMDg5ODQzNzUgMzg4LjY4MTY0MDYyNSA5Mi4wODk4NDM3NUMzNzcuMTA5Mzc1IDkyLjA4OTg0Mzc1IDM2OC41NDAwMzkwNjI1IDk3LjI5MDAzOTA2MjUgMzYzLjQxMzA4NTkzNzUgMTA4Ljg2MjMwNDY4NzVMMzYzLjMzOTg0Mzc1IDkzLjExNTIzNDM3NUgzNDcuOTU4OTg0Mzc1VjE3NS4wSDM2NC4wNzIyNjU2MjVaTTQ2My44MTM0NzY1NjI1IDE3Ni42ODQ1NzAzMTI1QzQ4My44MDg1OTM3NSAxNzYuNjg0NTcwMzEyNSA0OTcuNTc4MTI1IDE2Ni4xMzc2OTUzMTI1IDQ5Ny41NzgxMjUgMTUxLjE5NjI4OTA2MjVDNDk3LjU3ODEyNSAxMzkuODQzNzUgNDkwLjQwMDM5MDYyNSAxMzIuNTE5NTMxMjUgNDc1LjIzOTI1NzgxMjUgMTI5LjA3NzE0ODQzNzVMNDYyLjA1NTY2NDA2MjUgMTI2LjE0NzQ2MDkzNzVDNDUzLjA0Njg3NSAxMjQuMDk2Njc5Njg3NSA0NDkuMzg0NzY1NjI1IDEyMC44NzQwMjM0Mzc1IDQ0OS4zODQ3NjU2MjUgMTE1LjQ1NDEwMTU2MjVDNDQ5LjM4NDc2NTYyNSAxMDkuMzAxNzU3ODEyNSA0NTYuMTIzMDQ2ODc1IDEwNC44MzM5ODQzNzUgNDY0Ljk4NTM1MTU2MjUgMTA0LjgzMzk4NDM3NUM0NzQuNjUzMzIwMzEyNSAxMDQuODMzOTg0Mzc1IDQ3OS4yNjc1NzgxMjUgMTA5Ljk2MDkzNzUgNDgxLjM5MTYwMTU2MjUgMTE1LjY3MzgyODEyNUw0OTUuODIwMzEyNSAxMTIuNTI0NDE0MDYyNUM0OTIuMzA0Njg3NSAxMDAuMzY2MjEwOTM3NSA0ODIuNTYzNDc2NTYyNSA5Mi4wODk4NDM3NSA0NjQuODM4ODY3MTg3NSA5Mi4wODk4NDM3NUM0NDYuMzA4NTkzNzUgOTIuMDg5ODQzNzUgNDMzLjEyNSAxMDEuODMxMDU0Njg3NSA0MzMuMTI1IDExNi40Nzk0OTIxODc1QzQzMy4xMjUgMTI4LjE5ODI0MjE4NzUgNDQwLjQ0OTIxODc1IDEzNS42Njg5NDUzMTI1IDQ1NS42ODM1OTM3NSAxMzkuMTExMzI4MTI1TDQ2OS40NTMxMjUgMTQyLjI2MDc0MjE4NzVDNDc3LjIxNjc5Njg3NSAxNDQuMDE4NTU0Njg3NSA0ODAuOTUyMTQ4NDM3NSAxNDcuMzg3Njk1MzEyNSA0ODAuOTUyMTQ4NDM3NSAxNTIuNTg3ODkwNjI1QzQ4MC45NTIxNDg0Mzc1IDE1OC42NjY5OTIxODc1IDQ3NC4zNjAzNTE1NjI1IDE2My42NDc0NjA5Mzc1IDQ2My45NTk5NjA5Mzc1IDE2My42NDc0NjA5Mzc1QzQ1NC40Mzg0NzY1NjI1IDE2My42NDc0NjA5Mzc1IDQ0OC4yMTI4OTA2MjUgMTU5LjY5MjM4MjgxMjUgNDQ1Ljk0MjM4MjgxMjUgMTUxLjEyMzA0Njg3NUw0MzAuNzgxMjUgMTU0LjI3MjQ2MDkzNzVDNDMzLjcxMDkzNzUgMTY4Ljc3NDQxNDA2MjUgNDQ2LjAxNTYyNSAxNzYuNjg0NTcwMzEyNSA0NjMuODEzNDc2NTYyNSAxNzYuNjg0NTcwMzEyNVpNNTQ2LjQ4OTI1NzgxMjUgOTMuMTE1MjM0Mzc1SDUzMC4xNTYyNVY3My42MzI4MTI1SDUxNC4wNDI5Njg3NVY5My4xMTUyMzQzNzVINTAyLjEwNDQ5MjE4NzVWMTA2LjIyNTU4NTkzNzVINTE0LjA0Mjk2ODc1VjE1NC4xOTkyMTg3NUM1MTQuMDQyOTY4NzUgMTY4LjExNTIzNDM3NSA1MjIuNjEyMzA0Njg3NSAxNzYuMDk4NjMyODEyNSA1MzcuNDgwNDY4NzUgMTc2LjA5ODYzMjgxMjVDNTQxLjIxNTgyMDMxMjUgMTc2LjA5ODYzMjgxMjUgNTQ1LjMxNzM4MjgxMjUgMTc1LjU4NTkzNzUgNTQ4Ljc1OTc2NTYyNSAxNzQuNDE0MDYyNUw1NDUuOTAzMzIwMzEyNSAxNjEuNTIzNDM3NUM1NDMuOTI1NzgxMjUgMTYxLjk2Mjg5MDYyNSA1NDAuNzc2MzY3MTg3NSAxNjIuNDAyMzQzNzUgNTM5LjA5MTc5Njg3NSAxNjIuNDAyMzQzNzVDNTMyLjcxOTcyNjU2MjUgMTYyLjQwMjM0Mzc1IDUzMC4xNTYyNSAxNTkuNDcyNjU2MjUgNTMwLjE1NjI1IDE1Mi44ODA4NTkzNzVWMTA2LjIyNTU4NTkzNzVINTQ2LjQ4OTI1NzgxMjVaTTU4MS43MDQxMDE1NjI1IDE3Ni44MzEwNTQ2ODc1QzU5NC45NjA5Mzc1IDE3Ni44MzEwNTQ2ODc1IDYwMi43MjQ2MDkzNzUgMTcwLjE2NjAxNTYyNSA2MDUuODc0MDIzNDM3NSAxNjMuNzkzOTQ1MzEyNUg2MDYuNjc5Njg3NVYxNzUuMEg2MjIuMjgwMjczNDM3NVYxMjAuNjU0Mjk2ODc1QzYyMi4yODAyNzM0Mzc1IDk2Ljk5NzA3MDMxMjUgNjAzLjQ1NzAzMTI1IDkyLjA4OTg0Mzc1IDU5MC4yNzM0Mzc1IDkyLjA4OTg0Mzc1QzU3NS42OTgyNDIxODc1IDkyLjA4OTg0Mzc1IDU2MS45Mjg3MTA5Mzc1IDk3LjgwMjczNDM3NSA1NTYuMzYyMzA0Njg3NSAxMTIuNDUxMTcxODc1TDU3MS41MjM0Mzc1IDExNi40MDYyNUM1NzMuNzkzOTQ1MzEyNSAxMTAuODM5ODQzNzUgNTc5Ljc5OTgwNDY4NzUgMTA1LjIwMDE5NTMxMjUgNTkwLjQ5MzE2NDA2MjUgMTA1LjIwMDE5NTMxMjVDNjAwLjc0NzA3MDMxMjUgMTA1LjIwMDE5NTMxMjUgNjA2LjE2Njk5MjE4NzUgMTEwLjQ3MzYzMjgxMjUgNjA2LjE2Njk5MjE4NzUgMTE5LjU1NTY2NDA2MjVWMTE5Ljk5NTExNzE4NzVDNjA2LjE2Njk5MjE4NzUgMTI1Ljc4MTI1IDU5OS45NDE0MDYyNSAxMjUuNzA4MDA3ODEyNSA1ODUuNTEyNjk1MzEyNSAxMjcuMzkyNTc4MTI1QzU3MC4wNTg1OTM3NSAxMjkuMTUwMzkwNjI1IDU1NC4wMTg1NTQ2ODc1IDEzMy4yNTE5NTMxMjUgNTU0LjAxODU1NDY4NzUgMTUxLjg1NTQ2ODc1QzU1NC4wMTg1NTQ2ODc1IDE2Ny45Njg3NSA1NjYuMTAzNTE1NjI1IDE3Ni44MzEwNTQ2ODc1IDU4MS43MDQxMDE1NjI1IDE3Ni44MzEwNTQ2ODc1Wk01ODUuMjkyOTY4NzUgMTYzLjg2NzE4NzVDNTc2LjI4NDE3OTY4NzUgMTYzLjg2NzE4NzUgNTY5LjgzODg2NzE4NzUgMTU5LjgzODg2NzE4NzUgNTY5LjgzODg2NzE4NzUgMTUyLjA3NTE5NTMxMjVDNTY5LjgzODg2NzE4NzUgMTQzLjY1MjM0Mzc1IDU3Ny4zMDk1NzAzMTI1IDE0MC41NzYxNzE4NzUgNTg2LjM5MTYwMTU2MjUgMTM5LjMzMTA1NDY4NzVDNTkxLjM3MjA3MDMxMjUgMTM4LjY3MTg3NSA2MDMuODIzMjQyMTg3NSAxMzcuMzUzNTE1NjI1IDYwNi4yNDAyMzQzNzUgMTM1LjAwOTc2NTYyNVYxNDUuNDgzMzk4NDM3NUM2MDYuMjQwMjM0Mzc1IDE1NS4wNzgxMjUgNTk4LjQwMzMyMDMxMjUgMTYzLjg2NzE4NzUgNTg1LjI5Mjk2ODc1IDE2My44NjcxODc1WiIgZmlsbD0iIzBCMUY0RCIvPjxwYXRoIGQ9Ik02NzAuMzEyNSAxNzUuMEg3MDQuODgyODEyNUw3NDEuMzU3NDIxODc1IDY1Ljg2OTE0MDYyNUg3MTIuNjQ2NDg0Mzc1TDY5OC4wNzEyODkwNjI1IDExMy41NDk4MDQ2ODc1QzY5NC40MDkxNzk2ODc1IDEyNi4wMDA5NzY1NjI1IDY5MS4xMTMyODEyNSAxMzkuMjU3ODEyNSA2ODcuNzQ0MTQwNjI1IDE1My44MzMwMDc4MTI1QzY4NC4yMjg1MTU2MjUgMTM5LjMzMTA1NDY4NzUgNjgwLjc4NjEzMjgxMjUgMTI1LjkyNzczNDM3NSA2NzcuMDUwNzgxMjUgMTEzLjU0OTgwNDY4NzVMNjYxLjg4OTY0ODQzNzUgNjUuODY5MTQwNjI1SDYzMi44MTI1Wk03NzIuMzk3NDYwOTM3NSAxNzYuNDY0ODQzNzVDNzgzLjc1IDE3Ni40NjQ4NDM3NSA3OTEuNjYwMTU2MjUgMTcxLjkyMzgyODEyNSA3OTYuMTI3OTI5Njg3NSAxNjMuNTAwOTc2NTYyNUg3OTYuNzg3MTA5Mzc1VjE3NS4wSDgyMC44MTA1NDY4NzVWMTE5LjQwOTE3OTY4NzVDODIwLjgxMDU0Njg3NSAxMDEuODMxMDU0Njg3NSA4MDQuNzcwNTA3ODEyNSA5Mi4wODk4NDM3NSA3ODQuNDA5MTc5Njg3NSA5Mi4wODk4NDM3NUM3NjMuOTAxMzY3MTg3NSA5Mi4wODk4NDM3NSA3NTEuMDEwNzQyMTg3NSAxMDEuNjg0NTcwMzEyNSA3NDcuNzg4MDg1OTM3NSAxMTUuNjczODI4MTI1TDc3MC45MzI2MTcxODc1IDExOC42NzY3NTc4MTI1Qzc3Mi4zMjQyMTg3NSAxMTMuNTQ5ODA0Njg3NSA3NzcuMDg0OTYwOTM3NSAxMTAuMjUzOTA2MjUgNzg0LjE4OTQ1MzEyNSAxMTAuMjUzOTA2MjVDNzkxLjE0NzQ2MDkzNzUgMTEwLjI1MzkwNjI1IDc5NS4zMjIyNjU2MjUgMTEzLjQ3NjU2MjUgNzk1LjMyMjI2NTYyNSAxMTkuMTE2MjEwOTM3NVYxMTkuNDA5MTc5Njg3NUM3OTUuMzIyMjY1NjI1IDEyNC40NjI4OTA2MjUgNzg5Ljc1NTg1OTM3NSAxMjUuNDg4MjgxMjUgNzc1LjkxMzA4NTkzNzUgMTI2LjY2MDE1NjI1Qzc1OS4zNjAzNTE1NjI1IDEyOC4wNTE3NTc4MTI1IDc0NS40NDQzMzU5Mzc1IDEzNC4xMzA4NTkzNzUgNzQ1LjQ0NDMzNTkzNzUgMTUyLjI5NDkyMTg3NUM3NDUuNDQ0MzM1OTM3NSAxNjguNDgxNDQ1MzEyNSA3NTYuNjUwMzkwNjI1IDE3Ni40NjQ4NDM3NSA3NzIuMzk3NDYwOTM3NSAxNzYuNDY0ODQzNzVaTTc4MC4xNjExMzI4MTI1IDE1OS41NDU4OTg0Mzc1Qzc3NC4wMDg3ODkwNjI1IDE1OS41NDU4OTg0Mzc1IDc2OS42MTQyNTc4MTI1IDE1Ni42MTYyMTA5Mzc1IDc2OS42MTQyNTc4MTI1IDE1MS4xMjMwNDY4NzVDNzY5LjYxNDI1NzgxMjUgMTQ1LjcwMzEyNSA3NzMuODYyMzA0Njg3NSAxNDIuNDgwNDY4NzUgNzgxLjQwNjI1IDE0MS4zODE4MzU5Mzc1Qzc4Ni4xNjY5OTIxODc1IDE0MC42NDk0MTQwNjI1IDc5Mi42MTIzMDQ2ODc1IDEzOS41NTA3ODEyNSA3OTUuNTQxOTkyMTg3NSAxMzguMDEyNjk1MzEyNVYxNDUuODQ5NjA5Mzc1Qzc5NS41NDE5OTIxODc1IDE1My45MDYyNSA3ODguNzMwNDY4NzUgMTU5LjU0NTg5ODQzNzUgNzgwLjE2MTEzMjgxMjUgMTU5LjU0NTg5ODQzNzVaTTg2Mi4zOTc0NjA5Mzc1IDE3Ni4wMjUzOTA2MjVDODc1LjU4MTA1NDY4NzUgMTc2LjAyNTM5MDYyNSA4ODMuNjM3Njk1MzEyNSAxNjguNzAxMTcxODc1IDg4OC4wMzIyMjY1NjI1IDE1Ny4yNzUzOTA2MjVMODg4LjM5ODQzNzUgMTc1LjBIOTEyLjQyMTg3NVY5My4xMTUyMzQzNzVIODg2Ljg2MDM1MTU2MjVWMTM5Ljg0Mzc1Qzg4Ni44NjAzNTE1NjI1IDE0OS4zNjUyMzQzNzUgODgxLjIyMDcwMzEyNSAxNTUuMDA0ODgyODEyNSA4NzIuODcxMDkzNzUgMTU1LjAwNDg4MjgxMjVDODY0LjUyMTQ4NDM3NSAxNTUuMDA0ODgyODEyNSA4NTkuNTQxMDE1NjI1IDE0OS41MTE3MTg3NSA4NTkuNTQxMDE1NjI1IDE0MC4yODMyMDMxMjVWOTMuMTE1MjM0Mzc1SDgzMy45Nzk0OTIxODc1VjE0NS4yNjM2NzE4NzVDODMzLjk3OTQ5MjE4NzUgMTYzLjc5Mzk0NTMxMjUgODQ1LjE4NTU0Njg3NSAxNzYuMDI1MzkwNjI1IDg2Mi4zOTc0NjA5Mzc1IDE3Ni4wMjUzOTA2MjVaTTk1MS4wNzkxMDE1NjI1IDY1Ljg2OTE0MDYyNUg5MjUuNTE3NTc4MTI1VjE3NS4wSDk1MS4wNzkxMDE1NjI1Wk0xMDA4LjQxMzA4NTkzNzUgOTMuMTE1MjM0Mzc1SDk5My42OTE0MDYyNVY3My42MzI4MTI1SDk2OC4xMjk4ODI4MTI1VjkzLjExNTIzNDM3NUg5NTcuMjkwMDM5MDYyNVYxMTIuMDg0OTYwOTM3NUg5NjguMTI5ODgyODEyNVYxNTIuMjIxNjc5Njg3NUM5NjguMTI5ODgyODEyNSAxNjcuODIyMjY1NjI1IDk3Ny4yODUxNTYyNSAxNzYuMTcxODc1IDk5NC42NDM1NTQ2ODc1IDE3Ni4xNzE4NzVDOTk5LjQ3NzUzOTA2MjUgMTc2LjE3MTg3NSAxMDA0Ljg5NzQ2MDkzNzUgMTc1LjY1OTE3OTY4NzUgMTAxMC42MTAzNTE1NjI1IDE3NC4wNDc4NTE1NjI1TDEwMDcuMzE0NDUzMTI1IDE1NS40NDQzMzU5Mzc1QzEwMDUuOTIyODUxNTYyNSAxNTUuODEwNTQ2ODc1IDEwMDEuOTY3NzczNDM3NSAxNTYuMzIzMjQyMTg3NSAxMDAwLjIwOTk2MDkzNzUgMTU2LjMyMzI0MjE4NzVDOTk1LjU5NTcwMzEyNSAxNTYuMzIzMjQyMTg3NSA5OTMuNjkxNDA2MjUgMTU0LjI3MjQ2MDkzNzUgOTkzLjY5MTQwNjI1IDE0OS45NTExNzE4NzVWMTEyLjA4NDk2MDkzNzVIMTAwOC40MTMwODU5Mzc1WiIgZmlsbD0iIzFFNUZEOCIvPjwvc3ZnPg==";
+  const LOGO_DARK = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDEzIDI0MCIgd2lkdGg9IjEwMTMiIGhlaWdodD0iMjQwIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMzIuMDc5MjA3OTIwNzkyMDggLTMyLjA3OTIwNzkyMDc5MjA4KSBzY2FsZSgwLjU5NDA1OTQwNTk0MDU5NCkiPjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgZmlsbD0iI0ZGRkZGRiIgZD0iTTE3MCA1NCBIMzQyIEExMTYgMTE2IDAgMCAxIDQ1OCAxNzAgVjM0MiBBMTE2IDExNiAwIDAgMSAzNDIgNDU4IEgxNzAgQTExNiAxMTYgMCAwIDEgNTQgMzQyIFYxNzAgQTExNiAxMTYgMCAwIDEgMTcwIDU0IFogTTE1NCAyNTYgYTEwMiAxMDIgMCAxIDAgMjA0IDAgYTEwMiAxMDIgMCAxIDAgLTIwNCAwIFogTTE5NiAyNTYgYTYwIDYwIDAgMSAwIDEyMCAwIGE2MCA2MCAwIDEgMCAtMTIwIDAgWiBNMjQ5LjI0IDI4MS4xNiBMMjQ5Ljc3IDI4MS43OSBMMjUwLjM2IDI4Mi4zNiBMMjUxLjAwIDI4Mi44NyBMMjUxLjY5IDI4My4zMyBMMjUyLjQyIDI4My43MSBMMjUzLjE4IDI4NC4wMiBMMjUzLjk2IDI4NC4yNSBMMjU0Ljc3IDI4NC40MSBMMjU1LjU5IDI4NC40OSBMMjU2LjQxIDI4NC40OSBMMjU3LjIzIDI4NC40MSBMMjU4LjA0IDI4NC4yNSBMMjU4LjgyIDI4NC4wMiBMMjU5LjU4IDI4My43MSBMMjYwLjMxIDI4My4zMyBMMjYxLjAwIDI4Mi44NyBMMjYxLjY0IDI4Mi4zNiBMMjYyLjIzIDI4MS43OSBMMjYyLjc2IDI4MS4xNiBMMjkxLjc2IDI0My4xNiBMMjkyLjIzIDI0Mi40NyBMMjkyLjYzIDI0MS43NCBMMjkyLjk2IDI0MC45NyBMMjkzLjIyIDI0MC4xOCBMMjkzLjM5IDIzOS4zNiBMMjkzLjQ4IDIzOC41MyBMMjkzLjQ5IDIzNy43MCBMMjkzLjQyIDIzNi44NyBMMjkzLjI3IDIzNi4wNSBMMjkzLjA0IDIzNS4yNSBMMjkyLjczIDIzNC40NyBMMjkyLjM1IDIzMy43MyBMMjkxLjkwIDIzMy4wMyBMMjkxLjM4IDIzMi4zOCBMMjkwLjc5IDIzMS43OCBMMjkwLjE2IDIzMS4yNCBMMjg5LjQ3IDIzMC43NyBMMjg4Ljc0IDIzMC4zNyBMMjg3Ljk3IDIzMC4wNCBMMjg3LjE4IDIyOS43OCBMMjg2LjM2IDIyOS42MSBMMjg1LjUzIDIyOS41MiBMMjg0LjcwIDIyOS41MSBMMjgzLjg3IDIyOS41OCBMMjgzLjA1IDIyOS43MyBMMjgyLjI1IDIyOS45NiBMMjgxLjQ3IDIzMC4yNyBMMjgwLjczIDIzMC42NSBMMjgwLjAzIDIzMS4xMCBMMjc5LjM4IDIzMS42MiBMMjc4Ljc4IDIzMi4yMSBMMjc4LjI0IDIzMi44NCBMMjU2LjAwIDI2MS45OSBMMjMzLjc2IDIzMi44NCBMMjMzLjIyIDIzMi4yMSBMMjMyLjYyIDIzMS42MiBMMjMxLjk3IDIzMS4xMCBMMjMxLjI3IDIzMC42NSBMMjMwLjUzIDIzMC4yNyBMMjI5Ljc1IDIyOS45NiBMMjI4Ljk1IDIyOS43MyBMMjI4LjEzIDIyOS41OCBMMjI3LjMwIDIyOS41MSBMMjI2LjQ3IDIyOS41MiBMMjI1LjY0IDIyOS42MSBMMjI0LjgyIDIyOS43OCBMMjI0LjAzIDIzMC4wNCBMMjIzLjI2IDIzMC4zNyBMMjIyLjUzIDIzMC43NyBMMjIxLjg0IDIzMS4yNCBMMjIxLjIxIDIzMS43OCBMMjIwLjYyIDIzMi4zOCBMMjIwLjEwIDIzMy4wMyBMMjE5LjY1IDIzMy43MyBMMjE5LjI3IDIzNC40NyBMMjE4Ljk2IDIzNS4yNSBMMjE4LjczIDIzNi4wNSBMMjE4LjU4IDIzNi44NyBMMjE4LjUxIDIzNy43MCBMMjE4LjUyIDIzOC41MyBMMjE4LjYxIDIzOS4zNiBMMjE4Ljc4IDI0MC4xOCBMMjE5LjA0IDI0MC45NyBMMjE5LjM3IDI0MS43NCBMMjE5Ljc3IDI0Mi40NyBMMjIwLjI0IDI0My4xNiBMMjQ5LjI0IDI4MS4xNiBaIE0zNDkgMTQwIGEyMyAyMyAwIDEgMCA0NiAwIGEyMyAyMyAwIDEgMCAtNDYgMCBaICIvPjwvZz48cGF0aCBkPSJNMzI4Ljc4NDE3OTY4NzUgNjUuODY5MTQwNjI1SDMxMi4wODQ5NjA5Mzc1VjE3NS4wSDMyOC43ODQxNzk2ODc1Wk0zNjQuMDcyMjY1NjI1IDEyNi41MTM2NzE4NzVDMzY0LjA3MjI2NTYyNSAxMTMuNTQ5ODA0Njg3NSAzNzIuMTI4OTA2MjUgMTA2LjE1MjM0Mzc1IDM4My4xMTUyMzQzNzUgMTA2LjE1MjM0Mzc1QzM5My44MDg1OTM3NSAxMDYuMTUyMzQzNzUgNDAwLjQwMDM5MDYyNSAxMTMuMTgzNTkzNzUgNDAwLjQwMDM5MDYyNSAxMjQuOTc1NTg1OTM3NVYxNzUuMEg0MTYuNTEzNjcxODc1VjEyMi45OTgwNDY4NzVDNDE2LjUxMzY3MTg3NSAxMDIuNzgzMjAzMTI1IDQwNS4zODA4NTkzNzUgOTIuMDg5ODQzNzUgMzg4LjY4MTY0MDYyNSA5Mi4wODk4NDM3NUMzNzcuMTA5Mzc1IDkyLjA4OTg0Mzc1IDM2OC41NDAwMzkwNjI1IDk3LjI5MDAzOTA2MjUgMzYzLjQxMzA4NTkzNzUgMTA4Ljg2MjMwNDY4NzVMMzYzLjMzOTg0Mzc1IDkzLjExNTIzNDM3NUgzNDcuOTU4OTg0Mzc1VjE3NS4wSDM2NC4wNzIyNjU2MjVaTTQ2My44MTM0NzY1NjI1IDE3Ni42ODQ1NzAzMTI1QzQ4My44MDg1OTM3NSAxNzYuNjg0NTcwMzEyNSA0OTcuNTc4MTI1IDE2Ni4xMzc2OTUzMTI1IDQ5Ny41NzgxMjUgMTUxLjE5NjI4OTA2MjVDNDk3LjU3ODEyNSAxMzkuODQzNzUgNDkwLjQwMDM5MDYyNSAxMzIuNTE5NTMxMjUgNDc1LjIzOTI1NzgxMjUgMTI5LjA3NzE0ODQzNzVMNDYyLjA1NTY2NDA2MjUgMTI2LjE0NzQ2MDkzNzVDNDUzLjA0Njg3NSAxMjQuMDk2Njc5Njg3NSA0NDkuMzg0NzY1NjI1IDEyMC44NzQwMjM0Mzc1IDQ0OS4zODQ3NjU2MjUgMTE1LjQ1NDEwMTU2MjVDNDQ5LjM4NDc2NTYyNSAxMDkuMzAxNzU3ODEyNSA0NTYuMTIzMDQ2ODc1IDEwNC44MzM5ODQzNzUgNDY0Ljk4NTM1MTU2MjUgMTA0LjgzMzk4NDM3NUM0NzQuNjUzMzIwMzEyNSAxMDQuODMzOTg0Mzc1IDQ3OS4yNjc1NzgxMjUgMTA5Ljk2MDkzNzUgNDgxLjM5MTYwMTU2MjUgMTE1LjY3MzgyODEyNUw0OTUuODIwMzEyNSAxMTIuNTI0NDE0MDYyNUM0OTIuMzA0Njg3NSAxMDAuMzY2MjEwOTM3NSA0ODIuNTYzNDc2NTYyNSA5Mi4wODk4NDM3NSA0NjQuODM4ODY3MTg3NSA5Mi4wODk4NDM3NUM0NDYuMzA4NTkzNzUgOTIuMDg5ODQzNzUgNDMzLjEyNSAxMDEuODMxMDU0Njg3NSA0MzMuMTI1IDExNi40Nzk0OTIxODc1QzQzMy4xMjUgMTI4LjE5ODI0MjE4NzUgNDQwLjQ0OTIxODc1IDEzNS42Njg5NDUzMTI1IDQ1NS42ODM1OTM3NSAxMzkuMTExMzI4MTI1TDQ2OS40NTMxMjUgMTQyLjI2MDc0MjE4NzVDNDc3LjIxNjc5Njg3NSAxNDQuMDE4NTU0Njg3NSA0ODAuOTUyMTQ4NDM3NSAxNDcuMzg3Njk1MzEyNSA0ODAuOTUyMTQ4NDM3NSAxNTIuNTg3ODkwNjI1QzQ4MC45NTIxNDg0Mzc1IDE1OC42NjY5OTIxODc1IDQ3NC4zNjAzNTE1NjI1IDE2My42NDc0NjA5Mzc1IDQ2My45NTk5NjA5Mzc1IDE2My42NDc0NjA5Mzc1QzQ1NC40Mzg0NzY1NjI1IDE2My42NDc0NjA5Mzc1IDQ0OC4yMTI4OTA2MjUgMTU5LjY5MjM4MjgxMjUgNDQ1Ljk0MjM4MjgxMjUgMTUxLjEyMzA0Njg3NUw0MzAuNzgxMjUgMTU0LjI3MjQ2MDkzNzVDNDMzLjcxMDkzNzUgMTY4Ljc3NDQxNDA2MjUgNDQ2LjAxNTYyNSAxNzYuNjg0NTcwMzEyNSA0NjMuODEzNDc2NTYyNSAxNzYuNjg0NTcwMzEyNVpNNTQ2LjQ4OTI1NzgxMjUgOTMuMTE1MjM0Mzc1SDUzMC4xNTYyNVY3My42MzI4MTI1SDUxNC4wNDI5Njg3NVY5My4xMTUyMzQzNzVINTAyLjEwNDQ5MjE4NzVWMTA2LjIyNTU4NTkzNzVINTE0LjA0Mjk2ODc1VjE1NC4xOTkyMTg3NUM1MTQuMDQyOTY4NzUgMTY4LjExNTIzNDM3NSA1MjIuNjEyMzA0Njg3NSAxNzYuMDk4NjMyODEyNSA1MzcuNDgwNDY4NzUgMTc2LjA5ODYzMjgxMjVDNTQxLjIxNTgyMDMxMjUgMTc2LjA5ODYzMjgxMjUgNTQ1LjMxNzM4MjgxMjUgMTc1LjU4NTkzNzUgNTQ4Ljc1OTc2NTYyNSAxNzQuNDE0MDYyNUw1NDUuOTAzMzIwMzEyNSAxNjEuNTIzNDM3NUM1NDMuOTI1NzgxMjUgMTYxLjk2Mjg5MDYyNSA1NDAuNzc2MzY3MTg3NSAxNjIuNDAyMzQzNzUgNTM5LjA5MTc5Njg3NSAxNjIuNDAyMzQzNzVDNTMyLjcxOTcyNjU2MjUgMTYyLjQwMjM0Mzc1IDUzMC4xNTYyNSAxNTkuNDcyNjU2MjUgNTMwLjE1NjI1IDE1Mi44ODA4NTkzNzVWMTA2LjIyNTU4NTkzNzVINTQ2LjQ4OTI1NzgxMjVaTTU4MS43MDQxMDE1NjI1IDE3Ni44MzEwNTQ2ODc1QzU5NC45NjA5Mzc1IDE3Ni44MzEwNTQ2ODc1IDYwMi43MjQ2MDkzNzUgMTcwLjE2NjAxNTYyNSA2MDUuODc0MDIzNDM3NSAxNjMuNzkzOTQ1MzEyNUg2MDYuNjc5Njg3NVYxNzUuMEg2MjIuMjgwMjczNDM3NVYxMjAuNjU0Mjk2ODc1QzYyMi4yODAyNzM0Mzc1IDk2Ljk5NzA3MDMxMjUgNjAzLjQ1NzAzMTI1IDkyLjA4OTg0Mzc1IDU5MC4yNzM0Mzc1IDkyLjA4OTg0Mzc1QzU3NS42OTgyNDIxODc1IDkyLjA4OTg0Mzc1IDU2MS45Mjg3MTA5Mzc1IDk3LjgwMjczNDM3NSA1NTYuMzYyMzA0Njg3NSAxMTIuNDUxMTcxODc1TDU3MS41MjM0Mzc1IDExNi40MDYyNUM1NzMuNzkzOTQ1MzEyNSAxMTAuODM5ODQzNzUgNTc5Ljc5OTgwNDY4NzUgMTA1LjIwMDE5NTMxMjUgNTkwLjQ5MzE2NDA2MjUgMTA1LjIwMDE5NTMxMjVDNjAwLjc0NzA3MDMxMjUgMTA1LjIwMDE5NTMxMjUgNjA2LjE2Njk5MjE4NzUgMTEwLjQ3MzYzMjgxMjUgNjA2LjE2Njk5MjE4NzUgMTE5LjU1NTY2NDA2MjVWMTE5Ljk5NTExNzE4NzVDNjA2LjE2Njk5MjE4NzUgMTI1Ljc4MTI1IDU5OS45NDE0MDYyNSAxMjUuNzA4MDA3ODEyNSA1ODUuNTEyNjk1MzEyNSAxMjcuMzkyNTc4MTI1QzU3MC4wNTg1OTM3NSAxMjkuMTUwMzkwNjI1IDU1NC4wMTg1NTQ2ODc1IDEzMy4yNTE5NTMxMjUgNTU0LjAxODU1NDY4NzUgMTUxLjg1NTQ2ODc1QzU1NC4wMTg1NTQ2ODc1IDE2Ny45Njg3NSA1NjYuMTAzNTE1NjI1IDE3Ni44MzEwNTQ2ODc1IDU4MS43MDQxMDE1NjI1IDE3Ni44MzEwNTQ2ODc1Wk01ODUuMjkyOTY4NzUgMTYzLjg2NzE4NzVDNTc2LjI4NDE3OTY4NzUgMTYzLjg2NzE4NzUgNTY5LjgzODg2NzE4NzUgMTU5LjgzODg2NzE4NzUgNTY5LjgzODg2NzE4NzUgMTUyLjA3NTE5NTMxMjVDNTY5LjgzODg2NzE4NzUgMTQzLjY1MjM0Mzc1IDU3Ny4zMDk1NzAzMTI1IDE0MC41NzYxNzE4NzUgNTg2LjM5MTYwMTU2MjUgMTM5LjMzMTA1NDY4NzVDNTkxLjM3MjA3MDMxMjUgMTM4LjY3MTg3NSA2MDMuODIzMjQyMTg3NSAxMzcuMzUzNTE1NjI1IDYwNi4yNDAyMzQzNzUgMTM1LjAwOTc2NTYyNVYxNDUuNDgzMzk4NDM3NUM2MDYuMjQwMjM0Mzc1IDE1NS4wNzgxMjUgNTk4LjQwMzMyMDMxMjUgMTYzLjg2NzE4NzUgNTg1LjI5Mjk2ODc1IDE2My44NjcxODc1WiIgZmlsbD0iI0ZGRkZGRiIvPjxwYXRoIGQ9Ik02NzAuMzEyNSAxNzUuMEg3MDQuODgyODEyNUw3NDEuMzU3NDIxODc1IDY1Ljg2OTE0MDYyNUg3MTIuNjQ2NDg0Mzc1TDY5OC4wNzEyODkwNjI1IDExMy41NDk4MDQ2ODc1QzY5NC40MDkxNzk2ODc1IDEyNi4wMDA5NzY1NjI1IDY5MS4xMTMyODEyNSAxMzkuMjU3ODEyNSA2ODcuNzQ0MTQwNjI1IDE1My44MzMwMDc4MTI1QzY4NC4yMjg1MTU2MjUgMTM5LjMzMTA1NDY4NzUgNjgwLjc4NjEzMjgxMjUgMTI1LjkyNzczNDM3NSA2NzcuMDUwNzgxMjUgMTEzLjU0OTgwNDY4NzVMNjYxLjg4OTY0ODQzNzUgNjUuODY5MTQwNjI1SDYzMi44MTI1Wk03NzIuMzk3NDYwOTM3NSAxNzYuNDY0ODQzNzVDNzgzLjc1IDE3Ni40NjQ4NDM3NSA3OTEuNjYwMTU2MjUgMTcxLjkyMzgyODEyNSA3OTYuMTI3OTI5Njg3NSAxNjMuNTAwOTc2NTYyNUg3OTYuNzg3MTA5Mzc1VjE3NS4wSDgyMC44MTA1NDY4NzVWMTE5LjQwOTE3OTY4NzVDODIwLjgxMDU0Njg3NSAxMDEuODMxMDU0Njg3NSA4MDQuNzcwNTA3ODEyNSA5Mi4wODk4NDM3NSA3ODQuNDA5MTc5Njg3NSA5Mi4wODk4NDM3NUM3NjMuOTAxMzY3MTg3NSA5Mi4wODk4NDM3NSA3NTEuMDEwNzQyMTg3NSAxMDEuNjg0NTcwMzEyNSA3NDcuNzg4MDg1OTM3NSAxMTUuNjczODI4MTI1TDc3MC45MzI2MTcxODc1IDExOC42NzY3NTc4MTI1Qzc3Mi4zMjQyMTg3NSAxMTMuNTQ5ODA0Njg3NSA3NzcuMDg0OTYwOTM3NSAxMTAuMjUzOTA2MjUgNzg0LjE4OTQ1MzEyNSAxMTAuMjUzOTA2MjVDNzkxLjE0NzQ2MDkzNzUgMTEwLjI1MzkwNjI1IDc5NS4zMjIyNjU2MjUgMTEzLjQ3NjU2MjUgNzk1LjMyMjI2NTYyNSAxMTkuMTE2MjEwOTM3NVYxMTkuNDA5MTc5Njg3NUM3OTUuMzIyMjY1NjI1IDEyNC40NjI4OTA2MjUgNzg5Ljc1NTg1OTM3NSAxMjUuNDg4MjgxMjUgNzc1LjkxMzA4NTkzNzUgMTI2LjY2MDE1NjI1Qzc1OS4zNjAzNTE1NjI1IDEyOC4wNTE3NTc4MTI1IDc0NS40NDQzMzU5Mzc1IDEzNC4xMzA4NTkzNzUgNzQ1LjQ0NDMzNTkzNzUgMTUyLjI5NDkyMTg3NUM3NDUuNDQ0MzM1OTM3NSAxNjguNDgxNDQ1MzEyNSA3NTYuNjUwMzkwNjI1IDE3Ni40NjQ4NDM3NSA3NzIuMzk3NDYwOTM3NSAxNzYuNDY0ODQzNzVaTTc4MC4xNjExMzI4MTI1IDE1OS41NDU4OTg0Mzc1Qzc3NC4wMDg3ODkwNjI1IDE1OS41NDU4OTg0Mzc1IDc2OS42MTQyNTc4MTI1IDE1Ni42MTYyMTA5Mzc1IDc2OS42MTQyNTc4MTI1IDE1MS4xMjMwNDY4NzVDNzY5LjYxNDI1NzgxMjUgMTQ1LjcwMzEyNSA3NzMuODYyMzA0Njg3NSAxNDIuNDgwNDY4NzUgNzgxLjQwNjI1IDE0MS4zODE4MzU5Mzc1Qzc4Ni4xNjY5OTIxODc1IDE0MC42NDk0MTQwNjI1IDc5Mi42MTIzMDQ2ODc1IDEzOS41NTA3ODEyNSA3OTUuNTQxOTkyMTg3NSAxMzguMDEyNjk1MzEyNVYxNDUuODQ5NjA5Mzc1Qzc5NS41NDE5OTIxODc1IDE1My45MDYyNSA3ODguNzMwNDY4NzUgMTU5LjU0NTg5ODQzNzUgNzgwLjE2MTEzMjgxMjUgMTU5LjU0NTg5ODQzNzVaTTg2Mi4zOTc0NjA5Mzc1IDE3Ni4wMjUzOTA2MjVDODc1LjU4MTA1NDY4NzUgMTc2LjAyNTM5MDYyNSA4ODMuNjM3Njk1MzEyNSAxNjguNzAxMTcxODc1IDg4OC4wMzIyMjY1NjI1IDE1Ny4yNzUzOTA2MjVMODg4LjM5ODQzNzUgMTc1LjBIOTEyLjQyMTg3NVY5My4xMTUyMzQzNzVIODg2Ljg2MDM1MTU2MjVWMTM5Ljg0Mzc1Qzg4Ni44NjAzNTE1NjI1IDE0OS4zNjUyMzQzNzUgODgxLjIyMDcwMzEyNSAxNTUuMDA0ODgyODEyNSA4NzIuODcxMDkzNzUgMTU1LjAwNDg4MjgxMjVDODY0LjUyMTQ4NDM3NSAxNTUuMDA0ODgyODEyNSA4NTkuNTQxMDE1NjI1IDE0OS41MTE3MTg3NSA4NTkuNTQxMDE1NjI1IDE0MC4yODMyMDMxMjVWOTMuMTE1MjM0Mzc1SDgzMy45Nzk0OTIxODc1VjE0NS4yNjM2NzE4NzVDODMzLjk3OTQ5MjE4NzUgMTYzLjc5Mzk0NTMxMjUgODQ1LjE4NTU0Njg3NSAxNzYuMDI1MzkwNjI1IDg2Mi4zOTc0NjA5Mzc1IDE3Ni4wMjUzOTA2MjVaTTk1MS4wNzkxMDE1NjI1IDY1Ljg2OTE0MDYyNUg5MjUuNTE3NTc4MTI1VjE3NS4wSDk1MS4wNzkxMDE1NjI1Wk0xMDA4LjQxMzA4NTkzNzUgOTMuMTE1MjM0Mzc1SDk5My42OTE0MDYyNVY3My42MzI4MTI1SDk2OC4xMjk4ODI4MTI1VjkzLjExNTIzNDM3NUg5NTcuMjkwMDM5MDYyNVYxMTIuMDg0OTYwOTM3NUg5NjguMTI5ODgyODEyNVYxNTIuMjIxNjc5Njg3NUM5NjguMTI5ODgyODEyNSAxNjcuODIyMjY1NjI1IDk3Ny4yODUxNTYyNSAxNzYuMTcxODc1IDk5NC42NDM1NTQ2ODc1IDE3Ni4xNzE4NzVDOTk5LjQ3NzUzOTA2MjUgMTc2LjE3MTg3NSAxMDA0Ljg5NzQ2MDkzNzUgMTc1LjY1OTE3OTY4NzUgMTAxMC42MTAzNTE1NjI1IDE3NC4wNDc4NTE1NjI1TDEwMDcuMzE0NDUzMTI1IDE1NS40NDQzMzU5Mzc1QzEwMDUuOTIyODUxNTYyNSAxNTUuODEwNTQ2ODc1IDEwMDEuOTY3NzczNDM3NSAxNTYuMzIzMjQyMTg3NSAxMDAwLjIwOTk2MDkzNzUgMTU2LjMyMzI0MjE4NzVDOTk1LjU5NTcwMzEyNSAxNTYuMzIzMjQyMTg3NSA5OTMuNjkxNDA2MjUgMTU0LjI3MjQ2MDkzNzUgOTkzLjY5MTQwNjI1IDE0OS45NTExNzE4NzVWMTEyLjA4NDk2MDkzNzVIMTAwOC40MTMwODU5Mzc1WiIgZmlsbD0iIzhEQjRGRiIvPjwvc3ZnPg==";
+
+  const MARK_LIGHT_SVG = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='54 54 404 404' width='22' height='22'><path fill-rule='evenodd' fill='#1D4ED8' d='M170 54 H342 A116 116 0 0 1 458 170 V342 A116 116 0 0 1 342 458 H170 A116 116 0 0 1 54 342 V170 A116 116 0 0 1 170 54 Z M154 256 a102 102 0 1 0 204 0 a102 102 0 1 0 -204 0 Z M196 256 a60 60 0 1 0 120 0 a60 60 0 1 0 -120 0 Z M249.24 281.16 L249.77 281.79 L250.36 282.36 L251.00 282.87 L251.69 283.33 L252.42 283.71 L253.18 284.02 L253.96 284.25 L254.77 284.41 L255.59 284.49 L256.41 284.49 L257.23 284.41 L258.04 284.25 L258.82 284.02 L259.58 283.71 L260.31 283.33 L261.00 282.87 L261.64 282.36 L262.23 281.79 L262.76 281.16 L291.76 243.16 L292.23 242.47 L292.63 241.74 L292.96 240.97 L293.22 240.18 L293.39 239.36 L293.48 238.53 L293.49 237.70 L293.42 236.87 L293.27 236.05 L293.04 235.25 L292.73 234.47 L292.35 233.73 L291.90 233.03 L291.38 232.38 L290.79 231.78 L290.16 231.24 L289.47 230.77 L288.74 230.37 L287.97 230.04 L287.18 229.78 L286.36 229.61 L285.53 229.52 L284.70 229.51 L283.87 229.58 L283.05 229.73 L282.25 229.96 L281.47 230.27 L280.73 230.65 L280.03 231.10 L279.38 231.62 L278.78 232.21 L278.24 232.84 L256.00 261.99 L233.76 232.84 L233.22 232.21 L232.62 231.62 L231.97 231.10 L231.27 230.65 L230.53 230.27 L229.75 229.96 L228.95 229.73 L228.13 229.58 L227.30 229.51 L226.47 229.52 L225.64 229.61 L224.82 229.78 L224.03 230.04 L223.26 230.37 L222.53 230.77 L221.84 231.24 L221.21 231.78 L220.62 232.38 L220.10 233.03 L219.65 233.73 L219.27 234.47 L218.96 235.25 L218.73 236.05 L218.58 236.87 L218.51 237.70 L218.52 238.53 L218.61 239.36 L218.78 240.18 L219.04 240.97 L219.37 241.74 L219.77 242.47 L220.24 243.16 L249.24 281.16 Z M349 140 a23 23 0 1 0 46 0 a23 23 0 1 0 -46 0 Z'/></svg>";
+  const MARK_DARK_SVG = MARK_LIGHT_SVG.replace("fill='#1D4ED8'", "fill='#FAFAFA'");
+  const MARK_BLUE_B64 = 'data:image/svg+xml;base64,' + btoa(MARK_LIGHT_SVG);
+  const MARK_DARK_B64 = 'data:image/svg+xml;base64,' + btoa(MARK_DARK_SVG);
+
+  // Uniform Lucide stroke-width="2" icon set
+  const CHECK_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+  const CHECK_CIRCLE_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>';
+  const MINUS_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg>';
+  const PLUS_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>';
+  const SETTINGS_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const CHEV_R = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
+  const CHEV_D = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  const X_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+  const X_SM_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+  const DL_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+  const IMAGE_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>';
+  const USERS_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
+  const RESET_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>';
+  const EXT_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>';
+  const INFO_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>';
+  const ALERT_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>';
+  const MUTE_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+  const HEART_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+  const MSG_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>';
+  const SEND_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>';
+  const PLAY_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+  const STACK_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="7" y="3" width="14" height="14" rx="2"/><path d="M3 9v10a2 2 0 0 0 2 2h10"/></svg>';
+  const DOTS_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
+
+  const FIELD_EXAMPLES = {
+    username: 'john_doe',
+    id: '1234567890',
+    timestamp: '1735129200',
+    datestamp: '2026-12-25',
+    quality: '1080p',
+  };
+  const ALL_FIELDS = ['username', 'id', 'timestamp', 'datestamp', 'quality'];
+  const DEFAULT_TEMPLATE = ['username', 'id'];
+
+  const state = {
+    variant: 'shadcn',
+    view: 'all',
+    route: 'home',
+    daemon: 'connected',
+    theme: 'dark',
+    mode: 'mark',
+    selected: new Set(['p1']),
+    firstN: 20,
+    fromN: 1,
+    toN: 120,
+    fromDate: '2026-11-25',
+    toDate: '2026-12-25',
+    thumb: true,
+    settingsThumb: true,
+    templateTokens: [...DEFAULT_TEMPLATE],
+    savedTemplateTokens: [...DEFAULT_TEMPLATE],
+    menuOpen: false,
+    clampedNote: '',
+  };
+
+  const DESCRIPTIONS = {
+    shadcn: '<strong>Merged Cool Slate-Graphite shadcn/ui (new-york-v4 · Blue)</strong> — Unified <code>Save</code> vocabulary, asymmetric <code>112px</code> stepper row, live Range/Date validation, interactive token editor with dirty tracking, Checking skeleton, Offline <code>Retry</code>, shape-coded status dot, roving tab keys, focus restoration, dual-rim checkboxes, and clean borderless dialogs (zero muddy red box, zero broken CSS comments, zero stepper shift).',
+    current: '<strong>Current Repo</strong> — Verbatim baseline CSS &amp; DOM from <code>extension/css/style.css</code> + <code>app.js</code>.',
+  };
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('wbToast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function statusInfo() {
+    if (state.daemon === 'offline') return { label: 'Offline', cls: 'offline', badgeCls: 'sc-badge-offline' };
+    if (state.daemon === 'checking') return { label: 'Checking…', cls: 'checking', badgeCls: 'sc-badge-outline' };
+    return { label: 'Connected', cls: '', badgeCls: 'sc-badge-outline' };
+  }
+
+  function routeMeta() {
+    if (state.route === 'profile') return '@jahn.beauty';
+    if (state.route === 'guide') return 'Guide';
+    return 'Home feed';
+  }
+
+  function formatShortDate(iso) {
+    const parts = (iso || '').split('-').map(Number);
+    if (parts.length !== 3 || parts.some(Number.isNaN)) return iso;
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return months[(parts[1] - 1) % 12] + ' ' + parts[2];
+  }
+
+  function isRangeInvalid() {
+    return !Number.isFinite(state.fromN) || !Number.isFinite(state.toN) || state.fromN < 1 || state.toN < state.fromN;
+  }
+
+  function isDateInvalid() {
+    return !state.fromDate || !state.toDate || state.fromDate > state.toDate;
+  }
+
+  function isDefaultTemplate() {
+    return state.templateTokens.length === DEFAULT_TEMPLATE.length &&
+      state.templateTokens.every((t, i) => t === DEFAULT_TEMPLATE[i]);
+  }
+
+  function isSettingsDirty() {
+    if (state.settingsThumb !== state.thumb) return true;
+    if (state.templateTokens.length !== state.savedTemplateTokens.length) return true;
+    return state.templateTokens.some((t, i) => t !== state.savedTemplateTokens[i]);
+  }
+
+  function applyBrandVars(el) {
+    const logo = state.theme === 'dark' ? LOGO_DARK : LOGO_LIGHT;
+    const mark = state.theme === 'dark' ? MARK_DARK_B64 : MARK_BLUE_B64;
+    el.style.setProperty('--sc-logo-url', "url('" + logo + "')");
+    el.style.setProperty('--sc-mark-url', "url('" + mark + "')");
+  }
+
+  function renderShadcnDrawer() {
+    const n = state.selected.size;
+    const st = statusInfo();
+    const isHome = state.route === 'home';
+    const isGuide = state.route === 'guide';
+    const isOffline = state.daemon === 'offline';
+    const isChecking = state.daemon === 'checking';
+    const rangeDisabled = isHome || isGuide;
+    const dateDisabled = isHome || isGuide;
+    const activeMode = isGuide ? 'none' : ((state.mode === 'amount' && rangeDisabled) || (state.mode === 'date' && dateDisabled)) ? 'mark' : state.mode;
+
+    const rangeErr = activeMode === 'amount' && isRangeInvalid();
+    const dateErr = activeMode === 'date' && isDateInvalid();
+    const saveDisabled = isGuide || isOffline || isChecking || rangeErr || dateErr || (activeMode === 'mark' && n === 0);
+
+    let footerRight = 'Unavailable';
+    let ctaLabel = 'Save';
+    let ctaCount = '';
+    if (!isGuide) {
+      if (isOffline) {
+        footerRight = 'App offline';
+        ctaLabel = 'Save';
+      } else if (isChecking) {
+        footerRight = 'Connecting…';
+        ctaLabel = 'Checking…';
+      } else if (activeMode === 'amount') {
+        const count = rangeErr ? 0 : (state.toN - state.fromN + 1);
+        footerRight = rangeErr ? 'Invalid range' : `Posts ${state.fromN}–${state.toN}`;
+        ctaLabel = 'Save range';
+        if (count > 0) ctaCount = String(count);
+      } else if (activeMode === 'date') {
+        footerRight = dateErr ? 'Invalid dates' : `${formatShortDate(state.fromDate)} – ${formatShortDate(state.toDate)}`;
+        ctaLabel = 'Save by date';
+      } else {
+        footerRight = n === 0 ? 'None selected' : `${n} selected`;
+        ctaLabel = n > 0 ? 'Save selected' : 'Save';
+        if (n > 0) ctaCount = String(n);
+      }
+    }
+
+    let bodyHtml = '';
+    if (isChecking) {
+      bodyHtml = `
+        <div class="sc-skeleton-group" aria-busy="true" aria-label="Checking InstaVault connection">
+          <div class="sc-skel sc-skel-h9"></div>
+          <div class="sc-skel-row"><div class="sc-skel sc-skel-h9"></div><div class="sc-skel sc-skel-h9"></div></div>
+          <div class="sc-skel sc-skel-h9"></div>
+          <div class="sc-skel sc-skel-sm"></div>
+        </div>`;
+    } else if (isGuide) {
+      bodyHtml = `
+        <div class="sc-alert" role="status">
+          <div class="sc-alert-left">${INFO_SVG}<span>Saving isn’t supported on Guides. Open a profile or feed post to save media.</span></div>
+        </div>`;
+    } else {
+      let panelHtml = '';
+      if (activeMode === 'amount') {
+        panelHtml = `
+          <div id="scPanelAmount" role="tabpanel" aria-labelledby="scTabAmount" class="sc-stack">
+            <div class="sc-grid-2">
+              <div class="sc-field">
+                <label class="sc-label" for="scFromN">From</label>
+                <input id="scFromN" class="sc-input" type="number" inputmode="numeric" min="1" value="${state.fromN}" aria-invalid="${rangeErr}" ${rangeErr ? 'aria-describedby="scRangeErr"' : ''} />
+              </div>
+              <div class="sc-field">
+                <label class="sc-label" for="scToN">To</label>
+                <input id="scToN" class="sc-input" type="number" inputmode="numeric" min="1" value="${state.toN}" aria-invalid="${rangeErr}" ${rangeErr ? 'aria-describedby="scRangeErr"' : ''} />
+              </div>
+            </div>
+            ${rangeErr
+              ? `<p id="scRangeErr" class="sc-error" role="alert">${ALERT_SVG}“To” must be greater than or equal to “From”.</p>`
+              : `<p class="sc-muted">Duplicates and already-saved posts are skipped automatically.</p>`}
+          </div>`;
+      } else if (activeMode === 'date') {
+        panelHtml = `
+          <div id="scPanelDate" role="tabpanel" aria-labelledby="scTabDate" class="sc-stack">
+            <div class="sc-grid-2">
+              <div class="sc-field">
+                <label class="sc-label" for="scFromD">From</label>
+                <input id="scFromD" class="sc-input" type="date" value="${state.fromDate}" aria-invalid="${dateErr}" ${dateErr ? 'aria-describedby="scDateErr"' : ''} />
+              </div>
+              <div class="sc-field">
+                <label class="sc-label" for="scToD">To</label>
+                <input id="scToD" class="sc-input" type="date" value="${state.toDate}" aria-invalid="${dateErr}" ${dateErr ? 'aria-describedby="scDateErr"' : ''} />
+              </div>
+            </div>
+            ${dateErr ? `<p id="scDateErr" class="sc-error" role="alert">${ALERT_SVG}End date must be on or after start date.</p>` : ''}
+          </div>`;
+      } else {
+        panelHtml = `
+          <div id="scPanelMark" role="tabpanel" aria-labelledby="scTabMark" class="sc-stack">
+            <div class="sc-grid-2">
+              <button type="button" class="sc-btn sc-btn-outline" data-act="all" data-fk="act-all">Select all</button>
+              <button type="button" class="sc-btn sc-btn-outline" data-act="clear" data-fk="act-clear"${n === 0 ? ' disabled' : ''}>Clear</button>
+            </div>
+            <div class="sc-stepper-row">
+              <div class="sc-btn-group" role="group" aria-label="Post count">
+                <button type="button" class="sc-btn sc-btn-outline sc-btn-step" data-step="-1" aria-label="Decrease count"${state.firstN <= 1 ? ' disabled' : ''}>${MINUS_SVG}</button>
+                <input id="scNum" class="sc-input" type="number" inputmode="numeric" min="1" max="500" value="${state.firstN}" aria-label="First posts count" />
+                <button type="button" class="sc-btn sc-btn-outline sc-btn-step" data-step="1" aria-label="Increase count"${state.firstN >= 500 ? ' disabled' : ''}>${PLUS_SVG}</button>
+              </div>
+              <button type="button" class="sc-btn sc-btn-secondary" data-act="first" data-fk="act-first">Select first ${state.firstN}</button>
+            </div>
+            <p class="sc-muted">${state.clampedNote ? state.clampedNote : (isHome ? 'Shift+Click for range · Range &amp; Date on profiles' : 'Shift+Click selects a range of posts')}</p>
+          </div>`;
+      }
+
+      bodyHtml = `
+        ${isOffline ? `<div class="sc-alert sc-alert-destructive" role="alert"><div class="sc-alert-left">${ALERT_SVG}<span>InstaVault app is offline.</span></div><button type="button" class="sc-btn sc-btn-outline sc-btn-xs" data-retry="1">Retry</button></div>` : ''}
+        <div class="sc-tabs-list" role="tablist" aria-label="Save mode">
+          <button type="button" id="scTabMark" class="sc-tabs-trigger" role="tab" aria-controls="scPanelMark" data-state="${activeMode === 'mark' ? 'active' : 'inactive'}" aria-selected="${activeMode === 'mark'}" tabindex="${activeMode === 'mark' ? '0' : '-1'}" data-mode="mark" data-fk="tab-mark">Select</button>
+          <button type="button" id="scTabAmount" class="sc-tabs-trigger" role="tab" aria-controls="scPanelAmount" data-state="${activeMode === 'amount' ? 'active' : 'inactive'}" aria-selected="${activeMode === 'amount'}" tabindex="${activeMode === 'amount' ? '0' : '-1'}" data-mode="amount" data-fk="tab-amount"${rangeDisabled ? ' disabled title="Available on profile pages"' : ''}>Range</button>
+          <button type="button" id="scTabDate" class="sc-tabs-trigger" role="tab" aria-controls="scPanelDate" data-state="${activeMode === 'date' ? 'active' : 'inactive'}" aria-selected="${activeMode === 'date'}" tabindex="${activeMode === 'date' ? '0' : '-1'}" data-mode="date" data-fk="tab-date"${dateDisabled ? ' disabled title="Available on profile pages"' : ''}>Date</button>
+        </div>
+        ${panelHtml}
+        <div class="sc-sep-h" role="separator"></div>
+        <div class="sc-switch-row">
+          <span class="sc-switch-label" id="scDrawerThumbLbl" data-toggle-for="scDrawerThumb">Save video thumbnail</span>
+          <button type="button" id="scDrawerThumb" class="sc-switch" data-thumb="1" data-fk="drawer-thumb" role="switch" aria-checked="${state.thumb}" aria-labelledby="scDrawerThumbLbl"><span class="sc-switch-thumb"></span></button>
+        </div>`;
+    }
+
+    return `
+      <section class="sc-card" data-slot="card" aria-label="InstaVault controls">
+        <div class="sc-card-header" data-slot="card-header">
+          <div class="sc-brand">
+            <span class="sc-logo" role="img" aria-label="InstaVault"></span>
+            <span class="sc-badge ${st.badgeCls}" role="status"><span class="sc-dot ${st.cls}" aria-hidden="true"></span>${st.label}</span>
+          </div>
+          <div class="sc-icon-row">
+            <button type="button" class="sc-btn sc-btn-ghost sc-btn-icon-sm" data-toast="Opened Settings" aria-label="Settings">${SETTINGS_SVG}</button>
+            <button type="button" class="sc-btn sc-btn-ghost sc-btn-icon-sm" data-toast="Collapsed drawer" aria-label="Collapse drawer">${CHEV_R}</button>
+          </div>
+        </div>
+        <div class="sc-card-content" data-slot="card-content">
+          ${bodyHtml}
+        </div>
+        <div class="sc-card-footer" data-slot="card-footer">
+          <div class="sc-meta-row">
+            <strong>${routeMeta()}</strong>
+            <span>${footerRight}</span>
+          </div>
+          <button type="button" class="sc-btn sc-btn-default sc-btn-full" data-toast="Queued save to InstaVault"${saveDisabled ? ' disabled' : ''}>
+            ${isChecking ? '' : DL_SVG}<span>${ctaLabel}</span>${ctaCount ? `<span class="sc-cta-pill">${ctaCount}</span>` : ''}
+          </button>
+        </div>
+      </section>`;
+  }
+
+  function renderShadcnSettings() {
+    const isEmpty = state.templateTokens.length === 0;
+    const dirty = isSettingsDirty();
+    const isDef = isDefaultTemplate();
+    const previewPath = isEmpty ? '' : state.templateTokens.map(t => FIELD_EXAMPLES[t] || t).join('/');
+
+    return `
+      <section class="sc-dialog" role="dialog" aria-modal="true" aria-labelledby="scSettingsTitle">
+        <div class="sc-dialog-header">
+          <div>
+            <h2 id="scSettingsTitle" class="sc-dialog-title">Settings</h2>
+            <p class="sc-dialog-desc">File naming and thumbnail defaults.</p>
+          </div>
+          <button type="button" class="sc-btn sc-btn-ghost sc-btn-icon-sm" data-toast="Closed Settings" aria-label="Close settings">${X_SVG}</button>
+        </div>
+        <div class="sc-switch-row">
+          <span class="sc-switch-label" id="scSettingsThumbLbl" data-toggle-for="scSettingsThumb">Save video thumbnail</span>
+          <button type="button" id="scSettingsThumb" class="sc-switch" data-sthumb="1" data-fk="settings-thumb" role="switch" aria-checked="${state.settingsThumb}" aria-labelledby="scSettingsThumbLbl"><span class="sc-switch-thumb"></span></button>
+        </div>
+        <div class="sc-sep-h" role="separator"></div>
+        <div class="sc-stack">
+          <div class="sc-label-row">
+            <span id="scTemplateLbl" class="sc-label">File naming template</span>
+            <button type="button" class="sc-btn sc-btn-ghost sc-btn-xs" data-reset="1" data-fk="tpl-reset"${isDef ? ' disabled' : ''}>${RESET_SVG}Reset</button>
+          </div>
+          <div class="sc-tags" role="group" aria-labelledby="scTemplateLbl" aria-invalid="${isEmpty}" ${isEmpty ? 'aria-describedby="scTplErr"' : ''}>
+            ${isEmpty
+              ? '<span class="sc-tags-empty">No fields — add one below</span>'
+              : state.templateTokens.map((tok, i) => `
+                  ${i > 0 ? '<span class="sc-tag-sep" aria-hidden="true">/</span>' : ''}
+                  <span class="sc-chip">${tok}<button type="button" class="sc-chip-rm" data-rm-tok="${i}" aria-label="Remove ${tok}">${X_SM_SVG}</button></span>`).join('')}
+          </div>
+          ${isEmpty ? `<p id="scTplErr" class="sc-error" role="alert">${ALERT_SVG}Add at least one naming field.</p>` : ''}
+          <div class="sc-menu-wrap">
+            <button type="button" class="sc-btn sc-btn-outline sc-btn-sm sc-menu-trigger" data-menu="1" data-fk="tpl-menu" aria-haspopup="menu" aria-expanded="${state.menuOpen}">${PLUS_SVG}Add field${CHEV_D}</button>
+            ${state.menuOpen ? `<div class="sc-menu-content" role="menu">
+              ${ALL_FIELDS.map(f => {
+                const exists = state.templateTokens.includes(f);
+                return `<button type="button" class="sc-menu-item" role="menuitemcheckbox" aria-checked="${exists}" data-add-tok="${f}"><span>${f}</span>${exists ? CHECK_SVG : ''}</button>`;
+              }).join('')}
+            </div>` : ''}
+          </div>
+          ${!isEmpty ? `<span class="sc-mono">Preview: ${previewPath}.mp4</span>` : ''}
+          <p class="sc-muted">Folder structure is configured in Storage settings. Duplicates are skipped.</p>
+        </div>
+        <div class="sc-dialog-footer">
+          <button type="button" class="sc-btn sc-btn-outline" data-settings-cancel="1"${!dirty ? ' disabled' : ''}>Cancel</button>
+          <button type="button" class="sc-btn sc-btn-default" data-settings-save="1"${isEmpty || !dirty ? ' disabled' : ''}>Save changes</button>
+        </div>
+        <div class="sc-sep-h" role="separator"></div>
+        <button type="button" class="sc-btn sc-btn-ghost sc-btn-sm sc-btn-full" data-toast="Opened Storage settings">Open storage settings${EXT_SVG}</button>
+      </section>`;
+  }
+
+  function renderShadcnDialogs() {
+    return `
+      <div class="comp-stack">
+        <section class="sc-dialog sc-dialog-sm" role="dialog" aria-modal="true" aria-labelledby="scDlgSavingTitle">
+          <div class="sc-dialog-header">
+            <div class="sc-dialog-title-group"><span class="sc-mark" aria-hidden="true"></span><h2 id="scDlgSavingTitle" class="sc-dialog-title">Saving to InstaVault</h2></div>
+            <span class="sc-pct">62%</span>
+          </div>
+          <p class="sc-muted">18 of 29 items · reel_20261225.mp4</p>
+          <div class="sc-progress" role="progressbar" aria-label="Save progress" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100"><div class="sc-progress-indicator" style="transform:translateX(-38%)"></div></div>
+          <div class="sc-dialog-footer between">
+            <span class="sc-muted">Saved locally</span>
+            <button type="button" class="sc-btn sc-btn-outline sc-btn-sm" data-toast="Canceled save">Cancel</button>
+          </div>
+        </section>
+
+        <section class="sc-dialog sc-dialog-sm" role="dialog" aria-modal="true" aria-labelledby="scDlgDoneTitle">
+          <div class="sc-dialog-header">
+            <div class="sc-dialog-title-group"><span class="sc-mark" aria-hidden="true"></span><h2 id="scDlgDoneTitle" class="sc-dialog-title">Saved 29 items</h2></div>
+            <span class="sc-pct done">100%</span>
+          </div>
+          <span class="sc-done-text">${CHECK_CIRCLE_SVG}All items saved · 3 duplicates skipped</span>
+          <div class="sc-progress done" role="progressbar" aria-label="Save complete" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"><div class="sc-progress-indicator" style="transform:translateX(0%)"></div></div>
+          <div class="sc-dialog-footer between">
+            <span class="sc-muted">Saved locally</span>
+            <button type="button" class="sc-btn sc-btn-default sc-btn-sm" data-toast="Closed dialog">Done</button>
+          </div>
+        </section>
+
+        <section class="sc-dialog sc-dialog-sm" role="dialog" aria-modal="true" aria-labelledby="scDlgOffTitle">
+          <div class="sc-dialog-header">
+            <div class="sc-dialog-title-group"><span class="sc-mark" aria-hidden="true"></span><h2 id="scDlgOffTitle" class="sc-dialog-title">InstaVault Offline</h2></div>
+          </div>
+          <div class="sc-notice-body" role="alert">${ALERT_SVG}<span>Start the InstaVault desktop app, then retry.</span></div>
+          <div class="sc-dialog-footer">
+            <button type="button" class="sc-btn sc-btn-outline sc-btn-sm" data-toast="Closed dialog">Close</button>
+            <button type="button" class="sc-btn sc-btn-default sc-btn-sm" data-retry="1">Retry</button>
+          </div>
+        </section>
+      </div>`;
+  }
+
+  function renderShadcnBarsAndTab() {
+    const st = statusInfo();
+    const n = state.selected.size;
+    return `
+      <div class="comp-stack">
+        <div class="comp-row">
+          <div class="edge-frame" aria-label="Right viewport edge preview">
+            <button type="button" class="sc-pulltab" data-toast="Opened InstaVault drawer" aria-label="Open InstaVault · ${st.label}${n > 0 ? ` · ${n} selected` : ''}">
+              <span class="sc-mark" aria-hidden="true"></span>
+              <span class="sc-dot ${st.cls}" aria-hidden="true"></span>
+              ${n > 0 ? `<span class="sc-badge sc-badge-default sc-badge-count">${n}</span>` : ''}
+            </button>
+          </div>
+          <div class="sc-bar" role="group" aria-label="Story actions">
+            <button type="button" class="sc-btn sc-btn-default sc-btn-sm" data-toast="Saving current slide">${DL_SVG}Save slide</button>
+            <span class="sc-sep-v" aria-hidden="true"></span>
+            <button type="button" class="sc-btn sc-btn-ghost sc-btn-sm" data-toast="Saving this story">${IMAGE_SVG}Save story</button>
+            <button type="button" class="sc-btn sc-btn-ghost sc-btn-sm" data-toast="Saving all followed stories">${USERS_SVG}All stories</button>
+          </div>
+        </div>
+        <div>
+          <button type="button" class="sc-btn sc-btn-default" data-toast="Saving this post">${DL_SVG}Save post</button>
+        </div>
+      </div>`;
+  }
+
+  function renderCurrentBaseline() {
+    return `
+      <div class="comp-grid">
+        <div class="comp-cell">
+          <div class="comp-label">Current Repo Drawer</div>
+          <div class="mdfi-new-menu-div-base iv-edge-drawer iv-open" style="position:relative">
+            <div class="mdfi-haeder">
+              <div class="iv-drawer-brand">
+                <span class="mdfi-header-logo" role="img" aria-label="InstaVault"></span>
+                <span class="iv-daemon-chip"><span class="iv-daemon-dot"></span><span class="iv-daemon-label">Connected</span></span>
+              </div>
+              <div class="iv-drawer-header-actions">
+                <button type="button" class="mdfi-header-settings">${SETTINGS_SVG}</button>
+                <button type="button" class="iv-drawer-close">${CHEV_R}</button>
+              </div>
+            </div>
+            <div class="iv-drawer-body">
+              <div class="iv-seg-tabs"><button type="button" class="iv-seg-tab active" aria-selected="true">Select</button><button type="button" class="iv-seg-tab" disabled>Range</button><button type="button" class="iv-seg-tab" disabled>Date</button></div>
+              <div class="iv-power-select">
+                <div class="iv-ps-row"><button type="button" class="iv-ps-btn">Select all</button><button type="button" class="iv-ps-btn">Clear</button></div>
+                <div class="iv-ps-row iv-ps-range"><label class="iv-ps-lbl">First</label><input type="number" class="iv-ps-num" value="20" /><button type="button" class="iv-ps-btn iv-ps-apply">Apply</button></div>
+                <div class="iv-ps-hint">Shift+Click selects a range of posts</div>
+              </div>
+              <label class="iv-toggle-row"><span>Save video thumbnail</span><button type="button" class="iv-switch" role="switch" aria-checked="true"></button></label>
+              <div class="iv-route-hint">Range and Date are available on profile and explore pages.</div>
+            </div>
+            <div class="iv-drawer-footer"><div class="iv-drawer-meta"><span class="iv-route-pill">Home feed</span><span class="iv-sel-count">0 selected</span></div><button type="button" class="mdfi-btn-download" disabled>Download</button></div>
+          </div>
+        </div>
+        <div class="comp-cell">
+          <div class="comp-label">Current Repo Settings</div>
+          <div class="mdfi-settings-menu-base" style="position:relative">
+            <div class="mdfi-settings-title"><h2 class="iv-settings-heading">Settings</h2><button type="button" class="iv-settings-close">×</button></div>
+            <div class="options">
+              <label class="dw-thumb"><span class="mdfi-checkbox-container-settings"><input type="checkbox" checked /><span class="mdfi-checkbox-checkmark"></span></span><span class="title">Save video thumbnail</span></label>
+              <div class="file"><div class="mdfi-delim"></div><div class="mdfi-settings-field-head"><span class="title">File naming template</span><button type="button" class="restore">${RESET_SVG}<span class="text">Reset to default</span></button></div><div class="input-view"><span class="wrap"><tag>username</tag>/<tag>id</tag></span></div><div class="dropdown"><button type="button" class="iv-dropdown-trigger"><span>Add field</span></button></div><span class="sample">Example: john_doe/1234567890</span></div>
+            </div>
+            <div class="mdfi-settings-control"><button type="button" class="cancel">Cancel</button><button type="button" class="save">Save</button></div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function renderCheckbox(id, label) {
+    const chk = state.selected.has(id) ? 'checked' : '';
+    if (state.variant === 'current') {
+      return '<label class="mdfi-checkbox-container"><input type="checkbox" data-cb="' + id + '" aria-label="' + label + '" class="mdfi-mark-checkbox-base" ' + chk + ' /><span class="mdfi-checkbox-checkmark"></span></label>';
+    }
+    return '<label class="sc-media-check"><input type="checkbox" data-cb="' + id + '" data-fk="cb-' + id + '" aria-label="' + label + '" ' + chk + ' /><span class="sc-checkbox-box">' + CHECK_SVG + '</span></label>';
+  }
+
+  function renderFeedView() {
+    const isCurrent = state.variant === 'current';
+    const feedCb = renderCheckbox('p1', 'Select post by thechillguyedit');
+    const drawer = state.variant === 'shadcn' ? renderShadcnDrawer() : renderCurrentBaseline();
+    return `
+      <div class="ig-feed-layout">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="ig-post ${isCurrent ? 'ig-post-with-follow' : ''}">
+            <article style="position:relative">
+              <div class="ig-post-head" style="position:relative">
+                ${isCurrent ? feedCb : ''}
+                <div class="ig-post-user">
+                  <div class="ig-avatar"><div class="ig-avatar-inner"></div></div>
+                  <div><div class="ig-username">thechillguyedit · 21h</div><div class="ig-sub">Suggested for you</div></div>
+                </div>
+                <div class="ig-post-actions-right">
+                  <button type="button" class="ig-follow-btn">Follow</button>
+                  <span class="ig-dots">${DOTS_SVG}</span>
+                </div>
+              </div>
+              <div class="ig-media">
+                ${!isCurrent ? feedCb : ''}
+                <span class="ig-media-badge">${MUTE_SVG}</span>
+              </div>
+              <div class="ig-post-foot">
+                <div class="ig-post-foot-icons">
+                  <span class="ig-stat">${HEART_SVG}1,829</span>
+                  <span class="ig-stat">${MSG_SVG}581</span>
+                  <span class="ig-stat">${SEND_SVG}904</span>
+                </div>
+              </div>
+            </article>
+          </div>
+          <div>
+            <div class="ig-grid-head">Profile grid — dual-rim checkbox contrast across dark, white &amp; blue tiles</div>
+            <div class="ig-grid">
+              <div class="ig-tile t1 ${state.selected.has('p2') ? 'is-checked' : ''}">${renderCheckbox('p2', 'Select profile video 1')}<span class="ig-tile-tag">${PLAY_SVG}</span></div>
+              <div class="ig-tile t2 ${state.selected.has('p3') ? 'is-checked' : ''}">${renderCheckbox('p3', 'Select profile carousel 2')}<span class="ig-tile-tag">${STACK_SVG}</span></div>
+              <div class="ig-tile t3 ${state.selected.has('p4') ? 'is-checked' : ''}">${renderCheckbox('p4', 'Select profile photo 3')}</div>
+            </div>
+          </div>
+        </div>
+        <div class="drawer-slot">${drawer}</div>
+      </div>`;
+  }
+
+  function renderAllView() {
+    if (state.variant === 'current') return renderCurrentBaseline();
+    return `
+      <div class="comp-grid">
+        <div class="comp-cell">
+          <div class="comp-label">Drawer · Tabs · Stepper · Switch · Offline &amp; Skeleton</div>
+          ${renderShadcnDrawer()}
+        </div>
+        <div class="comp-cell">
+          <div class="comp-label">Settings Dialog · Interactive Token Editor · DropdownMenu</div>
+          ${renderShadcnSettings()}
+        </div>
+        <div class="comp-cell">
+          <div class="comp-label">Status Dialogs · Progress · Complete · Offline Recovery</div>
+          ${renderShadcnDialogs()}
+        </div>
+        <div class="comp-cell">
+          <div class="comp-label">Pull Tab (Live Count &amp; Shape Dot) · Story Bar · Post CTA</div>
+          ${renderShadcnBarsAndTab()}
+        </div>
+      </div>`;
+  }
+
+  function render(restoreFocusKey) {
+    const stage = document.getElementById('stage');
+    const cls = state.variant === 'shadcn' ? 'v-shadcn' : 'v-current';
+    stage.className = 'ig-stage ' + cls + (state.theme === 'dark' ? ' is-dark' : ' is-light');
+    applyBrandVars(stage);
+    document.body.classList.toggle('wb-light', state.theme === 'light');
+    document.getElementById('variantDesc').innerHTML = DESCRIPTIONS[state.variant];
+
+    stage.innerHTML = `
+      <aside class="ig-rail" aria-hidden="true">
+        <div class="ig-rail-dot"></div>
+        <div class="ig-rail-dot"></div>
+        <div class="ig-rail-dot"></div>
+        <div class="ig-rail-dot"></div>
+        <div class="ig-rail-dot"></div>
+        <div class="ig-rail-dot round"></div>
+      </aside>
+      <main class="ig-main">
+        ${state.view === 'feed' ? renderFeedView() : renderAllView()}
+        <div class="ig-messages-pill">${SEND_SVG}Messages</div>
+      </main>`;
+
+    stage.querySelectorAll('[data-cb]').forEach((el) => {
+      el.addEventListener('change', () => {
+        state.clampedNote = '';
+        if (el.checked) state.selected.add(el.dataset.cb);
+        else state.selected.delete(el.dataset.cb);
+        render(el.dataset.fk);
+      });
+    });
+
+    const tabs = Array.from(stage.querySelectorAll('[data-mode]'));
+    tabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.disabled) return;
+        state.mode = btn.dataset.mode;
+        state.clampedNote = '';
+        render(btn.dataset.fk);
+      });
+      btn.addEventListener('keydown', (ev) => {
+        const enabled = tabs.filter(t => !t.disabled);
+        const idx = enabled.indexOf(btn);
+        if (idx === -1) return;
+        let next = null;
+        if (ev.key === 'ArrowRight') next = enabled[(idx + 1) % enabled.length];
+        else if (ev.key === 'ArrowLeft') next = enabled[(idx - 1 + enabled.length) % enabled.length];
+        else if (ev.key === 'Home') next = enabled[0];
+        else if (ev.key === 'End') next = enabled[enabled.length - 1];
+        if (next) {
+          ev.preventDefault();
+          state.mode = next.dataset.mode;
+          render(next.dataset.fk);
+        }
+      });
+    });
+
+    const fromNEl = stage.querySelector('#scFromN');
+    const toNEl = stage.querySelector('#scToN');
+    if (fromNEl) fromNEl.addEventListener('change', () => { state.fromN = parseInt(fromNEl.value, 10); render(); });
+    if (toNEl) toNEl.addEventListener('change', () => { state.toN = parseInt(toNEl.value, 10); render(); });
+
+    const fromDEl = stage.querySelector('#scFromD');
+    const toDEl = stage.querySelector('#scToD');
+    if (fromDEl) fromDEl.addEventListener('change', () => { state.fromDate = fromDEl.value; render(); });
+    if (toDEl) toDEl.addEventListener('change', () => { state.toDate = toDEl.value; render(); });
+
+    // In-place ButtonGroup stepper update — preserves :active, :hover, and keyboard focus
+    const syncStepperUi = (val, updateInput) => {
+      state.firstN = val;
+      const numField = stage.querySelector('#scNum');
+      if (numField && updateInput) numField.value = String(val);
+      const firstBtn = stage.querySelector('[data-act="first"]');
+      if (firstBtn) firstBtn.textContent = 'Select first ' + val;
+      const decBtn = stage.querySelector('[data-step="-1"]');
+      if (decBtn) decBtn.disabled = val <= 1;
+      const incBtn = stage.querySelector('[data-step="1"]');
+      if (incBtn) incBtn.disabled = val >= 500;
+    };
+    stage.querySelectorAll('[data-step]').forEach((btn) => {
+      btn.addEventListener('click', (ev) => {
+        if (btn.disabled) return;
+        const delta = Number(btn.dataset.step) * (ev.shiftKey ? 5 : 1);
+        syncStepperUi(Math.min(500, Math.max(1, state.firstN + delta)), true);
+      });
+    });
+    const numEl = stage.querySelector('#scNum');
+    if (numEl) {
+      numEl.addEventListener('input', () => {
+        const v = parseInt(numEl.value, 10);
+        syncStepperUi(Number.isFinite(v) ? Math.min(500, Math.max(1, v)) : state.firstN, false);
+      });
+      numEl.addEventListener('change', () => {
+        const v = parseInt(numEl.value, 10);
+        syncStepperUi(Math.min(500, Math.max(1, Number.isFinite(v) ? v : 20)), true);
+      });
+    }
+
+    stage.querySelectorAll('[data-act]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const act = btn.dataset.act;
+        if (act === 'all') {
+          state.selected = new Set(['p1', 'p2', 'p3', 'p4']);
+          state.clampedNote = '';
+        } else if (act === 'clear') {
+          state.selected = new Set();
+          state.clampedNote = '';
+        } else if (act === 'first') {
+          const avail = 4;
+          const n = Math.min(avail, Math.max(1, state.firstN));
+          state.selected = new Set(['p1', 'p2', 'p3', 'p4'].slice(0, n));
+          state.clampedNote = state.firstN > avail ? `Selected all ${avail} loaded posts (${state.firstN} requested)` : '';
+        }
+        render(btn.dataset.fk);
+      });
+    });
+
+    stage.querySelectorAll('[data-toggle-for]').forEach((lbl) => {
+      lbl.addEventListener('click', () => {
+        const target = stage.querySelector('#' + lbl.dataset.toggleFor);
+        if (target) target.click();
+      });
+    });
+    stage.querySelectorAll('[data-thumb]').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        const wasDirty = isSettingsDirty();
+        state.thumb = !state.thumb;
+        if (!wasDirty) state.settingsThumb = state.thumb;
+        render(sw.dataset.fk);
+      });
+    });
+    stage.querySelectorAll('[data-sthumb]').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        state.settingsThumb = !state.settingsThumb;
+        render(sw.dataset.fk);
+      });
+    });
+
+    stage.querySelectorAll('[data-rm-tok]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.templateTokens.splice(Number(btn.dataset.rmTok), 1);
+        render('tpl-menu');
+      });
+    });
+    stage.querySelectorAll('[data-menu]').forEach((btn) => {
+      btn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        state.menuOpen = !state.menuOpen;
+        render(btn.dataset.fk);
+      });
+    });
+    stage.querySelectorAll('[data-add-tok]').forEach((item) => {
+      item.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        const tok = item.dataset.addTok;
+        if (!state.templateTokens.includes(tok)) state.templateTokens.push(tok);
+        else state.templateTokens = state.templateTokens.filter(t => t !== tok);
+        state.menuOpen = false;
+        render('tpl-menu');
+      });
+    });
+    stage.querySelectorAll('[data-reset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.templateTokens = [...DEFAULT_TEMPLATE];
+        render(btn.dataset.fk);
+        showToast('Template reset to default');
+      });
+    });
+    stage.querySelectorAll('[data-settings-cancel]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.templateTokens = [...state.savedTemplateTokens];
+        state.settingsThumb = state.thumb;
+        render();
+        showToast('Reverted unsaved changes');
+      });
+    });
+    stage.querySelectorAll('[data-settings-save]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.savedTemplateTokens = [...state.templateTokens];
+        state.thumb = state.settingsThumb;
+        render();
+        showToast('Settings saved');
+      });
+    });
+
+    stage.querySelectorAll('[data-retry]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.daemon = 'checking';
+        syncTopbarGroup('daemon', 'checking');
+        render();
+        setTimeout(() => {
+          state.daemon = 'connected';
+          syncTopbarGroup('daemon', 'connected');
+          render();
+          showToast('Reconnected to InstaVault');
+        }, 650);
+      });
+    });
+    stage.querySelectorAll('[data-toast]').forEach((btn) => {
+      btn.addEventListener('click', () => showToast(btn.dataset.toast));
+    });
+
+    if (restoreFocusKey) {
+      const target = stage.querySelector('[data-fk="' + restoreFocusKey + '"]');
+      if (target) target.focus();
+    }
+  }
+
+  document.addEventListener('click', () => {
+    if (state.menuOpen) { state.menuOpen = false; render(); }
+  });
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && state.menuOpen) {
+      state.menuOpen = false;
+      render('tpl-menu');
+    }
+  });
+
+  function syncTopbarGroup(attr, val) {
+    document.querySelectorAll('[data-' + attr + ']').forEach((b) => {
+      b.classList.toggle('active', b.dataset[attr] === val);
+    });
+  }
+
+  function wireGroup(selector, attr, key) {
+    document.querySelectorAll(selector).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        syncTopbarGroup(attr, btn.dataset[attr]);
+        state[key] = btn.dataset[attr];
+        if (key === 'route' && state.route === 'home' && state.mode !== 'mark') state.mode = 'mark';
+        state.clampedNote = '';
+        render();
+      });
+    });
+  }
+
+  wireGroup('[data-variant]', 'variant', 'variant');
+  wireGroup('[data-view]', 'view', 'view');
+  wireGroup('[data-route]', 'route', 'route');
+  wireGroup('[data-daemon]', 'daemon', 'daemon');
+  wireGroup('[data-theme]', 'theme', 'theme');
+  render();
+})();
+</script>
+</body>
+</html>

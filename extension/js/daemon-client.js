@@ -153,6 +153,7 @@
       ((url) => (typeof EventSource !== 'undefined' ? new EventSource(url) : null));
     const runtimeDownload = typeof options.runtimeDownload === 'function' ? options.runtimeDownload : null;
     const runtimeSyncStart = typeof options.runtimeSyncStart === 'function' ? options.runtimeSyncStart : null;
+    const runtimeHealth = typeof options.runtimeHealth === 'function' ? options.runtimeHealth : null;
     const logger = options.logger || console;
 
     let cachedBaseUrl = null;
@@ -342,6 +343,9 @@
     }
 
     async function pollHealth(opts = {}) {
+      if (runtimeHealth) {
+        return runtimeHealth(opts);
+      }
       const timeoutMs = typeof opts.timeoutMs === 'number' ? opts.timeoutMs : defaultTimeoutMs;
       try {
         const [statsRes, settingsRes] = await Promise.all([

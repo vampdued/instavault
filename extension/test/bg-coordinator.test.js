@@ -20,6 +20,10 @@ test('createMessageRouter dispatches daemon actions, download status probe, and 
       calls.push({ type: 'download', payload });
       return { ok: true, data: { saved: true } };
     },
+    async pollHealth(payload) {
+      calls.push({ type: 'health', payload });
+      return { online: true, stats: { totalDownloads: 10 }, settings: { baseDir: '/vault' }, error: null };
+    },
   };
 
   const feedFetcher = {
@@ -46,6 +50,18 @@ test('createMessageRouter dispatches daemon actions, download status probe, and 
     assert.equal(keepOpen, true);
   });
   assert.deepEqual(dlResp, { ok: true, data: { saved: true } });
+
+  // 2b. health
+  const healthResp = await new Promise((resolve) => {
+    const keepOpen = router({ action: 'health', payload: { timeoutMs: 1200 } }, {}, resolve);
+    assert.equal(keepOpen, true);
+  });
+  assert.deepEqual(healthResp, {
+    online: true,
+    stats: { totalDownloads: 10 },
+    settings: { baseDir: '/vault' },
+    error: null,
+  });
 
   // 3. get_download_status
   const statusResp = await new Promise((resolve) => {

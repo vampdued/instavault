@@ -1,0 +1,620 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1440, initial-scale=1.0">
+  <title>Settings Modal (Light) — Stress Test (6 Worst-Case Scenarios)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="d135f6ca651b9adf===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563eb',
+        'on-primary': '#ffffff',
+        'primary-hover': '#1d4ed8',
+        'secondary': '#2c313a',
+        'accent': '#3b82f6',
+        'neutral': '#161a1f',
+        'surface': '#161a1f',
+        'on-surface': '#f5f7fa',
+        'on-surface-variant': '#9ea7b5',
+        'surface-dim': '#1e2228',
+        'surface-container': '#23272d',
+        'surface-hover': '#2c313a',
+        'background': '#0c1014',
+        'text-primary': '#f5f7fa',
+        'text-secondary': '#9ea7b5',
+        'text-muted': '#9ea7b5',
+        'border': 'rgba(226, 232, 240, 0.12)',
+        'outline': 'rgba(226, 232, 240, 0.18)',
+        'border-subtle': 'rgba(226, 232, 240, 0.08)',
+        'error': '#f87171',
+        'success': '#34d399',
+        'warning': '#fbbf24',
+        'light-bg': '#ffffff',
+        'light-surface': '#ffffff',
+        'light-well': '#f3f5f8',
+        'light-hover': '#e8ecf2',
+        'light-border': '#e1e5ec',
+        'light-input': '#cfd6e1',
+        'light-text': '#0f141a',
+        'light-muted': '#596373',
+        'light-primary': '#1d4ed8',
+        'light-primary-hover': '#1e40af',
+        'light-success': '#047857',
+        'light-error': '#dc2626',
+        'light-warning': '#b45309',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'unit': '4px',
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+      },
+      fontFamily: {
+        'display': ['"Geist"', 'sans-serif'],
+        'headline': ['"Geist"', 'sans-serif'],
+        'title': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['28px', { lineHeight: '1.25', fontWeight: '600' }],
+        'headline-lg': ['20px', { lineHeight: '1.3', fontWeight: '600' }],
+        'headline-md': ['16px', { lineHeight: '1.3', fontWeight: '600' }],
+        'headline-sm': ['15.5px', { lineHeight: '1.3', fontWeight: '600' }],
+        'title-lg': ['14px', { lineHeight: '1.35', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '1.45', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '1.45', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '1.35', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '1.4', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'fast': '150ms',
+        'standard': '220ms',
+      },
+      transitionTimingFunction: {
+        'fast': 'ease-out',
+        'standard': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    [hidden] { display: none !important; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .vault-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: #cfd6e1 #f3f5f8;
+    }
+    .vault-scroll::-webkit-scrollbar { height: 5px; width: 5px; }
+    .vault-scroll::-webkit-scrollbar-track { background: #f3f5f8; }
+    .vault-scroll::-webkit-scrollbar-thumb { background: #cfd6e1; border-radius: 2px; }
+    .vault-scroll::-webkit-scrollbar-thumb:hover { background: #9ea7b5; }
+    body {
+      background-color: #f3f5f8;
+      color: #0f141a;
+      font-family: 'Geist', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-light-well text-light-text font-body antialiased selection:bg-light-primary/20 selection:text-light-text">
+
+  <div class="w-full min-h-screen p-8 flex flex-col gap-6 max-w-[1440px] mx-auto">
+
+    <!-- Board Header -->
+    <header class="flex items-center justify-between gap-4 border-b border-light-border pb-4">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <h1 class="text-headline-md font-semibold tracking-tight text-light-text">Settings Modal — Zero-Shift, Zero-Void Stress Test</h1>
+          <span class="h-5 px-2 rounded-sm bg-light-surface border border-light-input text-label-sm font-mono text-light-muted inline-flex items-center">420 × 452px locked</span>
+        </div>
+        <p class="text-body-sm text-light-muted mt-1">Single-row scrollable token strip (42px) with visible scrollbar, always-visible 3×2 field toggle grid, and 2-line scrollable preview well (never clips .mp4).</p>
+      </div>
+      <div class="text-right text-label-sm font-mono text-light-muted">
+        0px height shift · 0 dead voids · visible scrollbars
+      </div>
+    </header>
+
+    <!-- 3x2 Stress Test Grid -->
+    <main class="grid grid-cols-3 gap-6 items-start">
+
+      <!-- =================================================================== -->
+      <!-- CASE 1: ALL 6 TOKENS + LONG PREVIEW OVERFLOW                        -->
+      <!-- =================================================================== -->
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-label-sm font-mono text-light-text font-medium">01 / All 6 Tokens + Max Overflow</span>
+          <span class="text-label-sm font-mono text-light-muted">420 × 452px</span>
+        </div>
+
+        <section class="w-[420px] h-[452px] bg-light-surface border border-light-input rounded-sm flex flex-col">
+          <header class="px-4 py-3 border-b border-light-border flex items-center justify-between gap-3 shrink-0">
+            <div class="flex items-center gap-2 min-w-0">
+              <h2 class="text-headline-sm font-semibold tracking-tight text-light-text">Settings</h2>
+              <span class="text-body-sm text-light-muted truncate">· Naming &amp; media</span>
+            </div>
+            <button type="button" aria-label="Close settings" class="w-7 h-7 rounded-sm hover:bg-light-hover text-light-muted inline-flex items-center justify-center shrink-0">
+              <i data-lucide="x" class="w-4 h-4" stroke-width="1.75"></i>
+            </button>
+          </header>
+
+          <div class="p-4 flex-1 min-h-0 flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between gap-3 bg-light-well border border-light-border rounded-sm px-3 py-2.5 shrink-0">
+              <div>
+                <span class="text-body-md font-medium text-light-text block">Save video thumbnail</span>
+                <span class="text-body-sm text-light-muted">Saves cover frame alongside Reels &amp; videos</span>
+              </div>
+              <button type="button" role="switch" aria-checked="true" class="w-9 h-5 rounded-sm bg-light-primary p-0.5 flex items-center justify-end border border-light-primary-hover shrink-0">
+                <span class="w-3.5 h-3.5 rounded-sm bg-on-primary"></span>
+              </button>
+            </div>
+
+            <div class="flex-1 min-h-0 flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2 shrink-0">
+                <label class="text-body-md font-medium text-light-text">File naming template</label>
+                <button type="button" class="h-6 px-2 rounded-sm hover:bg-light-hover text-label-sm font-medium text-light-muted">Reset to default</button>
+              </div>
+
+              <!-- Single-row Horizontal Scroll Token Box (visible scrollbar) -->
+              <div class="h-[42px] overflow-x-auto overflow-y-hidden vault-scroll bg-light-well border border-light-input rounded-sm px-2 flex flex-nowrap items-center gap-1.5 shrink-0">
+                <span class="h-6 px-2 rounded-sm bg-light-surface border border-light-input inline-flex items-center gap-1 text-label-sm font-mono text-light-text shrink-0">username<i data-lucide="x" class="w-3 h-3 text-light-muted" stroke-width="1.75"></i></span>
+                <span class="h-6 px-1.5 rounded-sm bg-light-hover border border-light-border inline-flex items-center text-label-sm font-mono text-light-muted shrink-0">_</span>
+                <span class="h-6 px-2 rounded-sm bg-light-surface border border-light-input inline-flex items-center gap-1 text-label-sm font-mono text-light-text shrink-0">date<i data-lucide="x" class="w-3 h-3 text-light-muted" stroke-width="1.75"></i></span>
+                <span class="h-6 px-1.5 rounded-sm bg-light-hover border border-light-border inline-flex items-center text-label-sm font-mono text-light-muted shrink-0">_</span>
+                <span class="h-6 px-2 rounded-sm bg-light-surface border border-light-input inline-flex items-center gap-1 text-label-sm font-mono text-light-text shrink-0">shortcode<i data-lucide="x" class="w-3 h-3 text-light-muted" stroke-width="1.75"></i></span>
+                <span class="h-6 px-1.5 rounded-sm bg-light-hover border border-light-border inline-flex items-center text-label-sm font-mono text-light-muted shrink-0">_</span>
+                <span class="h-6 px-2 rounded-sm bg-light-surface border border-light-input inline-flex items-center gap-1 text-label-sm font-mono text-light-text shrink-0">index<i data-lucide="x" class="w-3 h-3 text-light-muted" stroke-width="1.75"></i></span>
+                <span class="h-6 px-1.5 rounded-sm bg-light-hover border border-light-border inline-flex items-center text-label-sm font-mono text-light-muted shrink-0">_</span>
+                <span class="h-6 px-2 rounded-sm bg-light-surface border border-light-input inline-flex items-center gap-1 text-label-sm font-mono text-light-text shrink-0">caption<i data-lucide="x" class="w-3 h-3 text-light-muted" stroke-width="1.75"></i></span>
+                <span class="h-6 px-1.5 rounded-sm bg-light-hover border border-light-border inline-flex items-center text-label-sm font-mono text-light-muted shrink-0">_</span>
+                <span class="h-6 px-2 rounded-sm bg-light-surface border border-light-input inline-flex items-center gap-1 text-label-sm font-mono text-light-text shrink-0">media_type<i data-lucide="x" class="w-3 h-3 text-light-muted" stroke-width="1.75"></i></span>
+              </div>
+
+              <!-- Always-Visible 3x2 Field Toggle Grid (all 6 checked) -->
+              <div class="grid grid-cols-3 gap-1.5 shrink-0">
+                <button type="button" aria-pressed="true" class="h-7 px-2 rounded-sm bg-light-primary/10 border border-light-primary/35 text-label-sm font-mono text-light-primary inline-flex items-center justify-between gap-1"><span class="truncate">username</span><i data-lucide="check" class="w-3 h-3 shrink-0" stroke-width="2"></i></button>
+                <button type="button" aria-pressed="true" class="h-7 px-2 rounded-sm bg-light-primary/10 border border-light-primary/35 text-label-sm font-mono text-light-primary inline-flex items-center justify-between gap-1"><span class="truncate">date</span><i data-lucide="check" class="w-3 h-3 shrink-0" stroke-width="2"></i></button>
+                <button type="button" aria-pressed="true" class="h-7 px-2 rounded-sm bg-light-primary/10 border border-light-primary/35 text-label-sm font-mono text-light-primary inline-flex items-center justify-between gap-1"><span class="truncate">shortcode</span><i data-lucide="check" class="w-3 h-3 shrink-0" stroke-width="2"></i></button>
+                <button type="button" aria-pressed="true" class="h-7 px-2 rounded-sm bg-light-primary/10 border border-light-primary/35 text-label-sm font-mono text-light-primary inline-flex items-center justify-between gap-1"><span class="truncate">index</span><i data-lucide="check" class="w-3 h-3 shrink-0" stroke-width="2"></i></button>
+                <button type="button" aria-pressed="true" class="h-7 px-2 rounded-sm bg-light-primary/10 border border-light-primary/35 text-label-sm font-mono text-light-primary inline-flex items-center justify-between gap-1"><span class="truncate">caption</span><i data-lucide="check" class="w-3 h-3 shrink-0" stroke-width="2"></i></button>
+                <button type="button" aria-pressed="true" class="h-7 px-2 rounded-sm bg-light-primary/10 border border-light-primary/35 text-label-sm font-mono text-light-primary inline-flex items-center justify-between gap-1"><span class="truncate">media_type</span><i data-lucide="check" class="w-3 h-3 shrink-0" stroke-width="2"></i></button>
+              </div>
+
+              <!-- 2-line Scrollable Preview Well -->
+              <div class="h-[46px] overflow-y-auto vault-scroll bg-light-well border border-light-border rounded-sm px-2.5 py-1.5 min-w-0 shrink-0">
+                <p class="text-mono-sm font-mono text-light-text break-all leading-snug">
+                  <span class="text-light-muted">Preview:</span> studio.noir_2026-12-30_DC9xK2p_01_architectural-light-rain-and-quiet-geometry_video.mp4
+                </p>
+              </div>
+
+              <div class="h-[36px] flex items-center shrink-0">
+                <p class="text-body-sm text-light-muted leading-snug">Folder layout is set in Dashboard Settings. Duplicates skip automatically.</p>
+              </div>
+            </div>
+          </div>
+
+          <footer class="px-4 py-3 border-t border-light-border bg-light-well flex items-center justify-between gap-2 shrink-0">
+            <button type="button" class="h-8 px-2 rounded-sm hover:bg-light-hover text-light-muted text-label-sm font-medium inline-flex items-center gap-1">
+              Dashboard Settings<i data-lucide="arrow-up-right" class="w-3.5 h-3.5" stroke-width="1.75"></i>
+            </button>
+            <div class="flex items-center gap-2">
+              <button type="button" class="h-8 px-3 rounded-sm bg-light-surface border border-light-input text-light-text text-label-sm font-medium">Cancel</button>
+              <button type="button" class="h-8 px-3.5 rounded-sm bg-light-primary text-on-primary text-label-sm font-medium">Save</button>
+            </div>
+          </footer>
+        </section>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- CASE 2: EMPTY TEMPLATE / VALIDATION ERROR                           -->
+      <!-- =================================================================== -->
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-label-sm font-mono text-light-text font-medium">02 / Empty Template (Blocked Save)</span>
+          <span class="text-label-sm font-mono text-light-error">420 × 452px</span>
+        </div>
+
+        <section class="w-[420px] h-[452px] bg-light-surface border border-light-input rounded-sm flex flex-col">
+          <header class="px-4 py-3 border-b border-light-border flex items-center justify-between gap-3 shrink-0">
+            <div class="flex items-center gap-2 min-w-0">
+              <h2 class="text-headline-sm font-semibold tracking-tight text-light-text">Settings</h2>
+              <span class="text-body-sm text-light-muted truncate">· Naming &amp; media</span>
+            </div>
+            <button type="button" aria-label="Close settings" class="w-7 h-7 rounded-sm hover:bg-light-hover text-light-muted inline-flex items-center justify-center shrink-0">
+              <i data-lucide="x" class="w-4 h-4" stroke-width="1.75"></i>
+            </button>
+          </header>
+
+          <div class="p-4 flex-1 min-h-0 flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between gap-3 bg-light-well border border-light-border rounded-sm px-3 py-2.5 shrink-0">
+              <div>
+                <span class="text-body-md font-medium text-light-text block">Save video thumbnail</span>
+                <span class="text-body-sm text-light-muted">Saves cover frame alongside Reels &amp; videos</span>
+              </div>
+              <button type="button" role="switch" aria-checked="true" class="w-9 h-5 rounded-sm bg-light-primary p-0.5 flex items-center justify-end border border-light-primary-hover shrink-0">
+                <span class="w-3.5 h-3.5 rounded-sm bg-on-primary"></span>
+              </button>
+            </div>
+
+            <div class="flex-1 min-h-0 flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2 shrink-0">
+                <label class="text-body-md font-medium text-light-text">File naming template</label>
+                <button type="button" class="h-6 px-2 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm font-medium text-light-primary">Reset to default</button>
+              </div>
+
+              <!-- 42px Empty Error Input -->
+              <div class="h-[42px] bg-light-well border border-light-error ring-2 ring-light-error/15 rounded-sm px-2.5 flex items-center shrink-0">
+                <span class="text-label-sm font-mono text-light-muted">Select fields below to build template…</span>
+              </div>
+
+              <!-- Always-Visible 3x2 Field Toggle Grid (all 6 unselected) -->
+              <div class="grid grid-cols-3 gap-1.5 shrink-0">
+                <button type="button" aria-pressed="false" class="h-7 px-2 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm font-mono text-light-text inline-flex items-center justify-between gap-1"><span class="truncate">username</span><i data-lucide="plus" class="w-3 h-3 text-light-primary shrink-0" stroke-width="2"></i></button>
+                <button type="button" aria-pressed="false" class="h-7 px-2 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm font-mono text-light-text inline-flex items-center justify-between gap-1"><span class="truncate">date</span><i data-lucide="plus" class="w-3 h-3 text-light-primary shrink-0" stroke-width="2"></i></button>
+                <button type="button" aria-pressed="false" class="h-7 px-2 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm font-mono text-light-text inline-flex items-center justify-between gap-1"><span class="truncate">shortcode</span><i data-lucide="plus" class="w-3 h-3 text-light-primary shrink-0" stroke-width="2"></i></button>
+                <button type="button" aria-pressed="false" class="h-7 px-2 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm font-mono text-light-text inline-flex items-center justify-between gap-1"><span class="truncate">index</span><i data-lucide="plus" class="w-3 h-3 text-light-primary shrink-0" stroke-width="2"></i></button>
+                <button type="button" aria-pressed="false" class="h-7 px-2 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm font-mono text-light-text inline-flex items-center justify-between gap-1"><span class="truncate">caption</span><i data-lucide="plus" class="w-3 h-3 text-light-primary shrink-0" stroke-width="2"></i></button>
+                <button type="button" aria-pressed="false" class="h-7 px-2 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm font-mono text-light-text inline-flex items-center justify-between gap-1"><span class="truncate">media_type</span><i data-lucide="plus" class="w-3 h-3 text-light-primary shrink-0" stroke-width="2"></i></button>
+              </div>
+
+              <div class="h-[46px] bg-light-well border border-light-border rounded-sm px-2.5 py-1.5 min-w-0 shrink-0 flex items-center">
+                <p class="text-mono-sm font-mono text-light-muted">Preview: —</p>
+              </div>
+
+              <div class="h-[36px] bg-light-well border border-light-border border-l-2 border-l-light-error rounded-sm px-2.5 flex items-center gap-2 shrink-0">
+                <span class="w-2 h-2 bg-light-error shrink-0" aria-hidden="true"></span>
+                <p class="text-body-sm text-light-error font-medium leading-tight">Template cannot be empty. Add a field or reset.</p>
+              </div>
+            </div>
+          </div>
+
+          <footer class="px-4 py-3 border-t border-light-border bg-light-well flex items-center justify-between gap-2 shrink-0">
+            <button type="button" class="h-8 px-2 rounded-sm hover:bg-light-hover text-light-muted text-label-sm font-medium inline-flex items-center gap-1">
+              Dashboard Settings<i data-lucide="arrow-up-right" class="w-3.5 h-3.5" stroke-width="1.75"></i>
+            </button>
+            <div class="flex items-center gap-2">
+              <button type="button" class="h-8 px-3 rounded-sm bg-light-surface border border-light-input text-light-text text-label-sm font-medium">Cancel</button>
+              <button type="button" disabled class="h-8 px-3.5 rounded-sm bg-light-primary/45 text-on-primary text-label-sm font-medium cursor-not-allowed">Save</button>
+            </div>
+          </footer>
+        </section>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- CASE 3: ILLEGAL CHARS & COLLISION WARNING                           -->
+      <!-- =================================================================== -->
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-label-sm font-mono text-light-text font-medium">03 / Illegal Chars + Collision Risk</span>
+          <span class="text-label-sm font-mono text-light-warning">420 × 452px</span>
+        </div>
+
+        <section class="w-[420px] h-[452px] bg-light-surface border border-light-input rounded-sm flex flex-col">
+          <header class="px-4 py-3 border-b border-light-border flex items-center justify-between gap-3 shrink-0">
+            <div class="flex items-center gap-2 min-w-0">
+              <h2 class="text-headline-sm font-semibold tracking-tight text-light-text">Settings</h2>
+              <span class="text-body-sm text-light-muted truncate">· Naming &amp; media</span>
+            </div>
+            <button type="button" aria-label="Close settings" class="w-7 h-7 rounded-sm hover:bg-light-hover text-light-muted inline-flex items-center justify-center shrink-0">
+              <i data-lucide="x" class="w-4 h-4" stroke-width="1.75"></i>
+            </button>
+          </header>
+
+          <div class="p-4 flex-1 min-h-0 flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between gap-3 bg-light-well border border-light-border rounded-sm px-3 py-2.5 shrink-0">
+              <div>
+                <span class="text-body-md font-medium text-light-text block">Save video thumbnail</span>
+                <span class="text-body-sm text-light-muted">Saves cover frame alongside Reels &amp; videos</span>
+              </div>
+              <button type="button" role="switch" aria-checked="true" class="w-9 h-5 rounded-sm bg-light-primary p-0.5 flex items-center justify-end border border-light-primary-hover shrink-0">
+                <span class="w-3.5 h-3.5 rounded-sm bg-on-primary"></span>
+              </button>
+            </div>
+
+            <div class="flex-1 min-h-0 flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2 shrink-0">
+                <label class="text-body-md font-medium text-light-text">File naming template</label>
+                <button type="button" class="h-6 px-2 rounded-sm hover:bg-light-hover text-label-sm font-medium text-light-muted">Reset to default</button>
+              </div>
+
+              <div class="h-[42px] overflow-x-auto overflow-y-hidden vault-scroll bg-light-well border border-light-warning ring-2 ring-light-warning/15 rounded-sm px-2 flex flex-nowrap items-center gap-1.5 shrink-0">
+                <span class="h-6 px-2 rounded-sm bg-light-surface border border-light-input inline-flex items-center gap-1 text-label-sm font-mono text-light-text shrink-0">username<i data-lucide="x" class="w-3 h-3 text-light-muted" stroke-width="1.75"></i></span>
+                <span class="h-6 px-1.5 rounded-sm bg-light-surface border border-light-warning inline-flex items-center text-label-sm font-mono text-light-warning shrink-0">/</span>
+                <span class="h-6 px-2 rounded-sm bg-light-surface border border-light-input inline-flex items-center gap-1 text-label-sm font-mono text-light-text shrink-0">date<i data-lucide="x" class="w-3 h-3 text-light-muted" stroke-width="1.75"></i></span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-1.5 shrink-0">
+                <button type="button" aria-pressed="true" class="h-7 px-2 rounded-sm bg-light-primary/10 border border-light-primary/35 text-label-sm font-mono text-light-primary inline-flex items-center justify-between gap-1"><span class="truncate">username</span><i data-lucide="check" class="w-3 h-3 shrink-0" stroke-width="2"></i></button>
+                <button type="button" aria-pressed="true" class="h-7 px-2 rounded-sm bg-light-primary/10 border border-light-primary/35 text-label-sm font-mono text-light-primary inline-flex items-center justify-between gap-1"><span class="truncate">date</span><i data-lucide="check" class="w-3 h-3 shrink-0" stroke-width="2"></i></button>
+                <button type="button" aria-pressed="false" class="h-7 px-2 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm font-mono text-light-text inline-flex items-center justify-between gap-1"><span class="truncate">shortcode</span><i data-lucide="plus" class="w-3 h-3 text-light-primary shrink-0" stroke-width="2"></i></button>
+                <button type="button" aria-pressed="false" class="h-7 px-2 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm font-mono text-light-text inline-flex items-center justify-between gap-1"><span class="truncate">index</span><i data-lucide="plus" class="w-3 h-3 text-light-primary shrink-0" stroke-width="2"></i></button>
+                <button type="button" aria-pressed="false" class="h-7 px-2 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm font-mono text-light-text inline-flex items-center justify-between gap-1"><span class="truncate">caption</span><i data-lucide="plus" class="w-3 h-3 text-light-primary shrink-0" stroke-width="2"></i></button>
+                <button type="button" aria-pressed="false" class="h-7 px-2 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm font-mono text-light-text inline-flex items-center justify-between gap-1"><span class="truncate">media_type</span><i data-lucide="plus" class="w-3 h-3 text-light-primary shrink-0" stroke-width="2"></i></button>
+              </div>
+
+              <div class="h-[46px] bg-light-well border border-light-border rounded-sm px-2.5 py-1.5 min-w-0 shrink-0 flex items-center">
+                <p class="text-mono-sm font-mono text-light-text break-all leading-snug"><span class="text-light-muted">Preview:</span> studio.noir_2026-12-30.mp4</p>
+              </div>
+
+              <div class="h-[36px] bg-light-well border border-light-border border-l-2 border-l-light-warning rounded-sm px-2.5 flex items-center gap-2 shrink-0">
+                <i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-light-warning shrink-0" stroke-width="2"></i>
+                <p class="text-body-sm text-light-text leading-tight">
+                  <span class="font-medium text-light-warning">/ → _</span> on save. Add <code class="font-mono text-mono-sm">shortcode</code> to avoid overwrites.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <footer class="px-4 py-3 border-t border-light-border bg-light-well flex items-center justify-between gap-2 shrink-0">
+            <button type="button" class="h-8 px-2 rounded-sm hover:bg-light-hover text-light-muted text-label-sm font-medium inline-flex items-center gap-1">
+              Dashboard Settings<i data-lucide="arrow-up-right" class="w-3.5 h-3.5" stroke-width="1.75"></i>
+            </button>
+            <div class="flex items-center gap-2">
+              <button type="button" class="h-8 px-3 rounded-sm bg-light-surface border border-light-input text-light-text text-label-sm font-medium">Cancel</button>
+              <button type="button" class="h-8 px-3.5 rounded-sm bg-light-primary text-on-primary text-label-sm font-medium">Save</button>
+            </div>
+          </footer>
+        </section>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- CASE 4: NON-ASCII / EMOJI / LONG CAPTION PREVIEW                    -->
+      <!-- =================================================================== -->
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-label-sm font-mono text-light-text font-medium">04 / Emoji &amp; CJK Caption Overflow</span>
+          <span class="text-label-sm font-mono text-light-muted">420 × 452px</span>
+        </div>
+
+        <section class="w-[420px] h-[452px] bg-light-surface border border-light-input rounded-sm flex flex-col">
+          <header class="px-4 py-3 border-b border-light-border flex items-center justify-between gap-3 shrink-0">
+            <div class="flex items-center gap-2 min-w-0">
+              <h2 class="text-headline-sm font-semibold tracking-tight text-light-text">Settings</h2>
+              <span class="text-body-sm text-light-muted truncate">· Naming &amp; media</span>
+            </div>
+            <button type="button" aria-label="Close settings" class="w-7 h-7 rounded-sm hover:bg-light-hover text-light-muted inline-flex items-center justify-center shrink-0">
+              <i data-lucide="x" class="w-4 h-4" stroke-width="1.75"></i>
+            </button>
+          </header>
+
+          <div class="p-4 flex-1 min-h-0 flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between gap-3 bg-light-well border border-light-border rounded-sm px-3 py-2.5 shrink-0">
+              <div>
+                <span class="text-body-md font-medium text-light-text block">Save video thumbnail</span>
+                <span class="text-body-sm text-light-muted">Saves cover frame alongside Reels &amp; videos</span>
+              </div>
+              <button type="button" role="switch" aria-checked="true" class="w-9 h-5 rounded-sm bg-light-primary p-0.5 flex items-center justify-end border border-light-primary-hover shrink-0">
+                <span class="w-3.5 h-3.5 rounded-sm bg-on-primary"></span>
+              </button>
+            </div>
+
+            <div class="flex-1 min-h-0 flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2 shrink-0">
+                <label class="text-body-md font-medium text-light-text">File naming template</label>
+                <button type="button" class="h-6 px-2 rounded-sm hover:bg-light-hover text-label-sm font-medium text-light-muted">Reset to default</button>
+              </div>
+
+              <div class="h-[42px] overflow-x-auto overflow-y-hidden vault-scroll bg-light-well border border-light-input rounded-sm px-2 flex flex-nowrap items-center gap-1.5 shrink-0">
+                <span class="h-6 px-2 rounded-sm bg-light-surface border border-light-input inline-flex items-center gap-1 text-label-sm font-mono text-light-text shrink-0">username<i data-lucide="x" class="w-3 h-3 text-light-muted" stroke-width="1.75"></i></span>
+                <span class="h-6 px-1.5 rounded-sm bg-light-hover border border-light-border inline-flex items-center text-label-sm font-mono text-light-muted shrink-0">_</span>
+                <span class="h-6 px-2 rounded-sm bg-light-surface border border-light-input inline-flex items-center gap-1 text-label-sm font-mono text-light-text shrink-0">caption<i data-lucide="x" class="w-3 h-3 text-light-muted" stroke-width="1.75"></i></span>
+                <span class="h-6 px-1.5 rounded-sm bg-light-hover border border-light-border inline-flex items-center text-label-sm font-mono text-light-muted shrink-0">_</span>
+                <span class="h-6 px-2 rounded-sm bg-light-surface border border-light-input inline-flex items-center gap-1 text-label-sm font-mono text-light-text shrink-0">shortcode<i data-lucide="x" class="w-3 h-3 text-light-muted" stroke-width="1.75"></i></span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-1.5 shrink-0">
+                <button type="button" aria-pressed="true" class="h-7 px-2 rounded-sm bg-light-primary/10 border border-light-primary/35 text-label-sm font-mono text-light-primary inline-flex items-center justify-between gap-1"><span class="truncate">username</span><i data-lucide="check" class="w-3 h-3 shrink-0" stroke-width="2"></i></button>
+                <button type="button" aria-pressed="false" class="h-7 px-2 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm font-mono text-light-text inline-flex items-center justify-between gap-1"><span class="truncate">date</span><i data-lucide="plus" class="w-3 h-3 text-light-primary shrink-0" stroke-width="2"></i></button>
+                <button type="button" aria-pressed="true" class="h-7 px-2 rounded-sm bg-light-primary/10 border border-light-primary/35 text-label-sm font-mono text-light-primary inline-flex items-center justify-between gap-1"><span class="truncate">shortcode</span><i data-lucide="check" class="w-3 h-3 shrink-0" stroke-width="2"></i></button>
+                <button type="button" aria-pressed="false" class="h-7 px-2 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm font-mono text-light-text inline-flex items-center justify-between gap-1"><span class="truncate">index</span><i data-lucide="plus" class="w-3 h-3 text-light-primary shrink-0" stroke-width="2"></i></button>
+                <button type="button" aria-pressed="true" class="h-7 px-2 rounded-sm bg-light-primary/10 border border-light-primary/35 text-label-sm font-mono text-light-primary inline-flex items-center justify-between gap-1"><span class="truncate">caption</span><i data-lucide="check" class="w-3 h-3 shrink-0" stroke-width="2"></i></button>
+                <button type="button" aria-pressed="false" class="h-7 px-2 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm font-mono text-light-text inline-flex items-center justify-between gap-1"><span class="truncate">media_type</span><i data-lucide="plus" class="w-3 h-3 text-light-primary shrink-0" stroke-width="2"></i></button>
+              </div>
+
+              <!-- 2-line Preview showing full .mp4 extension -->
+              <div class="h-[46px] overflow-y-auto vault-scroll bg-light-well border border-light-border rounded-sm px-2.5 py-1.5 min-w-0 shrink-0">
+                <p class="text-mono-sm font-mono text-light-text break-all leading-snug">
+                  <span class="text-light-muted">Preview:</span> studio.noir_🌧️_東京_architectural-light-quiet-geometry_DC9xK2p.mp4
+                </p>
+              </div>
+
+              <div class="h-[36px] flex items-center shrink-0">
+                <p class="text-body-sm text-light-muted leading-snug">Captions are auto-capped at 64 chars to stay under OS path limits.</p>
+              </div>
+            </div>
+          </div>
+
+          <footer class="px-4 py-3 border-t border-light-border bg-light-well flex items-center justify-between gap-2 shrink-0">
+            <button type="button" class="h-8 px-2 rounded-sm hover:bg-light-hover text-light-muted text-label-sm font-medium inline-flex items-center gap-1">
+              Dashboard Settings<i data-lucide="arrow-up-right" class="w-3.5 h-3.5" stroke-width="1.75"></i>
+            </button>
+            <div class="flex items-center gap-2">
+              <button type="button" class="h-8 px-3 rounded-sm bg-light-surface border border-light-input text-light-text text-label-sm font-medium">Cancel</button>
+              <button type="button" class="h-8 px-3.5 rounded-sm bg-light-primary text-on-primary text-label-sm font-medium">Save</button>
+            </div>
+          </footer>
+        </section>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- CASE 5: SAVING IN-FLIGHT + THUMBNAIL SWITCH OFF                     -->
+      <!-- =================================================================== -->
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-label-sm font-mono text-light-text font-medium">05 / Saving In-Flight + Switch OFF</span>
+          <span class="text-label-sm font-mono text-light-primary">420 × 452px</span>
+        </div>
+
+        <section class="w-[420px] h-[452px] bg-light-surface border border-light-input rounded-sm flex flex-col">
+          <header class="px-4 py-3 border-b border-light-border flex items-center justify-between gap-3 shrink-0">
+            <div class="flex items-center gap-2 min-w-0">
+              <h2 class="text-headline-sm font-semibold tracking-tight text-light-text">Settings</h2>
+              <span class="text-body-sm text-light-muted truncate">· Naming &amp; media</span>
+            </div>
+            <button type="button" disabled aria-label="Close settings" class="w-7 h-7 rounded-sm text-light-muted/40 inline-flex items-center justify-center shrink-0 cursor-not-allowed">
+              <i data-lucide="x" class="w-4 h-4" stroke-width="1.75"></i>
+            </button>
+          </header>
+
+          <div class="p-4 flex-1 min-h-0 flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between gap-3 bg-light-well border border-light-border rounded-sm px-3 py-2.5 shrink-0">
+              <div>
+                <span class="text-body-md font-medium text-light-text block">Save video thumbnail</span>
+                <span class="text-body-sm text-light-muted">Saves cover frame alongside Reels &amp; videos</span>
+              </div>
+              <button type="button" role="switch" aria-checked="false" aria-label="Save video thumbnail" class="w-9 h-5 rounded-sm bg-light-hover p-0.5 flex items-center justify-start border border-light-input shrink-0">
+                <span class="w-3.5 h-3.5 rounded-sm bg-light-muted"></span>
+              </button>
+            </div>
+
+            <div class="flex-1 min-h-0 flex flex-col gap-2 opacity-65 pointer-events-none">
+              <div class="flex items-center justify-between gap-2 shrink-0">
+                <label class="text-body-md font-medium text-light-text">File naming template</label>
+                <span class="h-6 px-2 rounded-sm text-label-sm font-medium text-light-muted inline-flex items-center">Reset to default</span>
+              </div>
+
+              <div class="h-[42px] overflow-x-auto overflow-y-hidden vault-scroll bg-light-well border border-light-input rounded-sm px-2 flex flex-nowrap items-center gap-1.5 shrink-0">
+                <span class="h-6 px-2 rounded-sm bg-light-surface border border-light-input inline-flex items-center gap-1 text-label-sm font-mono text-light-text shrink-0">username<i data-lucide="x" class="w-3 h-3 text-light-muted" stroke-width="1.75"></i></span>
+                <span class="h-6 px-1.5 rounded-sm bg-light-hover border border-light-border inline-flex items-center text-label-sm font-mono text-light-muted shrink-0">_</span>
+                <span class="h-6 px-2 rounded-sm bg-light-surface border border-light-input inline-flex items-center gap-1 text-label-sm font-mono text-light-text shrink-0">date<i data-lucide="x" class="w-3 h-3 text-light-muted" stroke-width="1.75"></i></span>
+                <span class="h-6 px-1.5 rounded-sm bg-light-hover border border-light-border inline-flex items-center text-label-sm font-mono text-light-muted shrink-0">_</span>
+                <span class="h-6 px-2 rounded-sm bg-light-surface border border-light-input inline-flex items-center gap-1 text-label-sm font-mono text-light-text shrink-0">shortcode<i data-lucide="x" class="w-3 h-3 text-light-muted" stroke-width="1.75"></i></span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-1.5 shrink-0">
+                <span class="h-7 px-2 rounded-sm bg-light-primary/10 border border-light-primary/35 text-label-sm font-mono text-light-primary inline-flex items-center justify-between gap-1"><span class="truncate">username</span><i data-lucide="check" class="w-3 h-3 shrink-0" stroke-width="2"></i></span>
+                <span class="h-7 px-2 rounded-sm bg-light-primary/10 border border-light-primary/35 text-label-sm font-mono text-light-primary inline-flex items-center justify-between gap-1"><span class="truncate">date</span><i data-lucide="check" class="w-3 h-3 shrink-0" stroke-width="2"></i></span>
+                <span class="h-7 px-2 rounded-sm bg-light-primary/10 border border-light-primary/35 text-label-sm font-mono text-light-primary inline-flex items-center justify-between gap-1"><span class="truncate">shortcode</span><i data-lucide="check" class="w-3 h-3 shrink-0" stroke-width="2"></i></span>
+                <span class="h-7 px-2 rounded-sm bg-light-well border border-light-input text-label-sm font-mono text-light-text inline-flex items-center justify-between gap-1"><span class="truncate">index</span><i data-lucide="plus" class="w-3 h-3 text-light-primary shrink-0" stroke-width="2"></i></span>
+                <span class="h-7 px-2 rounded-sm bg-light-well border border-light-input text-label-sm font-mono text-light-text inline-flex items-center justify-between gap-1"><span class="truncate">caption</span><i data-lucide="plus" class="w-3 h-3 text-light-primary shrink-0" stroke-width="2"></i></span>
+                <span class="h-7 px-2 rounded-sm bg-light-well border border-light-input text-label-sm font-mono text-light-text inline-flex items-center justify-between gap-1"><span class="truncate">media_type</span><i data-lucide="plus" class="w-3 h-3 text-light-primary shrink-0" stroke-width="2"></i></span>
+              </div>
+
+              <div class="h-[46px] bg-light-well border border-light-border rounded-sm px-2.5 py-1.5 min-w-0 shrink-0 flex items-center">
+                <p class="text-mono-sm font-mono text-light-text break-all leading-snug"><span class="text-light-muted">Preview:</span> studio.noir_2026-12-30_DC9xK2p.mp4</p>
+              </div>
+
+              <div class="h-[36px] flex items-center shrink-0">
+                <p class="text-body-sm text-light-muted leading-snug">Folder layout is set in Dashboard Settings. Duplicates skip automatically.</p>
+              </div>
+            </div>
+          </div>
+
+          <footer class="px-4 py-3 border-t border-light-border bg-light-well flex items-center justify-between gap-2 shrink-0">
+            <button type="button" disabled class="h-8 px-2 rounded-sm text-light-muted/50 text-label-sm font-medium inline-flex items-center gap-1 cursor-not-allowed">
+              Dashboard Settings<i data-lucide="arrow-up-right" class="w-3.5 h-3.5" stroke-width="1.75"></i>
+            </button>
+            <div class="flex items-center gap-2">
+              <button type="button" disabled class="h-8 px-3 rounded-sm bg-light-surface border border-light-input text-light-muted/50 text-label-sm font-medium cursor-not-allowed">Cancel</button>
+              <button type="button" disabled class="h-8 px-3.5 rounded-sm bg-light-primary/85 text-on-primary text-label-sm font-medium inline-flex items-center gap-1.5 cursor-wait">
+                <i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin" stroke-width="2"></i>Saving…
+              </button>
+            </div>
+          </footer>
+        </section>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- CASE 6: 390px MOBILE VIEWPORT (NARROW + TOUCH TARGETS)              -->
+      <!-- =================================================================== -->
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-label-sm font-mono text-light-text font-medium">06 / 390px Mobile Viewport</span>
+          <span class="text-label-sm font-mono text-light-muted">364 × 488px · 40px touch</span>
+        </div>
+
+        <div class="w-[390px] bg-light-hover/70 border border-light-input rounded-sm p-3">
+          <section class="w-full min-h-[488px] bg-light-surface border border-light-input rounded-sm flex flex-col">
+            <header class="px-3.5 py-2.5 border-b border-light-border flex items-center justify-between gap-2 shrink-0">
+              <div class="flex items-center gap-2 min-w-0">
+                <h2 class="text-headline-sm font-semibold tracking-tight text-light-text">Settings</h2>
+                <span class="text-body-sm text-light-muted truncate">· Naming &amp; media</span>
+              </div>
+              <button type="button" aria-label="Close settings" class="w-10 h-10 rounded-sm hover:bg-light-hover text-light-muted inline-flex items-center justify-center shrink-0">
+                <i data-lucide="x" class="w-4 h-4" stroke-width="1.75"></i>
+              </button>
+            </header>
+
+            <div class="p-3.5 flex-1 min-h-0 flex flex-col justify-between gap-2.5">
+              <div class="flex items-center justify-between gap-3 bg-light-well border border-light-border rounded-sm px-3 py-2.5 shrink-0">
+                <div class="min-w-0">
+                  <span class="text-body-md font-medium text-light-text block">Save video thumbnail</span>
+                  <span class="text-body-sm text-light-muted">Saves cover frame alongside Reels</span>
+                </div>
+                <button type="button" role="switch" aria-checked="true" class="w-10 h-6 rounded-sm bg-light-primary p-0.5 flex items-center justify-end border border-light-primary-hover shrink-0">
+                  <span class="w-4 h-4 rounded-sm bg-on-primary"></span>
+                </button>
+              </div>
+
+              <div class="flex-1 min-h-0 flex flex-col gap-2">
+                <div class="flex items-center justify-between gap-2 shrink-0">
+                  <label class="text-body-md font-medium text-light-text">File naming template</label>
+                  <button type="button" class="h-10 px-2 rounded-sm hover:bg-light-hover text-label-sm font-medium text-light-muted">Reset</button>
+                </div>
+
+                <div class="h-[44px] overflow-x-auto overflow-y-hidden vault-scroll bg-light-well border border-light-input rounded-sm px-2 flex flex-nowrap items-center gap-1.5 shrink-0">
+                  <span class="h-7 px-2 rounded-sm bg-light-surface border border-light-input inline-flex items-center gap-1 text-label-sm font-mono text-light-text shrink-0">username<i data-lucide="x" class="w-3 h-3 text-light-muted" stroke-width="1.75"></i></span>
+                  <span class="h-7 px-1.5 rounded-sm bg-light-hover border border-light-border inline-flex items-center text-label-sm font-mono text-light-muted shrink-0">_</span>
+                  <span class="h-7 px-2 rounded-sm bg-light-surface border border-light-input inline-flex items-center gap-1 text-label-sm font-mono text-light-text shrink-0">date<i data-lucide="x" class="w-3 h-3 text-light-muted" stroke-width="1.75"></i></span>
+                  <span class="h-7 px-1.5 rounded-sm bg-light-hover border border-light-border inline-flex items-center text-label-sm font-mono text-light-muted shrink-0">_</span>
+                  <span class="h-7 px-2 rounded-sm bg-light-surface border border-light-input inline-flex items-center gap-1 text-label-sm font-mono text-light-text shrink-0">shortcode<i data-lucide="x" class="w-3 h-3 text-light-muted" stroke-width="1.75"></i></span>
+                </div>
+
+                <div class="grid grid-cols-3 gap-1.5 shrink-0">
+                  <button type="button" aria-pressed="true" class="h-10 px-2 rounded-sm bg-light-primary/10 border border-light-primary/35 text-label-sm font-mono text-light-primary inline-flex items-center justify-between gap-1"><span class="truncate">username</span><i data-lucide="check" class="w-3 h-3 shrink-0" stroke-width="2"></i></button>
+                  <button type="button" aria-pressed="true" class="h-10 px-2 rounded-sm bg-light-primary/10 border border-light-primary/35 text-label-sm font-mono text-light-primary inline-flex items-center justify-between gap-1"><span class="truncate">date</span><i data-lucide="check" class="w-3 h-3 shrink-0" stroke-width="2"></i></button>
+                  <button type="button" aria-pressed="true" class="h-10 px-2 rounded-sm bg-light-primary/10 border border-light-primary/35 text-label-sm font-mono text-light-primary inline-flex items-center justify-between gap-1"><span class="truncate">shortcode</span><i data-lucide="check" class="w-3 h-3 shrink-0" stroke-width="2"></i></button>
+                  <button type="button" aria-pressed="false" class="h-10 px-2 rounded-sm bg-light-well border border-light-input text-label-sm font-mono text-light-text inline-flex items-center justify-between gap-1"><span class="truncate">index</span><i data-lucide="plus" class="w-3 h-3 text-light-primary shrink-0" stroke-width="2"></i></button>
+                  <button type="button" aria-pressed="false" class="h-10 px-2 rounded-sm bg-light-well border border-light-input text-label-sm font-mono text-light-text inline-flex items-center justify-between gap-1"><span class="truncate">caption</span><i data-lucide="plus" class="w-3 h-3 text-light-primary shrink-0" stroke-width="2"></i></button>
+                  <button type="button" aria-pressed="false" class="h-10 px-2 rounded-sm bg-light-well border border-light-input text-label-sm font-mono text-light-text inline-flex items-center justify-between gap-1"><span class="truncate">media_type</span><i data-lucide="plus" class="w-3 h-3 text-light-primary shrink-0" stroke-width="2"></i></button>
+                </div>
+
+                <div class="h-[46px] bg-light-well border border-light-border rounded-sm px-2.5 py-1.5 min-w-0 shrink-0 flex items-center">
+                  <p class="text-mono-sm font-mono text-light-text break-all leading-snug"><span class="text-light-muted">Preview:</span> studio.noir_2026-12-30_DC9xK2p.mp4</p>
+                </div>
+
+                <div class="h-[32px] flex items-center shrink-0">
+                  <p class="text-body-sm text-light-muted leading-tight">Folder layout is set in Dashboard Settings.</p>
+                </div>
+              </div>
+            </div>
+
+            <footer class="px-3.5 py-3 border-t border-light-border bg-light-well flex items-center justify-between gap-2 shrink-0">
+              <button type="button" class="h-10 px-2 rounded-sm hover:bg-light-hover text-light-muted text-label-sm font-medium inline-flex items-center gap-1 shrink-0">
+                Dashboard<i data-lucide="arrow-up-right" class="w-3.5 h-3.5" stroke-width="1.75"></i>
+              </button>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" class="h-10 px-3 rounded-sm bg-light-surface border border-light-input text-light-text text-label-sm font-medium">Cancel</button>
+                <button type="button" class="h-10 px-3.5 rounded-sm bg-light-primary text-on-primary text-label-sm font-medium">Save</button>
+              </div>
+            </footer>
+          </section>
+        </div>
+      </div>
+
+    </main>
+
+  </div>
+
+
+
+</body></html>

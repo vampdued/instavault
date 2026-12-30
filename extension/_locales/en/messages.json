@@ -9,10 +9,10 @@
     "message": ""
   },
   "fromLbl": {
-    "message": "from"
+    "message": "From"
   },
   "toLbl": {
-    "message": "to"
+    "message": "To"
   },
   "amountTitle": {
     "message": "Download by post range"
@@ -78,7 +78,10 @@
     "message": "No posts found on Explore."
   },
   "smthWentWrong": {
-    "message": "Something went wrong. Please try again."
+    "message": "Something went wrong. Check that InstaVault is running and try again."
+  },
+  "mediaInfoByIdErr": {
+    "message": "Could not load post details. Refresh the page and try again."
   },
   "noPostsForCheckboxErr": {
     "message": "Could not find posts to select."
@@ -99,7 +102,7 @@
     "message": "Some files could not be saved."
   },
   "dwErr": {
-    "message": "Could not complete download."
+    "message": "Could not finish saving. Make sure InstaVault is running, then try again."
   },
   "disabledOptionToolTip": {
     "message": "This option is not available on this page."
@@ -128,6 +131,12 @@
   "dialogTitle": {
     "message": "Saving to InstaVault"
   },
+  "dialogCompleteTitle": {
+    "message": "Saved to InstaVault"
+  },
+  "dialogNoticeTitle": {
+    "message": "Notice"
+  },
   "dialogCancel": {
     "message": "Cancel"
   },
@@ -141,10 +150,10 @@
     "message": "InstaVault"
   },
   "noMaxForReels": {
-    "message": "The actual number of Reels may be lower than the \"to\" value."
+    "message": "The actual number of Reels may be lower than the \"To\" value."
   },
   "noMaxForPosts": {
-    "message": "The actual number of posts may be lower than the \"to\" value."
+    "message": "The actual number of posts may be lower than the \"To\" value."
   },
   "noHeadersErr": {
     "message": "Please refresh the page and try again."

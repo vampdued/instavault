@@ -1,0 +1,458 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1440, initial-scale=1.0">
+  <title>UI State Board — Checking, Offline, Error, Saving &amp; Saved (Light)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="d135f6ca651b9adf===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563eb',
+        'on-primary': '#ffffff',
+        'primary-hover': '#1d4ed8',
+        'secondary': '#2c313a',
+        'accent': '#3b82f6',
+        'neutral': '#161a1f',
+        'surface': '#161a1f',
+        'on-surface': '#f5f7fa',
+        'on-surface-variant': '#9ea7b5',
+        'surface-dim': '#1e2228',
+        'surface-container': '#23272d',
+        'surface-hover': '#2c313a',
+        'background': '#0c1014',
+        'text-primary': '#f5f7fa',
+        'text-secondary': '#9ea7b5',
+        'text-muted': '#9ea7b5',
+        'border': 'rgba(226, 232, 240, 0.12)',
+        'outline': 'rgba(226, 232, 240, 0.18)',
+        'border-subtle': 'rgba(226, 232, 240, 0.08)',
+        'error': '#f87171',
+        'success': '#34d399',
+        'warning': '#fbbf24',
+        'light-bg': '#ffffff',
+        'light-surface': '#ffffff',
+        'light-well': '#f3f5f8',
+        'light-hover': '#e8ecf2',
+        'light-border': '#e1e5ec',
+        'light-input': '#cfd6e1',
+        'light-text': '#0f141a',
+        'light-muted': '#596373',
+        'light-primary': '#1d4ed8',
+        'light-primary-hover': '#1e40af',
+        'light-success': '#047857',
+        'light-error': '#dc2626',
+        'light-warning': '#b45309',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'unit': '4px',
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+      },
+      fontFamily: {
+        'display': ['"Geist"', 'sans-serif'],
+        'headline': ['"Geist"', 'sans-serif'],
+        'title': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['28px', { lineHeight: '1.25', fontWeight: '600' }],
+        'headline-lg': ['20px', { lineHeight: '1.3', fontWeight: '600' }],
+        'headline-md': ['16px', { lineHeight: '1.3', fontWeight: '600' }],
+        'headline-sm': ['15.5px', { lineHeight: '1.3', fontWeight: '600' }],
+        'title-lg': ['14px', { lineHeight: '1.35', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '1.45', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '1.45', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '1.35', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '1.4', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'fast': '150ms',
+        'standard': '220ms',
+      },
+      transitionTimingFunction: {
+        'fast': 'ease-out',
+        'standard': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    [hidden] { display: none !important; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    body {
+      background-color: #ffffff;
+      color: #0f141a;
+      font-family: 'Geist', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-light-bg text-light-text font-body antialiased selection:bg-light-primary/20 selection:text-light-text">
+
+  <!-- 1440x900 5-Card Light-Mode UI State Board -->
+  <div class="w-full min-h-screen bg-light-bg px-10 py-6 flex flex-col gap-5">
+
+    <!-- Board Header -->
+    <header class="flex items-center justify-between border-b border-light-border pb-3 shrink-0">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-sm bg-light-surface border border-light-input flex items-center justify-center text-light-primary">
+          <i data-lucide="bookmark-check" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+        </div>
+        <div>
+          <h1 class="text-headline-sm font-semibold tracking-tight text-light-text">InstaVault — Core UI States</h1>
+          <p class="text-body-sm text-light-muted">Checking, Offline, Validation Error, Saving Progress, and Saved Complete (Option A · Sharp Flat)</p>
+        </div>
+      </div>
+      <span class="px-2.5 py-1 rounded-sm bg-light-well border border-light-border text-label-sm font-mono text-light-muted">5-State Reference Board</span>
+    </header>
+
+    <!-- ROW 1: 3 DRAWER STATES (CHECKING, OFFLINE, VALIDATION ERROR) -->
+    <section aria-label="Drawer states" class="grid grid-cols-3 gap-6 justify-items-center">
+
+      <!-- 1. CHECKING -->
+      <div class="flex flex-col gap-2 w-[320px]">
+        <div class="flex items-center justify-between">
+          <h2 class="text-title-lg font-semibold tracking-tight text-light-text">1. Checking</h2>
+          <span class="text-label-sm text-light-muted">Drawer header &amp; skeleton</span>
+        </div>
+
+        <div class="w-[320px] min-h-[382px] bg-light-surface border border-light-input rounded-sm flex flex-col">
+          <!-- Header -->
+          <div class="px-3.5 py-3 border-b border-light-border flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2 min-w-0">
+              <i data-lucide="bookmark-check" class="w-4 h-4 text-light-primary shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+              <span class="text-headline-sm font-semibold tracking-tight text-light-text">InstaVault</span>
+              <span class="px-2 py-0.5 rounded-sm bg-light-well border border-light-border text-label-sm text-light-muted inline-flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full border-2 border-light-muted animate-pulse" aria-hidden="true"></span>
+                Checking…
+              </span>
+            </div>
+            <div class="flex items-center gap-1 text-light-muted shrink-0">
+              <button type="button" aria-label="Settings" class="w-7 h-7 rounded-sm hover:bg-light-hover inline-flex items-center justify-center"><i data-lucide="settings" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i></button>
+              <button type="button" aria-label="Close" class="w-7 h-7 rounded-sm hover:bg-light-hover inline-flex items-center justify-center"><i data-lucide="x" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i></button>
+            </div>
+          </div>
+
+          <!-- Shimmer Skeleton Body matching exact tab/input geometry -->
+          <div class="flex-1 p-3.5 flex flex-col justify-between">
+            <div class="flex flex-col gap-3">
+              <!-- Segmented Tab Track Skeleton -->
+              <div class="h-9 bg-light-well border border-light-border rounded-sm p-1 grid grid-cols-3 gap-1">
+                <div class="bg-light-surface rounded-sm animate-pulse"></div>
+                <div class="bg-light-hover rounded-sm animate-pulse"></div>
+                <div class="bg-light-hover rounded-sm animate-pulse"></div>
+              </div>
+              <!-- Row 1 Skeleton (Select all / Clear) -->
+              <div class="grid grid-cols-2 gap-2">
+                <div class="h-8 bg-light-well rounded-sm animate-pulse"></div>
+                <div class="h-8 bg-light-well rounded-sm animate-pulse"></div>
+              </div>
+              <!-- Row 2 Skeleton (Stepper + First N) -->
+              <div class="grid grid-cols-[1.35fr_1fr] gap-2">
+                <div class="h-9 bg-light-well rounded-sm animate-pulse"></div>
+                <div class="h-9 bg-light-well rounded-sm animate-pulse"></div>
+              </div>
+              <!-- Helper Line Skeleton -->
+              <div class="h-3.5 w-3/4 bg-light-well rounded-sm animate-pulse"></div>
+            </div>
+            <!-- Divider + Toggle Skeleton -->
+            <div class="border-t border-light-border pt-3 flex items-center justify-between">
+              <div class="h-4 w-36 bg-light-well rounded-sm animate-pulse"></div>
+              <div class="h-5 w-9 bg-light-well rounded-sm animate-pulse"></div>
+            </div>
+          </div>
+
+          <!-- Recessed Footer -->
+          <div class="shrink-0 px-3.5 py-3 border-t border-light-border bg-light-well flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <div class="h-3.5 w-28 bg-light-hover rounded-sm animate-pulse"></div>
+              <div class="h-3.5 w-16 bg-light-hover rounded-sm animate-pulse"></div>
+            </div>
+            <button type="button" disabled class="w-full h-9 rounded-sm bg-light-surface border border-light-border text-light-muted text-label-sm font-medium cursor-not-allowed">
+              Connecting…
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. OFFLINE -->
+      <div class="flex flex-col gap-2 w-[320px]">
+        <div class="flex items-center justify-between">
+          <h2 class="text-title-lg font-semibold tracking-tight text-light-text">2. Offline</h2>
+          <span class="text-label-sm text-light-muted">Top banner + disabled CTA</span>
+        </div>
+
+        <div class="w-[320px] min-h-[382px] bg-light-surface border border-light-input rounded-sm flex flex-col">
+          <!-- Header -->
+          <div class="px-3.5 py-3 border-b border-light-border flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2 min-w-0">
+              <i data-lucide="bookmark-check" class="w-4 h-4 text-light-primary shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+              <span class="text-headline-sm font-semibold tracking-tight text-light-text">InstaVault</span>
+              <span class="px-2 py-0.5 rounded-sm bg-light-well border border-light-border text-label-sm text-light-text inline-flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-sm bg-light-error" aria-hidden="true"></span>
+                Offline
+              </span>
+            </div>
+            <div class="flex items-center gap-1 text-light-muted shrink-0">
+              <button type="button" aria-label="Settings" class="w-7 h-7 rounded-sm hover:bg-light-hover inline-flex items-center justify-center"><i data-lucide="settings" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i></button>
+              <button type="button" aria-label="Close" class="w-7 h-7 rounded-sm hover:bg-light-hover inline-flex items-center justify-center"><i data-lucide="x" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i></button>
+            </div>
+          </div>
+
+          <!-- Body with Muted #F3F5F8 Top Alert -->
+          <div class="flex-1 p-3.5 flex flex-col justify-between">
+            <div class="flex flex-col gap-3">
+              <!-- Inline Offline Alert -->
+              <div role="alert" class="bg-light-well border border-light-border rounded-sm p-2.5 flex flex-col gap-2">
+                <div class="flex items-start gap-2">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-light-error mt-1 shrink-0" aria-hidden="true"></span>
+                  <p class="text-body-sm text-light-text leading-snug">
+                    Local app unreachable on <span class="font-mono">:19201</span>. Start InstaVault to save media.
+                  </p>
+                </div>
+                <div class="pl-4">
+                  <button type="button" class="h-7 px-2.5 rounded-sm bg-light-surface hover:bg-light-hover border border-light-input text-label-sm font-medium text-light-text inline-flex items-center gap-1.5">
+                    <i data-lucide="refresh-cw" class="w-3 h-3" stroke-width="1.75" aria-hidden="true"></i>
+                    Retry
+                  </button>
+                </div>
+              </div>
+
+              <!-- Segmented Tabs -->
+              <div class="h-9 bg-light-well border border-light-border rounded-sm p-1 grid grid-cols-3 gap-1 text-label-sm font-medium">
+                <button type="button" class="rounded-sm bg-light-surface text-light-text border border-light-border">Select</button>
+                <button type="button" class="rounded-sm text-light-muted">Range</button>
+                <button type="button" class="rounded-sm text-light-muted">Date</button>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" class="h-8 rounded-sm bg-light-well border border-light-border text-label-sm font-medium text-light-text">Select all</button>
+                <button type="button" class="h-8 rounded-sm bg-light-well border border-light-border text-label-sm font-medium text-light-text">Clear</button>
+              </div>
+            </div>
+
+            <div class="border-t border-light-border pt-3 flex items-center justify-between opacity-50">
+              <span class="text-body-sm text-light-muted">Save video thumbnail</span>
+              <button type="button" role="switch" aria-checked="true" aria-label="Save video thumbnail" disabled class="w-9 h-5 rounded-sm bg-light-primary/40 p-0.5 flex items-center justify-end border border-light-primary/30 cursor-not-allowed">
+                <span class="w-3.5 h-3.5 rounded-sm bg-on-primary"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Recessed Footer with Disabled Primary CTA -->
+          <div class="shrink-0 px-3.5 py-3 border-t border-light-border bg-light-well flex flex-col gap-2">
+            <div class="flex items-center justify-between text-label-sm tabular-nums">
+              <span class="text-light-muted">Profile · @studio.noir</span>
+              <span class="text-light-text font-medium">4 selected</span>
+            </div>
+            <button type="button" disabled class="w-full h-9 rounded-sm bg-light-primary/40 text-on-primary text-label-sm font-medium cursor-not-allowed">
+              Save 4 posts
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. VALIDATION ERROR -->
+      <div class="flex flex-col gap-2 w-[320px]">
+        <div class="flex items-center justify-between">
+          <h2 class="text-title-lg font-semibold tracking-tight text-light-text">3. Validation Error</h2>
+          <span class="text-label-sm text-light-muted">Range / Date inline error</span>
+        </div>
+
+        <div class="w-[320px] min-h-[382px] bg-light-surface border border-light-input rounded-sm flex flex-col">
+          <!-- Header -->
+          <div class="px-3.5 py-3 border-b border-light-border flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2 min-w-0">
+              <i data-lucide="bookmark-check" class="w-4 h-4 text-light-primary shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+              <span class="text-headline-sm font-semibold tracking-tight text-light-text">InstaVault</span>
+              <span class="px-2 py-0.5 rounded-sm bg-light-well border border-light-border text-label-sm text-light-text inline-flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-light-success" aria-hidden="true"></span>
+                Online
+              </span>
+            </div>
+            <div class="flex items-center gap-1 text-light-muted shrink-0">
+              <button type="button" aria-label="Settings" class="w-7 h-7 rounded-sm hover:bg-light-hover inline-flex items-center justify-center"><i data-lucide="settings" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i></button>
+              <button type="button" aria-label="Close" class="w-7 h-7 rounded-sm hover:bg-light-hover inline-flex items-center justify-center"><i data-lucide="x" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i></button>
+            </div>
+          </div>
+
+          <!-- Body: Range Tab with #DC2626 Error Border + Focus Halo -->
+          <div class="flex-1 p-3.5 flex flex-col justify-between">
+            <div class="flex flex-col gap-3">
+              <div class="h-9 bg-light-well border border-light-border rounded-sm p-1 grid grid-cols-3 gap-1 text-label-sm font-medium">
+                <button type="button" class="rounded-sm text-light-muted">Select</button>
+                <button type="button" class="rounded-sm bg-light-surface text-light-text border border-light-border">Range</button>
+                <button type="button" class="rounded-sm text-light-muted">Date</button>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="flex flex-col gap-1">
+                  <label for="range-from" class="text-label-sm font-medium text-light-muted">From</label>
+                  <input id="range-from" type="text" value="50" readonly aria-invalid="true" class="h-9 px-2.5 rounded-sm bg-light-well border border-light-error ring-2 ring-light-error/20 text-body-md font-mono text-light-text tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-light-error">
+                </div>
+                <div class="flex flex-col gap-1">
+                  <label for="range-to" class="text-label-sm font-medium text-light-muted">To</label>
+                  <input id="range-to" type="text" value="12" readonly aria-invalid="true" class="h-9 px-2.5 rounded-sm bg-light-well border border-light-error ring-2 ring-light-error/20 text-body-md font-mono text-light-text tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-light-error">
+                </div>
+              </div>
+
+              <!-- Inline Error Message -->
+              <p role="alert" class="text-label-sm text-light-error flex items-center gap-1.5">
+                <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+                Start value must be less than end value.
+              </p>
+            </div>
+
+            <div class="border-t border-light-border pt-3 flex items-center justify-between">
+              <span class="text-body-sm text-light-text">Save video thumbnail</span>
+              <button type="button" role="switch" aria-checked="true" aria-label="Save video thumbnail" class="w-9 h-5 rounded-sm bg-light-primary p-0.5 flex items-center justify-end border border-light-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                <span class="w-3.5 h-3.5 rounded-sm bg-on-primary"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Recessed Footer -->
+          <div class="shrink-0 px-3.5 py-3 border-t border-light-border bg-light-well flex flex-col gap-2">
+            <div class="flex items-center justify-between text-label-sm tabular-nums">
+              <span class="text-light-muted">Profile · @studio.noir</span>
+              <span class="px-1.5 py-0.5 rounded-sm bg-light-surface border border-light-error/30 text-light-error font-medium">Invalid range</span>
+            </div>
+            <button type="button" disabled class="w-full h-9 rounded-sm bg-light-primary/40 text-on-primary text-label-sm font-medium cursor-not-allowed">
+              Save range
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ROW 2: 2 CENTERED 360px DIALOGS (SAVING PROGRESS & SAVED COMPLETE) -->
+    <section aria-label="Progress and completion dialogs" class="grid grid-cols-2 gap-6">
+
+      <!-- 4. SAVING PROGRESS -->
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <h2 class="text-title-lg font-semibold tracking-tight text-light-text">4. Saving Progress</h2>
+          <span class="text-label-sm text-light-muted">Centered 360px dialog w/ blurred backdrop</span>
+        </div>
+
+        <!-- Simulated Blurred Backdrop Container -->
+        <div class="relative h-[268px] rounded-sm border border-light-border bg-light-bg overflow-hidden flex items-center justify-center p-6">
+          <!-- Subtle Blurred IG Grid Hint Behind Backdrop -->
+          <div aria-hidden="true" class="absolute inset-0 grid grid-cols-4 gap-2 p-4 opacity-30 blur-sm">
+            <img src="../assets/asset-21ae3425e7cf.jpg" alt class="w-full h-full object-cover rounded-sm" data-stitch-original-src="a6b8306468f7a843===../../images/grid_tokyo_rain.jpg">
+            <img src="../assets/asset-48883a3ef281.jpg" alt class="w-full h-full object-cover rounded-sm" data-stitch-original-src="342e7dd3321c69ce===../../images/grid_brutalist_arch.jpg">
+            <img src="../assets/asset-0f598ae8cb69.jpg" alt class="w-full h-full object-cover rounded-sm" data-stitch-original-src="bc4e40e42c96bd53===../../images/grid_coastal_cliff.jpg">
+            <img src="../assets/asset-69b0b30eebfd.jpg" alt class="w-full h-full object-cover rounded-sm" data-stitch-original-src="d04581a62d653a3d===../../images/grid_camera_flatlay.jpg">
+          </div>
+          <div aria-hidden="true" class="absolute inset-0 bg-light-well/80 backdrop-blur-sm"></div>
+
+          <!-- Centered 360px Dialog -->
+          <div role="dialog" aria-label="Saving to InstaVault" class="relative z-10 w-[360px] bg-light-surface border border-light-input rounded-sm p-4 flex flex-col gap-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <i data-lucide="bookmark-check" class="w-4 h-4 text-light-primary shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+                <h3 class="text-headline-sm font-semibold tracking-tight text-light-text">Saving to InstaVault…</h3>
+              </div>
+              <span class="text-body-md font-mono font-medium text-light-text tabular-nums">64%</span>
+            </div>
+
+            <!-- 8px #1D4ED8 Pill Progress Bar -->
+            <div role="progressbar" aria-valuenow="64" aria-valuemin="0" aria-valuemax="100" class="w-full h-2 rounded-full bg-light-well overflow-hidden">
+              <div class="h-full w-[64%] rounded-full bg-light-primary"></div>
+            </div>
+
+            <p class="text-body-sm text-light-muted">Saved locally on your device</p>
+
+            <div class="flex items-center justify-end gap-2 pt-1">
+              <button type="button" class="h-8 px-3 rounded-sm bg-light-well hover:bg-light-hover border border-light-border text-label-sm font-medium text-light-text">
+                Run in background
+              </button>
+              <button type="button" class="h-8 px-3 rounded-sm bg-light-well hover:bg-light-hover border border-light-border text-label-sm font-medium text-light-text">
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. SAVED COMPLETE -->
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <h2 class="text-title-lg font-semibold tracking-tight text-light-text">5. Saved Complete</h2>
+          <span class="text-label-sm text-light-muted">Centered 360px dialog w/ emerald completion</span>
+        </div>
+
+        <!-- Simulated Blurred Backdrop Container -->
+        <div class="relative h-[268px] rounded-sm border border-light-border bg-light-bg overflow-hidden flex items-center justify-center p-6">
+          <!-- Subtle Blurred IG Grid Hint Behind Backdrop -->
+          <div aria-hidden="true" class="absolute inset-0 grid grid-cols-4 gap-2 p-4 opacity-30 blur-sm">
+            <img src="../assets/asset-e6a5820c0c9b.jpg" alt class="w-full h-full object-cover rounded-sm" data-stitch-original-src="68922e949674a5a1===../../images/grid_pine_mist.jpg">
+            <img src="../assets/asset-8791555ea02a.jpg" alt class="w-full h-full object-cover rounded-sm" data-stitch-original-src="7c2d7d4a0c062946===../../images/grid_espresso_studio.jpg">
+            <img src="../assets/asset-0baffd2ae647.jpg" alt class="w-full h-full object-cover rounded-sm" data-stitch-original-src="1b6376fd41367fdd===../../images/feed_desert_dunes.jpg">
+            <img src="../assets/asset-8e12ef746a37.jpg" alt class="w-full h-full object-cover rounded-sm" data-stitch-original-src="0ba77863bd3eb62a===../../images/reel_night_subway.jpg">
+          </div>
+          <div aria-hidden="true" class="absolute inset-0 bg-light-well/80 backdrop-blur-sm"></div>
+
+          <!-- Centered 360px Dialog -->
+          <div role="dialog" aria-label="Saved to InstaVault" class="relative z-10 w-[360px] bg-light-surface border border-light-input rounded-sm p-4 flex flex-col gap-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-light-success shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+                <h3 class="text-headline-sm font-semibold tracking-tight text-light-text">Saved to InstaVault</h3>
+              </div>
+              <span class="text-body-md font-mono font-medium text-light-success tabular-nums">100%</span>
+            </div>
+
+            <!-- 8px Emerald Progress Bar at 100% -->
+            <div role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" class="w-full h-2 rounded-full bg-light-well overflow-hidden">
+              <div class="h-full w-full rounded-full bg-light-success"></div>
+            </div>
+
+            <p class="text-body-sm text-light-muted tabular-nums">12 saved · 2 duplicates skipped</p>
+
+            <div class="flex items-center justify-between gap-1.5 pt-1">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <button type="button" class="h-8 px-2 rounded-sm bg-light-well hover:bg-light-hover border border-light-border text-label-sm font-medium text-light-text whitespace-nowrap">
+                  Open in Dashboard
+                </button>
+                <button type="button" class="h-8 px-2 rounded-sm bg-light-well hover:bg-light-hover border border-light-border text-label-sm font-medium text-light-text whitespace-nowrap">
+                  Show in Folder
+                </button>
+              </div>
+              <button type="button" class="h-8 px-2.5 rounded-sm bg-light-primary hover:bg-light-primary-hover text-on-primary text-label-sm font-medium shrink-0">
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+
+
+</body></html>

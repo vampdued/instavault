@@ -1,0 +1,305 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1440, initial-scale=1.0">
+  <title>Post Modal (/p/) — Carousel &amp; Inline Save (Light)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="d135f6ca651b9adf===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563eb',
+        'on-primary': '#ffffff',
+        'primary-hover': '#1d4ed8',
+        'secondary': '#2c313a',
+        'accent': '#3b82f6',
+        'neutral': '#161a1f',
+        'surface': '#161a1f',
+        'on-surface': '#f5f7fa',
+        'on-surface-variant': '#9ea7b5',
+        'surface-dim': '#1e2228',
+        'surface-container': '#23272d',
+        'surface-hover': '#2c313a',
+        'background': '#0c1014',
+        'text-primary': '#f5f7fa',
+        'text-secondary': '#9ea7b5',
+        'text-muted': '#9ea7b5',
+        'border': 'rgba(226, 232, 240, 0.12)',
+        'outline': 'rgba(226, 232, 240, 0.18)',
+        'border-subtle': 'rgba(226, 232, 240, 0.08)',
+        'error': '#f87171',
+        'success': '#34d399',
+        'warning': '#fbbf24',
+        'light-bg': '#ffffff',
+        'light-surface': '#ffffff',
+        'light-well': '#f3f5f8',
+        'light-hover': '#e8ecf2',
+        'light-border': '#e1e5ec',
+        'light-input': '#cfd6e1',
+        'light-text': '#0f141a',
+        'light-muted': '#596373',
+        'light-primary': '#1d4ed8',
+        'light-primary-hover': '#1e40af',
+        'light-success': '#047857',
+        'light-error': '#dc2626',
+        'light-warning': '#b45309',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'unit': '4px',
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+      },
+      fontFamily: {
+        'display': ['"Geist"', 'sans-serif'],
+        'headline': ['"Geist"', 'sans-serif'],
+        'title': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['28px', { lineHeight: '1.25', fontWeight: '600' }],
+        'headline-lg': ['20px', { lineHeight: '1.3', fontWeight: '600' }],
+        'headline-md': ['16px', { lineHeight: '1.3', fontWeight: '600' }],
+        'headline-sm': ['15.5px', { lineHeight: '1.3', fontWeight: '600' }],
+        'title-lg': ['14px', { lineHeight: '1.35', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '1.45', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '1.45', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '1.35', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '1.4', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'fast': '150ms',
+        'standard': '220ms',
+      },
+      transitionTimingFunction: {
+        'fast': 'ease-out',
+        'standard': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    [hidden] { display: none !important; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    body {
+      background-color: #ffffff;
+      color: #0f141a;
+      font-family: 'Geist', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-light-bg text-light-text font-body antialiased selection:bg-light-primary/20 selection:text-light-text">
+
+  <!-- 1440x900 Desktop Viewport Frame -->
+  <div class="relative w-full min-h-screen bg-light-bg flex items-center justify-center overflow-hidden">
+
+    <!-- Dimmed Light Instagram Backdrop Context -->
+    <div aria-hidden="true" class="absolute inset-0 bg-light-well/90"></div>
+
+    <!-- Instagram Modal Close × (Top-Right, completely unobstructed) -->
+    <button type="button" aria-label="Close post modal" class="fixed top-5 right-5 z-20 w-10 h-10 rounded-full bg-light-surface hover:bg-light-hover border border-light-border text-light-text inline-flex items-center justify-center">
+      <i data-lucide="x" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+    </button>
+
+    <!-- Instagram Modal < Previous Post Arrow (Left Edge, completely unobstructed) -->
+    <button type="button" aria-label="Previous post" class="fixed left-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-light-surface hover:bg-light-hover border border-light-border text-light-text inline-flex items-center justify-center">
+      <i data-lucide="chevron-left" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+    </button>
+
+    <!-- Instagram Modal > Next Post Arrow (Right Edge, completely unobstructed) -->
+    <button type="button" aria-label="Next post" class="fixed right-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-light-surface hover:bg-light-hover border border-light-border text-light-text inline-flex items-center justify-center">
+      <i data-lucide="chevron-right" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+    </button>
+
+    <!-- ================================================================= -->
+    <!-- OPEN /p/ MULTI-SLIDE CAROUSEL MODAL                               -->
+    <!-- ================================================================= -->
+    <main aria-label="Instagram post modal" class="relative z-10 w-[1040px] h-[620px] bg-light-surface border border-light-border rounded-sm grid grid-cols-[1.28fr_1fr] overflow-hidden">
+
+      <!-- Left Pane: Carousel Media (Slide 3 / 8) -->
+      <div class="relative bg-light-well flex items-center justify-center overflow-hidden border-r border-light-border">
+        <img src="../assets/asset-21ae3425e7cf.jpg" alt="Tokyo neon rain carousel slide 3 of 8" class="w-full h-full object-cover" data-stitch-original-src="a6b8306468f7a843===../../images/grid_tokyo_rain.jpg">
+
+        <!-- Slide Indicator Pill -->
+        <span class="absolute top-3 right-3 px-2 py-0.5 rounded-sm bg-light-surface/95 border border-light-border font-mono text-mono-sm text-light-text tabular-nums">3 / 8</span>
+
+        <!-- Inner Carousel < > Arrows -->
+        <button type="button" aria-label="Previous slide" class="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-light-surface/90 hover:bg-light-surface border border-light-border text-light-text inline-flex items-center justify-center">
+          <i data-lucide="chevron-left" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+        </button>
+        <button type="button" aria-label="Next slide" class="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-light-surface/90 hover:bg-light-surface border border-light-border text-light-text inline-flex items-center justify-center">
+          <i data-lucide="chevron-right" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+        </button>
+
+        <!-- 8 Carousel Dots (Slide 3 active, completely unobstructed) -->
+        <div aria-label="Carousel pagination" class="absolute bottom-3.5 inset-x-0 flex items-center justify-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-on-primary/50"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-on-primary/50"></span>
+          <span class="w-2 h-2 rounded-full bg-on-primary"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-on-primary/50"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-on-primary/50"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-on-primary/50"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-on-primary/50"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-on-primary/50"></span>
+        </div>
+      </div>
+
+      <!-- Right Pane: Post Header, Comments, Action Row & Add a Comment -->
+      <div class="flex flex-col bg-light-surface min-w-0">
+
+        <!-- IG Post Header (Follow / ... intact) -->
+        <header class="px-4 py-3 border-b border-light-border flex items-center justify-between gap-2">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="../assets/asset-65992858f080.jpg" alt="@alexphoto" class="w-8 h-8 rounded-full object-cover border border-light-border shrink-0" data-stitch-original-src="e77820517bba883c===../../images/avatar_alexphoto.jpg">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-body-md font-semibold text-light-text truncate">alexphoto</span>
+              <span class="text-light-muted">·</span>
+              <button type="button" class="text-body-md font-medium text-light-primary hover:text-light-primary-hover">Follow</button>
+            </div>
+          </div>
+          <button type="button" aria-label="Post options" class="w-8 h-8 inline-flex items-center justify-center rounded-sm text-light-muted hover:text-light-text hover:bg-light-hover">
+            <i data-lucide="more-horizontal" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+          </button>
+        </header>
+
+        <!-- Comments Thread -->
+        <div class="flex-1 p-4 flex flex-col gap-4 overflow-hidden">
+          <div class="flex items-start gap-3">
+            <img src="../assets/asset-65992858f080.jpg" alt="@alexphoto" class="w-7 h-7 rounded-full object-cover border border-light-border shrink-0 mt-0.5" data-stitch-original-src="e77820517bba883c===../../images/avatar_alexphoto.jpg">
+            <div class="text-body-md leading-relaxed">
+              <span class="font-semibold text-light-text mr-1.5">alexphoto</span>
+              <span class="text-light-text">Shinjuku rain study — 8 frames on 35mm Cinestill 800T.</span>
+              <p class="text-body-sm text-light-muted mt-1 tabular-nums">2h</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-3">
+            <img src="../assets/asset-f333a10da399.jpg" alt="@studio.noir" class="w-7 h-7 rounded-full object-cover border border-light-border shrink-0 mt-0.5" data-stitch-original-src="b7b6b6a61543b6b5===../../images/avatar_studionoir.jpg">
+            <div class="text-body-md leading-relaxed">
+              <span class="font-semibold text-light-text mr-1.5">studio.noir</span>
+              <span class="text-light-text">The reflections on slide 3 are unreal.</span>
+              <p class="text-body-sm text-light-muted mt-1 tabular-nums">1h · 14 likes</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Post Action Row + Injected InstaVault Split-Button + Open Popover -->
+        <div class="relative px-4 pt-3 pb-2 border-t border-light-border flex flex-col gap-2">
+
+          <!-- Open Popover Menu (positioned cleanly ABOVE split-button, never covering Add a comment...) -->
+          <div role="menu" aria-label="Save carousel options" class="absolute right-11 bottom-20 z-30 w-48 p-1 rounded-sm bg-light-surface border border-light-input flex flex-col gap-0.5">
+            <button type="button" role="menuitem" class="w-full h-8 px-2.5 rounded-sm bg-light-hover text-light-text text-label-sm font-medium flex items-center justify-between gap-2 tabular-nums">
+              <span class="inline-flex items-center gap-2">
+                <i data-lucide="image" class="w-3.5 h-3.5 text-light-primary" stroke-width="1.75" aria-hidden="true"></i>
+                <span>This slide (3 / 8)</span>
+              </span>
+              <i data-lucide="check" class="w-3.5 h-3.5 text-light-primary" stroke-width="2" aria-hidden="true"></i>
+            </button>
+            <button type="button" role="menuitem" class="w-full h-8 px-2.5 rounded-sm hover:bg-light-hover text-light-text text-label-sm font-medium flex items-center gap-2 tabular-nums">
+              <i data-lucide="layers" class="w-3.5 h-3.5 text-light-muted" stroke-width="1.75" aria-hidden="true"></i>
+              <span>All slides (8)</span>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <!-- IG Left Icons -->
+            <div class="flex items-center gap-4 text-light-text">
+              <button type="button" aria-label="Like" class="hover:text-light-muted"><i data-lucide="heart" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i></button>
+              <button type="button" aria-label="Comment" class="hover:text-light-muted"><i data-lucide="message-circle" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i></button>
+              <button type="button" aria-label="Share" class="hover:text-light-muted"><i data-lucide="send" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i></button>
+            </div>
+
+            <!-- Right Cluster: Inline Save Split-Button LEFT of IG Bookmark -->
+            <div class="flex items-center gap-2.5">
+              <div class="inline-flex items-center rounded-sm overflow-hidden border border-light-primary-hover">
+                <button type="button" class="h-8 px-2.5 bg-light-primary hover:bg-light-primary-hover text-on-primary text-label-sm font-medium inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                  <i data-lucide="bookmark-plus" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>
+                  <span data-design-text-token="label-sm">Save post</span>
+                </button>
+                <button type="button" aria-label="More save options" aria-expanded="true" class="h-8 w-7 bg-light-primary hover:bg-light-primary-hover text-on-primary border-l border-on-primary/25 inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                  <i data-lucide="chevron-down" class="w-3.5 h-3.5" stroke-width="2" aria-hidden="true"></i>
+                </button>
+              </div>
+              <button type="button" aria-label="Instagram Bookmark" class="w-8 h-8 inline-flex items-center justify-center text-light-text hover:text-light-muted">
+                <i data-lucide="bookmark" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="text-body-sm tabular-nums">
+            <p class="font-semibold text-light-text">1,482 likes</p>
+            <p class="text-light-muted uppercase text-label-sm mt-0.5">2 hours ago</p>
+          </div>
+        </div>
+
+        <!-- Bottom "Add a comment..." Bar (completely intact) -->
+        <div class="px-4 py-3 border-t border-light-border flex items-center gap-3 bg-light-surface">
+          <button type="button" aria-label="Add emoji" class="text-light-muted hover:text-light-text">
+            <i data-lucide="smile" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+          </button>
+          <input type="text" placeholder="Add a comment..." class="flex-1 bg-transparent border-0 p-0 text-body-md text-light-text placeholder:text-light-muted focus:ring-0">
+          <button type="button" class="text-label-sm font-semibold text-light-primary hover:text-light-primary-hover">Post</button>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- ================================================================= -->
+    <!-- TUCKED MINIMAL BOTTOM-LEFT LAUNCHER CHIP                          -->
+    <!-- ================================================================= -->
+    <button type="button" aria-label="Open InstaVault (Online, 4 selected)" class="fixed left-4 bottom-4 z-30 w-10 h-10 rounded-sm bg-light-surface hover:bg-light-hover border border-light-input text-light-text inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+      <i data-lucide="bookmark-check" class="w-5 h-5 text-light-primary" stroke-width="1.75" aria-hidden="true"></i>
+      <span aria-hidden="true" class="absolute -top-1 -left-1 w-2.5 h-2.5 rounded-full bg-light-success ring-2 ring-light-bg"></span>
+      <span class="absolute -top-1.5 -right-1.5 min-w-4 h-4 px-1 rounded-sm bg-light-primary text-on-primary font-mono text-mono-sm tabular-nums inline-flex items-center justify-center border border-light-bg">4</span>
+    </button>
+
+    <!-- ================================================================= -->
+    <!-- SUBTLE STATE PERSISTENCE ANNOTATION (BOTTOM-CENTER)               -->
+    <!-- ================================================================= -->
+    <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 px-3 py-1.5 rounded-sm bg-light-surface border border-light-border flex items-center gap-2">
+      <i data-lucide="info" class="w-3.5 h-3.5 text-light-primary shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+      <span class="font-mono text-mono-sm text-light-muted">Drawer &amp; selection state persist across ?img_index= slide flips</span>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- MINIATURE NARROW-GAP CALLOUT (BOTTOM-RIGHT)                       -->
+    <!-- ================================================================= -->
+    <aside aria-label="Narrow gap compact fallback" class="fixed right-5 bottom-4 z-20 p-2.5 rounded-sm bg-light-surface border border-light-border flex flex-col gap-1.5">
+      <span class="text-label-sm text-light-muted">Narrow gap fallback</span>
+      <div class="flex items-center gap-2 bg-light-well px-2.5 py-1.5 rounded-sm border border-light-border">
+        <div class="inline-flex items-center rounded-sm overflow-hidden border border-light-primary-hover">
+          <button type="button" class="h-7 px-2 bg-light-primary text-on-primary text-label-sm font-medium">
+            <span data-design-text-token="label-sm">Save</span>
+          </button>
+          <button type="button" aria-label="Compact save options" class="h-7 w-6 bg-light-primary text-on-primary border-l border-on-primary/25 inline-flex items-center justify-center">
+            <i data-lucide="chevron-down" class="w-3 h-3" stroke-width="2" aria-hidden="true"></i>
+          </button>
+        </div>
+        <i data-lucide="bookmark" class="w-4 h-4 text-light-text" stroke-width="1.75" aria-hidden="true"></i>
+      </div>
+    </aside>
+
+  </div>
+
+
+
+</body></html>

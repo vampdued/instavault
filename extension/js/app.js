@@ -113,8 +113,13 @@
     );
   }
 
+  let activeProfileWaitCleanup = null;
   function waitForProfileReady(username, cb) {
     if (!username) return cb(false);
+    if (activeProfileWaitCleanup) {
+      activeProfileWaitCleanup();
+      activeProfileWaitCleanup = null;
+    }
     let intervalId = null;
     let timeoutId = null;
     function cleanup() {
@@ -126,8 +131,12 @@
         clearTimeout(timeoutId);
         timeoutId = null;
       }
+      if (activeProfileWaitCleanup === cleanup) {
+        activeProfileWaitCleanup = null;
+      }
     }
     function check() {
+      if (typeof document !== "undefined" && document.hidden) return false;
       if (username && isProfileHeaderPresent(username)) {
         cleanup();
         cb(username !== "explore");
@@ -137,7 +146,8 @@
     }
     if (!check()) {
       cleanup();
-      intervalId = setInterval(check, 10);
+      activeProfileWaitCleanup = cleanup;
+      intervalId = setInterval(check, 50);
       timeoutId = setTimeout(function () {
         cleanup();
         cb(false);
@@ -212,34 +222,56 @@
   }
 
   function isDarkTheme() {
-    if (
-      document.documentElement.classList.contains("dark") ||
-      (document.body && document.body.classList.contains("dark"))
-    )
-      return true;
-    if (document.documentElement.getAttribute("data-theme") === "dark") return true;
-    if (
-      document.body &&
-      (document.body.classList.contains("_a83e") ||
-        document.documentElement.classList.contains("_a83e"))
-    )
-      return true;
-    let stored = localStorage.getItem("igt");
-    if (stored === "dark") return true;
+    let stored = null;
+    try {
+      stored = localStorage.getItem("igt");
+    } catch (_) {}
+    let bgColor = "";
     try {
       let el = document.body || document.documentElement;
-      if (el) {
-        let bg = window.getComputedStyle(el).backgroundColor;
-        let m = bg.match(/\d+/g);
-        if (m && m.length >= 3) {
-          let lum = 0.299 * +m[0] + 0.587 * +m[1] + 0.114 * +m[2];
-          if (lum < 128) return true;
+      if (el) bgColor = window.getComputedStyle(el).backgroundColor || "";
+    } catch (_) {}
+    const signals = {
+      htmlClasses: Array.from(document.documentElement.classList || []),
+      bodyClasses: document.body ? Array.from(document.body.classList || []) : [],
+      dataTheme: document.documentElement.getAttribute("data-theme"),
+      storedTheme: stored,
+      bgColor,
+      prefersDark: Boolean(
+        window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+      ),
+    };
+    if (
+      window.InstaVaultDomHelpers &&
+      typeof window.InstaVaultDomHelpers.detectDarkTheme === "function"
+    ) {
+      return window.InstaVaultDomHelpers.detectDarkTheme(signals);
+    }
+    if (
+      signals.htmlClasses.includes("__fb-dark-mode") ||
+      signals.htmlClasses.includes("dark") ||
+      signals.bodyClasses.includes("__fb-dark-mode") ||
+      signals.bodyClasses.includes("dark") ||
+      signals.dataTheme === "dark" ||
+      signals.bodyClasses.includes("_a83e") ||
+      signals.htmlClasses.includes("_a83e") ||
+      stored === "dark"
+    ) {
+      return true;
+    }
+    const normalizedBg = bgColor.trim().toLowerCase();
+    if (normalizedBg && normalizedBg !== "transparent") {
+      const m = normalizedBg.match(
+        /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,/\s]+([\d.]+))?\s*\)$/,
+      );
+      if (m) {
+        const alpha = m[4] !== undefined ? parseFloat(m[4]) : 1;
+        if (alpha > 0) {
+          return 0.299 * +m[1] + 0.587 * +m[2] + 0.114 * +m[3] < 128;
         }
       }
-    } catch (_) {}
-    if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)
-      return true;
-    return false;
+    }
+    return signals.prefersDark;
   }
 
   function pauseActiveMedia() {
@@ -281,12 +313,24 @@
     };
   }
 
+      function formatLocalDate(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+      function parseLocalDate(str) {
+        if (typeof str !== "string") return null;
+        const m = str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (!m) return null;
+        return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      }
       function a(t) {
         if (
           ((O.downloadingFlag = !1),
           (c.isLoaderActive = !1),
           c.$t(),
-          (() => { const caps = getCurrentCapabilities(); return !caps.type || caps.type === "unknown" || caps.isStoryOrHighlight; })())
+          getCurrentCapabilities().isStoryOrHighlight)
         ) {
           let t = document.querySelector('svg[aria-label="Play"]');
           if (t) return t.parentElement.click();
@@ -314,7 +358,13 @@
           ((O.downloadingFlag = !1), (c.isLoaderActive = !1), (c.isCancelState = !0));
           let t = document.querySelector(".mdfi-dialog-base"),
             e = document.querySelector(".mdfi-interceptor-loader-base");
-          (t && t.remove(), e && e.remove());
+          if (t) {
+            if (typeof t.close === "function" && t.open) {
+              try { t.close(); } catch (_) {}
+            }
+            t.remove();
+          }
+          e && e.remove();
         }
         static xt(t) {
           let dialog = document.querySelector(".mdfi-dialog-base");
@@ -323,37 +373,61 @@
           if (existingLoader) existingLoader.remove();
           let loader = document.createElement("div");
           loader.className = "mdfi-dialog-loader-base";
-          loader.innerHTML = `
-            <div class="mdfi-dialog-status-row">
-              <span class="mdfi-dialog-message-base">${t}</span>
-            </div>
-            <div class="mdfi-dialog-footer" style="justify-content: flex-end; margin-top: 14px;">
-              <button class="mdfi-dialog-cancel-base">${chrome.i18n.getMessage("dialogClose")}</button>
-            </div>
-          `;
+          const row = document.createElement("div");
+          row.className = "mdfi-dialog-status-row";
+          const iconWrap = document.createElement("span");
+          iconWrap.setAttribute("aria-hidden", "true");
+          iconWrap.innerHTML = `<svg class="mdfi-dialog-notice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`;
+          const msg = document.createElement("span");
+          msg.className = "mdfi-dialog-message-base";
+          msg.setAttribute("role", "alert");
+          msg.textContent = typeof t === "string" ? t : String(t || "");
+          row.appendChild(iconWrap);
+          row.appendChild(msg);
+          const footer = document.createElement("div");
+          footer.className = "mdfi-dialog-footer mdfi-dialog-footer-end";
+          const msgText = typeof t === "string" ? t : String(t || "");
+          if (/offline|not responding|running/i.test(msgText)) {
+            const retryBtn = document.createElement("button");
+            retryBtn.type = "button";
+            retryBtn.className = "mdfi-dialog-cancel-base";
+            retryBtn.textContent = "Retry";
+            retryBtn.addEventListener("click", function () {
+              a();
+              E.refreshDaemonStatus();
+            });
+            footer.appendChild(retryBtn);
+          }
+          const closeBtn = document.createElement("button");
+          closeBtn.type = "button";
+          closeBtn.className = "mdfi-dialog-cancel-base iv-btn-primary";
+          closeBtn.setAttribute("autofocus", "");
+          closeBtn.textContent = chrome.i18n.getMessage("dialogClose") || "Close";
+          closeBtn.addEventListener("click", a);
+          footer.appendChild(closeBtn);
+          loader.appendChild(row);
+          loader.appendChild(footer);
           dialog.appendChild(loader);
-          let i = loader.querySelector(".mdfi-dialog-cancel-base");
-          i && i.addEventListener("click", a);
+          closeBtn.focus();
         }
         static Et(t) {
-          ((O.downloadingFlag = !1), c.$t(), c.Tt(), c.xt(t));
+          ((O.downloadingFlag = !1), c.$t(), c.Tt("notice"), c.xt(t));
         }
         static Pt(t) {
+          if (c.isCancelState) return;
           if (!c.isLoaderActive) {
             if (window.InstaVaultClient) window.InstaVaultClient.notifySyncStart("", "preparing");
-            c.Tt();
+            c.Tt("progress");
             let loader = document.createElement("div");
             loader.className = "mdfi-dialog-loader-base";
             loader.innerHTML = `
               <div class="mdfi-dialog-status-row">
-                <span class="mdfi-dialog-status-text">${chrome.i18n.getMessage("dialogArchiving") || "Saving media to InstaVault…"}</span>
+                <span class="mdfi-dialog-status-text" role="status">${chrome.i18n.getMessage("dialogArchiving") || "Saving media to InstaVault…"}</span>
               </div>
-              <div class="mdfi-dialog-progress-full-base">
-                <div class="mdfi-dialog-progress-base"></div>
-              </div>
+              <progress class="mdfi-dialog-progress-full-base" max="100" value="0" aria-label="Save progress"></progress>
               <div class="mdfi-dialog-footer">
                 <span class="mdfi-dialog-subtext">${chrome.i18n.getMessage("dialogSubtext") || "Saved locally on your device"}</span>
-                <button class="mdfi-dialog-cancel-base">${chrome.i18n.getMessage("dialogCancel")}</button>
+                <button type="button" class="mdfi-dialog-cancel-base">${chrome.i18n.getMessage("dialogCancel") || "Cancel"}</button>
               </div>
             `;
             let dialog = document.querySelector(".mdfi-dialog-base");
@@ -363,68 +437,103 @@
           }
           let pct = Math.min(100, Math.max(0, parseInt(t) || 0));
           let percEl = document.querySelector(".mdfi-dialog-progress-percantage-base");
-          let barEl = document.querySelector(".mdfi-dialog-progress-base");
+          let barEl = document.querySelector(".mdfi-dialog-progress-full-base");
           let statusEl = document.querySelector(".mdfi-dialog-status-text");
+          let titleEl = document.querySelector(".mdfi-dialog-title-base");
           let cancelBtn = document.querySelector(".mdfi-dialog-cancel-base");
           let dialogEl = document.querySelector(".mdfi-dialog-base");
 
           if (barEl) {
-            barEl.style.width = pct + "%";
+            if (barEl.tagName === "PROGRESS") {
+              barEl.value = pct;
+            } else {
+              barEl.style.width = pct + "%";
+            }
           }
           if (percEl) {
             percEl.textContent = pct + "%";
           }
           if (pct >= 100) {
             if (dialogEl) dialogEl.classList.add("mdfi-dialog-complete");
+            if (titleEl) {
+              titleEl.textContent =
+                chrome.i18n.getMessage("dialogCompleteTitle") || "Saved to InstaVault";
+            }
             if (statusEl) {
               statusEl.innerHTML = `
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 6px;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <polyline points="20 6 9 17 4 12"></polyline>
                 </svg>
-                <span>${chrome.i18n.getMessage("downloadDoneSuccess")}</span>
+                <span>${chrome.i18n.getMessage("downloadDoneSuccess") || "Saved successfully"}</span>
               `;
             }
             if (cancelBtn) {
-              cancelBtn.textContent = chrome.i18n.getMessage("dialogClose");
-              cancelBtn.classList.add("mdfi-btn-complete");
-              cancelBtn.removeEventListener("click", u);
-              cancelBtn.addEventListener("click", a);
-            }
-            if (!c.autoDismissTimeout) {
-              c.autoDismissTimeout = setTimeout(function () {
-                if (dialogEl) {
-                  dialogEl.style.opacity = "0";
-                  dialogEl.style.transform = "translate(-50%, -46%) scale(0.96)";
-                  let backdrop = document.querySelector(".mdfi-interceptor-loader-base");
-                  if (backdrop) backdrop.style.opacity = "0";
-                }
-                setTimeout(a, 250);
-              }, 1800);
+              if (!cancelBtn.classList.contains("mdfi-btn-complete")) {
+                cancelBtn.textContent = "Done";
+                cancelBtn.classList.add("mdfi-btn-complete");
+                cancelBtn.removeEventListener("click", u);
+                cancelBtn.addEventListener("click", a);
+                cancelBtn.focus();
+              }
             }
           }
         }
-        static Tt() {
+        static Tt(mode = "progress") {
           c.isLoaderActive = !0;
           if (c.autoDismissTimeout) {
             clearTimeout(c.autoDismissTimeout);
             c.autoDismissTimeout = null;
           }
           E.Ke();
-          let t = document.createElement("div");
-          t.className = "mdfi-interceptor-loader-base";
-          document.body.appendChild(t);
-          let e = document.createElement("div");
+          const isNotice = mode === "notice";
+          const titleText = isNotice
+            ? chrome.i18n.getMessage("dialogNoticeTitle") || "Notice"
+            : chrome.i18n.getMessage("dialogTitle") || "Saving to InstaVault";
+          const e = document.createElement("dialog");
           e.className = "mdfi-dialog-base";
+          e.setAttribute("aria-labelledby", "ivModalTitle");
           e.innerHTML = `
             <div class="mdfi-dialog-header">
               <div class="mdfi-dialog-brand">
-                <div class="mdfi-dialog-logo-base"></div>
-                <span class="mdfi-dialog-title-base">${chrome.i18n.getMessage("dialogTitle")}</span>
+                <div class="mdfi-dialog-logo-base" aria-hidden="true"></div>
+                <h2 id="ivModalTitle" class="mdfi-dialog-title-base">${titleText}</h2>
               </div>
-              <span class="mdfi-dialog-progress-percantage-base">0%</span>
+              ${isNotice ? "" : '<span class="mdfi-dialog-progress-percantage-base">0%</span>'}
             </div>
           `;
-          document.body.appendChild(e);
+          e.addEventListener("cancel", function (ev) {
+            ev.preventDefault();
+            if (isNotice || e.classList.contains("mdfi-dialog-complete")) a();
+            else u();
+          });
+          e.addEventListener("click", function (ev) {
+            if (ev.target !== e) return;
+            if (!isNotice && !e.classList.contains("mdfi-dialog-complete")) return;
+            const rect = e.getBoundingClientRect();
+            const inside =
+              ev.clientX >= rect.left &&
+              ev.clientX <= rect.right &&
+              ev.clientY >= rect.top &&
+              ev.clientY <= rect.bottom;
+            if (!inside) a();
+          });
+          if (typeof e.showModal === "function") {
+            document.body.appendChild(e);
+            try {
+              e.showModal();
+            } catch (_) {
+              e.setAttribute("open", "");
+              const t = document.createElement("div");
+              t.className = "mdfi-interceptor-loader-base";
+              document.body.appendChild(t);
+            }
+          } else {
+            const t = document.createElement("div");
+            t.className = "mdfi-interceptor-loader-base";
+            document.body.appendChild(t);
+            e.setAttribute("open", "");
+            document.body.appendChild(e);
+          }
         }
       }
       class l {
@@ -596,7 +705,10 @@
         static async Wt(t) {
           if (!t.node || !t.node.id) return null;
           let e = await B.jt(t.node.id).catch(function (t) {
-            c.Et(chrome.i18n.getMessage("mediaInfoByIdErr"));
+            c.Et(
+              chrome.i18n.getMessage("mediaInfoByIdErr") ||
+                "Could not load post details. Refresh the page and try again.",
+            );
           });
           if (!e && !Array.isArray(e) && !e.length) return null;
           let i = d.Ft(e[0]);
@@ -1042,23 +1154,30 @@
           me: -1,
           pe(t) {
             const e = window.getSelection();
-            if (0 === e.rangeCount) return;
+            if (!e || 0 === e.rangeCount) return;
             const i = e.getRangeAt(0);
             if (!t.contains(i.startContainer)) return;
-            for (
-              ;
-              "tag" ===
-                i.commonAncestorContainer.parentNode.nodeName.toLowerCase() &&
-              !(i.endOffset > t.innerHTML.length);
+            while (
+              i.commonAncestorContainer &&
+              i.commonAncestorContainer.parentNode &&
+              i.commonAncestorContainer.parentNode.nodeName &&
+              "tag" === i.commonAncestorContainer.parentNode.nodeName.toLowerCase() &&
+              i.endOffset < t.childNodes.length
             ) {
               let e = i.startOffset;
-              (i.setStart(t, e++), i.setEnd(t, e++));
+              (i.setStart(t, e++), i.setEnd(t, Math.min(e, t.childNodes.length)));
             }
             const n = i.cloneRange();
             (n.selectNodeContents(t), n.setEnd(i.endContainer, i.endOffset));
             let r = n.toString().length;
-            n.startContainer.textContent.trim().length ||
-              ((n.startContainer.textContent = ""), (r = 0));
+            if (
+              n.startContainer &&
+              n.startContainer.nodeType === Node.TEXT_NODE &&
+              !n.startContainer.textContent.trim().length
+            ) {
+              n.startContainer.textContent = "";
+              r = 0;
+            }
             this.me = r;
           },
           _e(t) {
@@ -1085,34 +1204,51 @@
           we(t, e, i) {
             const n = window.getSelection(),
               r = document.createRange();
-            if (0 === i && 0 === t.childNodes.length) t.appendChild(e);
-            else if (i > 0) {
+            const len = (t.textContent || "").length;
+            const pos = typeof i === "number" && i >= 0 ? Math.min(i, len) : len;
+            if (pos === 0 && t.childNodes.length === 0) {
+              t.appendChild(e);
+            } else if (pos >= len && t.childNodes.length > 0) {
+              t.appendChild(e);
+              r.setStartAfter(e);
+              r.collapse(!0);
+              n.removeAllRanges();
+              n.addRange(r);
+            } else if (pos > 0) {
               let s = 0;
               const o = [t];
+              let placed = false;
               for (; o.length > 0; ) {
-                const t = o.pop();
-                if (t.nodeType === Node.TEXT_NODE) {
-                  const e = t.textContent.length;
-                  if (s + e >= i) {
-                    (r.setStart(t, i - s), r.setEnd(t, i - s));
+                const cur = o.pop();
+                if (cur.nodeType === Node.TEXT_NODE) {
+                  const textLen = cur.textContent.length;
+                  if (s + textLen >= pos) {
+                    (r.setStart(cur, pos - s), r.setEnd(cur, pos - s));
+                    placed = true;
                     break;
                   }
-                  s += e;
+                  s += textLen;
                 } else if (
-                  t.nodeType === Node.ELEMENT_NODE &&
-                  "tag" !== t.tagName.toLowerCase()
+                  cur.nodeType === Node.ELEMENT_NODE &&
+                  "tag" !== cur.tagName.toLowerCase()
                 )
-                  for (let e = t.childNodes.length - 1; e >= 0; e--)
-                    o.push(t.childNodes[e]);
-                else s += t.textContent.length;
+                  for (let idx = cur.childNodes.length - 1; idx >= 0; idx--)
+                    o.push(cur.childNodes[idx]);
+                else s += cur.textContent.length;
               }
-              (n.removeAllRanges(),
-                n.addRange(r),
-                r.insertNode(e),
-                r.setStartAfter(e),
-                r.collapse(!0),
-                n.removeAllRanges(),
-                n.addRange(r));
+              if (placed) {
+                (n.removeAllRanges(),
+                  n.addRange(r),
+                  r.insertNode(e),
+                  r.setStartAfter(e),
+                  r.collapse(!0),
+                  n.removeAllRanges(),
+                  n.addRange(r));
+              } else {
+                t.appendChild(e);
+              }
+            } else {
+              t.insertBefore(e, t.firstChild);
             }
           },
           be(t) {
@@ -1126,97 +1262,210 @@
         },
         y = {
           ge(t) {
-            x.ke();
+            x.closeSettingsAndRestore();
           },
           ye(t) {
             let e = t.target.closest(".mdfi-settings-menu-base"),
-              i = e.querySelector("input").checked || !1,
+              thumbEl = e.querySelector("#ivSettingsDwThumb") || e.querySelector("input"),
+              i = thumbEl
+                ? thumbEl.getAttribute("role") === "switch"
+                  ? thumbEl.getAttribute("aria-checked") === "true"
+                  : Boolean(thumbEl.checked)
+                : !1,
               n = e.querySelector(".file .input-view .wrap");
-            const invalid =
-              !n || n.childElementCount < 1
-                ? (n && n.classList.add("warn"), (t.target.disabled = !0), !0)
-                : (n.classList.remove("warn"), (t.target.disabled = !1), !1);
-            invalid ||
-              (f.Rt({
-                isDwThumb: i,
-                fileNamePattern: $.$e(n.innerHTML),
-              }),
-              x.ke());
+            const valid = Boolean(
+              n &&
+                (n.childElementCount > 0 ||
+                  n.textContent.replace(/\u00a0/g, "").trim().length > 0),
+            );
+            const errEl = e.querySelector("#ivFilePatternErr");
+            if (!valid) {
+              if (n) {
+                n.classList.add("warn");
+                n.setAttribute("aria-invalid", "true");
+              }
+              if (errEl) errEl.hidden = false;
+              t.target.disabled = !0;
+              return;
+            }
+            n.classList.remove("warn");
+            n.removeAttribute("aria-invalid");
+            if (errEl) errEl.hidden = true;
+            t.target.disabled = !1;
+            f.Ut = i;
+            f.Rt({
+              isDwThumb: i,
+              fileNamePattern: $.$e(n.innerHTML),
+            });
+            x.closeSettingsAndRestore();
           },
           xe(t) {
-            let e,
-              i = (
-                "dw-thumb" === t.target.className
-                  ? t.target
-                  : t.target.closest(".dw-thumb")
-              ).querySelector("input");
+            if (
+              t &&
+              t.target &&
+              t.target.closest &&
+              t.target.closest("#ivSettingsDwThumb, label.mdfi-checkbox-container-settings, label.dw-thumb")
+            ) {
+              return;
+            }
+            const host =
+              t && t.target && t.target.className === "dw-thumb"
+                ? t.target
+                : t && t.target && t.target.closest
+                  ? t.target.closest(".dw-thumb")
+                  : null;
+            if (!host) return;
+            const sw = host.querySelector("#ivSettingsDwThumb");
+            if (sw && sw.getAttribute("role") === "switch") {
+              sw.setAttribute(
+                "aria-checked",
+                String(sw.getAttribute("aria-checked") !== "true"),
+              );
+              return;
+            }
+            const i = host.querySelector("input");
             if (!i) return;
-            let n = i.checked || !1;
-            i.checked = !n;
+            i.checked = !i.checked;
           },
           Ee(t) {
-            let e = t.target,
-              i = "</tag>&nbsp;",
-              n = new RegExp(`${i}${t.data}$`);
-            (n.test(e.innerHTML) &&
-              (e.innerHTML = e.innerHTML.replace(n, `${i}${f.Nt}${t.data}`)),
-              k._e(e),
-              x.Te(e));
+            if (!t || typeof t.data !== "string" || !t.data) return;
+            const e = t.target;
+            const sel = window.getSelection();
+            if (!sel || !sel.rangeCount) return;
+            const range = sel.getRangeAt(0);
+            const node = range.startContainer;
+            if (node && node.nodeType === Node.TEXT_NODE) {
+              const prev = node.previousSibling;
+              const isAfterTag =
+                prev &&
+                prev.nodeType === Node.ELEMENT_NODE &&
+                prev.tagName.toLowerCase() === "tag";
+              const raw = node.textContent;
+              if (
+                isAfterTag &&
+                (raw === "\u00a0" + t.data || raw === " " + t.data)
+              ) {
+                node.textContent = f.Nt + t.data;
+                range.setStart(node, node.textContent.length);
+                range.collapse(true);
+                sel.removeAllRanges();
+                sel.addRange(range);
+              }
+            }
+            x.Te(e);
+            y.Ae(e);
           },
           Pe(t) {
             let e = t.target;
             const i =
               (e.hasAttribute("template") && e.getAttribute("template")) ||
               null;
+            const dropdown = e.closest(".dropdown");
             let n =
-              t.target
-                .closest(".dropdown")
-                .parentNode.querySelector(".input-view .wrap") || null;
+              (dropdown &&
+                dropdown.parentNode.querySelector(".input-view .wrap")) ||
+              null;
             (x.Ie(e.textContent, i, e), x.Te(n));
+            if (n) y.Ae(n);
+            if (dropdown) {
+              const list = dropdown.querySelector(".list");
+              const trigger = dropdown.querySelector(".iv-dropdown-trigger");
+              if (list) list.classList.remove("iv-open");
+              if (trigger) {
+                trigger.setAttribute("aria-expanded", "false");
+                trigger.focus();
+              }
+            }
           },
           Ae(t) {
             let e = document.querySelector(
               ".mdfi-settings-menu-base .mdfi-settings-control .save",
             );
-            t.innerHTML.trim().length
-              ? (t.classList.remove("warn"), (e.disabled = !1))
-              : (t.classList.add("warn"), (e.disabled = !0));
+            const errEl = document.querySelector("#ivFilePatternErr");
+            const valid = Boolean(
+              t &&
+                (t.childElementCount > 0 ||
+                  t.textContent.replace(/\u00a0/g, "").trim().length > 0),
+            );
+            if (t) {
+              t.classList.toggle("warn", !valid);
+              if (valid) t.removeAttribute("aria-invalid");
+              else t.setAttribute("aria-invalid", "true");
+            }
+            if (errEl) errEl.hidden = valid;
+            if (e) e.disabled = !valid;
           },
           Se(t) {
             let e = this;
             (t.addEventListener("keydown", e.Ne),
               t.addEventListener("beforeinput", e.Ne),
-              t.addEventListener("keydown", (t) => e.Ae.call(e, t.target)),
-              t.addEventListener("keyup", (t) => e.Ae.call(e, t.target)),
-              t.addEventListener("beforeinput", (t) => e.Ae.call(e, t.target)),
-              t.addEventListener("click", (t) => e.Ae.call(e, t.target)),
-              t.addEventListener("focus", (t) => e.Ae.call(e, t.target)));
+              t.addEventListener("input", () => e.Ae(t)),
+              t.addEventListener("keyup", () => e.Ae(t)),
+              t.addEventListener("click", () => e.Ae(t)),
+              t.addEventListener("focus", () => e.Ae(t)));
           },
           Ne(t) {
-            x.Te(t.target);
-            const e = void 0,
-              i = window.getSelection().getRangeAt(0),
-              n = i.startContainer.parentNode;
-            ("tag" === n.tagName.toLowerCase() && t.preventDefault(),
-              "tag" !== n.tagName.toLowerCase() ||
-                "keydown" !== t.type ||
-                (8 !== t.keyCode && 46 !== t.keyCode) ||
-                n.remove());
-            let r = i.startContainer;
+            if (t.type === "keydown" && t.key === "Enter") {
+              t.preventDefault();
+              const dlg = t.target && t.target.closest && t.target.closest(".mdfi-settings-menu-base");
+              const saveBtn = dlg && dlg.querySelector(".mdfi-settings-control .save");
+              if (saveBtn && !saveBtn.disabled) {
+                y.ye({ target: saveBtn });
+              }
+              return;
+            }
+            const sel = window.getSelection();
+            if (!sel || !sel.rangeCount) return;
+            const range = sel.getRangeAt(0);
+            const isDelete =
+              t.type === "keydown" &&
+              (t.key === "Backspace" || t.key === "Delete");
+            const isNavKey =
+              t.type === "keydown" &&
+              (t.key === "ArrowLeft" ||
+                t.key === "ArrowRight" ||
+                t.key === "ArrowUp" ||
+                t.key === "ArrowDown" ||
+                t.key === "Home" ||
+                t.key === "End" ||
+                t.key === "Tab" ||
+                t.key === "Escape");
+            const parent = range.startContainer && range.startContainer.parentNode;
             if (
-              r &&
-              r.nodeType === Node.ELEMENT_NODE &&
-              (8 === t.keyCode || 46 === t.keyCode)
+              parent &&
+              parent.tagName &&
+              parent.tagName.toLowerCase() === "tag"
             ) {
-              const e = void 0;
-              "tag" === r.tagName.toLowerCase() &&
-                (t.preventDefault(), r.remove());
+              if (!isNavKey) t.preventDefault();
+              if (isDelete) {
+                parent.remove();
+                x.Te(t.target);
+                y.Ae(t.target);
+              }
+              return;
+            }
+            const cur = range.startContainer;
+            if (
+              cur &&
+              cur.nodeType === Node.ELEMENT_NODE &&
+              cur.tagName.toLowerCase() === "tag" &&
+              isDelete
+            ) {
+              t.preventDefault();
+              cur.remove();
+              x.Te(t.target);
+              y.Ae(t.target);
             }
           },
           De(t) {
-            f.Ct().then(function (t) {
-              ((t.fileNamePattern = f.Dt.fileNamePattern), f.Rt(t), x.Ue(t));
-            });
+            const dlg = document.querySelector(".mdfi-settings-menu-base");
+            const wrap = dlg && dlg.querySelector(".file .input-view .wrap");
+            if (!wrap) return;
+            k.me = -1;
+            wrap.textContent = "";
+            wrap.appendChild($.Le(f.Dt.fileNamePattern));
+            x.Te(wrap);
+            y.Ae(wrap);
           },
         },
         $ = {
@@ -1243,7 +1492,31 @@
               let t = document.createElement("li");
               ((t.textContent = n.toString()),
                 t.setAttribute("template", e),
+                t.setAttribute("role", "menuitem"),
+                t.setAttribute("tabindex", "0"),
                 t.addEventListener("click", y.Pe),
+                t.addEventListener("keydown", function (ev) {
+                  if (ev.key === "Enter" || ev.key === " ") {
+                    ev.preventDefault();
+                    y.Pe({ target: t });
+                  } else if (ev.key === "ArrowDown") {
+                    ev.preventDefault();
+                    const next = t.nextElementSibling || t.parentElement.firstElementChild;
+                    if (next) next.focus();
+                  } else if (ev.key === "ArrowUp") {
+                    ev.preventDefault();
+                    const prev = t.previousElementSibling || t.parentElement.lastElementChild;
+                    if (prev) prev.focus();
+                  } else if (ev.key === "Home") {
+                    ev.preventDefault();
+                    const first = t.parentElement.firstElementChild;
+                    if (first) first.focus();
+                  } else if (ev.key === "End") {
+                    ev.preventDefault();
+                    const last = t.parentElement.lastElementChild;
+                    if (last) last.focus();
+                  }
+                }),
                 i.push(t));
             }
             return i;
@@ -1259,15 +1532,20 @@
             );
           },
           Le(t) {
-            let e = this,
-              i = t;
-            return (
-              (i = i.replace(
-                /<(.*?)>/g,
-                (t, i) => `<tag template="${i}">${e.Me(i)}</tag>`,
-              )),
-              `${i}&nbsp;`
-            );
+            const frag = document.createDocumentFragment();
+            const parts = this.We(String(t || ""));
+            for (const part of parts) {
+              if (part.type === "field") {
+                const tag = document.createElement("tag");
+                tag.setAttribute("template", part.value);
+                tag.textContent = this.Me(part.value) || part.value;
+                frag.appendChild(tag);
+              } else if (part.type === "static") {
+                frag.appendChild(document.createTextNode(part.value));
+              }
+            }
+            frag.appendChild(document.createTextNode("\u00a0"));
+            return frag;
           },
           $e(t) {
             let e = t.replace(
@@ -1330,34 +1608,79 @@
           },
         },
         x = {
+          closeSettingsAndRestore() {
+            const restoreDrawer = Boolean(E.returnToDrawerAfterSettings);
+            E.returnToDrawerAfterSettings = !1;
+            x.ke();
+            if (restoreDrawer) {
+              E.qe({ focusSettings: !0 });
+            } else {
+              const trigger = document.querySelector(".mdfi-new-main-btn-div-base");
+              if (trigger) trigger.focus();
+            }
+          },
           je() {
             let t = this;
+            k.me = -1;
             f.zt();
             let e = document.querySelector(".mdfi-settings-menu-base");
-            (e && e.remove(),
-              (e = document.createElement("div")),
-              (e.className = "mdfi-settings-menu-base"),
-              (e.innerHTML = t.Ze()));
-            let i = document.querySelector(".mdfi-new-main-btn-div-base");
-            (e.querySelector(".file .dropdown .list").append(...$.ze($.Re)),
-              i.after(e),
-              t.Ge(e),
-              f.Ct().then(t.Ue.bind(t)));
+            e && x.ke();
+            e = document.createElement("dialog");
+            e.className = "mdfi-settings-menu-base";
+            e.setAttribute("aria-labelledby", "ivSettingsHeading");
+            e.innerHTML = t.Ze();
+            e.querySelector(".file .dropdown .list").append(...$.ze($.Re));
+            (document.body || document.documentElement).appendChild(e);
+            let isModal = false;
+            if (typeof e.showModal === "function") {
+              try {
+                e.showModal();
+                isModal = true;
+              } catch (_) {
+                e.setAttribute("open", "");
+              }
+            } else {
+              e.setAttribute("open", "");
+            }
+            t.Ge(e, isModal);
+            f.Ct().then(t.Ue.bind(t));
+            const closeBtn = e.querySelector(".iv-settings-close");
+            if (closeBtn) closeBtn.focus();
           },
           ke() {
             let t = document.querySelector(".mdfi-settings-menu-base");
-            t && t.remove();
+            if (t) {
+              if (typeof t.close === "function" && t.open) {
+                try { t.close(); } catch (_) {}
+              }
+              t.remove();
+            }
+            if (x.escKey_event) {
+              document.removeEventListener("keydown", x.escKey_event);
+              x.escKey_event = null;
+            }
           },
           Ue(t) {
-            let e = document.querySelector(".mdfi-settings-menu-base"),
-              i;
-            e.querySelector("input").checked = t.isDwThumb;
+            let e = document.querySelector(".mdfi-settings-menu-base");
+            if (!e) return;
+            const sw = e.querySelector("#ivSettingsDwThumb");
+            if (sw) {
+              const checked = Boolean(t && t.isDwThumb);
+              if (sw.getAttribute("role") === "switch") {
+                sw.setAttribute("aria-checked", String(checked));
+              } else {
+                sw.checked = checked;
+              }
+            }
             let n = e.querySelector(".file .input-view .wrap");
-            ((n.innerHTML = $.Le(t.fileNamePattern)), this.Te(n));
+            if (!n) return;
+            n.textContent = "";
+            n.appendChild($.Le((t && t.fileNamePattern) || f.Dt.fileNamePattern));
+            this.Te(n);
+            y.Ae(n);
           },
-          Ge(t) {
+          Ge(t, isModal = false) {
             let e;
-            t.querySelector(".dw-thumb").addEventListener("click", y.xe);
             let dashLink = t.querySelector(".mdfi-settings-dashboard-link");
             if (dashLink) {
               dashLink.addEventListener("click", function () {
@@ -1365,11 +1688,108 @@
                   window.InstaVaultClient.getDashboardUrl("#settings").then(function (url) {
                     window.open(url, "_blank", "noopener");
                   });
+                } else {
+                  c.Et("Could not open Dashboard settings. Make sure InstaVault is running.");
                 }
               });
             }
+            const ddWrap = t.querySelector(".dropdown");
+            const ddTrigger = t.querySelector(".iv-dropdown-trigger");
+            const ddList = t.querySelector(".dropdown .list");
+            const closeDropdown = () => {
+              if (ddList) ddList.classList.remove("iv-open");
+              if (ddTrigger) ddTrigger.setAttribute("aria-expanded", "false");
+            };
+            if (ddTrigger && ddList) {
+              ddTrigger.addEventListener("click", function () {
+                const isOpen = ddList.classList.toggle("iv-open");
+                ddTrigger.setAttribute("aria-expanded", String(isOpen));
+                if (isOpen) {
+                  const firstOpt = ddList.querySelector('li[role="menuitem"]');
+                  if (firstOpt) firstOpt.focus();
+                }
+              });
+              t.addEventListener("click", function (ev) {
+                if (ev.target === t) {
+                  const r = t.getBoundingClientRect();
+                  const inside =
+                    ev.clientX >= r.left &&
+                    ev.clientX <= r.right &&
+                    ev.clientY >= r.top &&
+                    ev.clientY <= r.bottom;
+                  if (!inside) {
+                    if (ddList && ddList.classList.contains("iv-open")) {
+                      closeDropdown();
+                      if (ddTrigger) ddTrigger.focus();
+                      return;
+                    }
+                    x.closeSettingsAndRestore();
+                    return;
+                  }
+                }
+                if (!ev.target || !ev.target.closest || !ev.target.closest(".dropdown")) closeDropdown();
+              });
+              if (ddWrap) {
+                ddWrap.addEventListener("focusout", function (ev) {
+                  if (ev.relatedTarget && !ddWrap.contains(ev.relatedTarget)) {
+                    closeDropdown();
+                  }
+                });
+              }
+            }
             let closeBtn = t.querySelector(".iv-settings-close");
             closeBtn && closeBtn.addEventListener("click", y.ge);
+            const thumbSwitch = t.querySelector("#ivSettingsDwThumb");
+            if (thumbSwitch && thumbSwitch.getAttribute("role") === "switch") {
+              thumbSwitch.addEventListener("click", () => {
+                thumbSwitch.setAttribute(
+                  "aria-checked",
+                  String(thumbSwitch.getAttribute("aria-checked") !== "true"),
+                );
+              });
+              const thumbLbl = t.querySelector(".dw-thumb .title");
+              if (thumbLbl) {
+                thumbLbl.addEventListener("click", () => thumbSwitch.click());
+              }
+            }
+            if (x.escKey_event) {
+              document.removeEventListener("keydown", x.escKey_event);
+              x.escKey_event = null;
+            }
+            t.addEventListener("keydown", (ev) => {
+              if (ev.key === "Escape" && ddList && ddList.classList.contains("iv-open")) {
+                ev.preventDefault();
+                ev.stopPropagation();
+                closeDropdown();
+                if (ddTrigger) ddTrigger.focus();
+              }
+            });
+            t.addEventListener("cancel", (ev) => {
+              if (ddList && ddList.classList.contains("iv-open")) {
+                ev.preventDefault();
+                closeDropdown();
+                if (ddTrigger) ddTrigger.focus();
+                return;
+              }
+              ev.preventDefault();
+              x.closeSettingsAndRestore();
+            });
+            if (!isModal) {
+              const onSettingsEsc = (ev) => {
+                if (ev.key === "Escape") {
+                  if (ddList && ddList.classList.contains("iv-open")) {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    closeDropdown();
+                    if (ddTrigger) ddTrigger.focus();
+                    return;
+                  }
+                  x.closeSettingsAndRestore();
+                }
+              };
+              document.addEventListener("keydown", onSettingsEsc);
+              x.escKey_event = onSettingsEsc;
+            }
             let i = t.querySelector(".mdfi-settings-control .cancel");
             i && i.addEventListener("click", y.ge);
             let n = t.querySelector(".mdfi-settings-control .save"),
@@ -1383,6 +1803,26 @@
                 .querySelector(".wrap")
                 .addEventListener("input", y.Ee));
             let u = t.querySelector(".file .input-view .wrap");
+            u.addEventListener("paste", function (ev) {
+              ev.preventDefault();
+              const raw =
+                (ev.clipboardData && ev.clipboardData.getData("text/plain")) || "";
+              const clean = raw.replace(/[\r\n]+/g, " ");
+              if (!clean) return;
+              if (typeof document.execCommand === "function") {
+                try {
+                  document.execCommand("insertText", false, clean);
+                  return;
+                } catch (_) {}
+              }
+              const sel = window.getSelection();
+              if (sel && sel.rangeCount) {
+                const range = sel.getRangeAt(0);
+                range.deleteContents();
+                range.insertNode(document.createTextNode(clean));
+                range.collapse(false);
+              }
+            });
             (k.be(u),
               y.Se(u),
               t.querySelector(".file .restore").addEventListener("click", y.De));
@@ -1392,29 +1832,33 @@
               i = t.innerHTML,
               n = e.parentNode.querySelector(".sample"),
               r = $.Fe(i);
-            n.innerHTML = `${chrome.i18n.getMessage("settingsExample")} ${r}`;
+            n.textContent = `${chrome.i18n.getMessage("settingsExample")} ${r}`;
           },
           Ie(t, e, i) {
-            let n,
-              r = i
-                .closest(".dropdown")
-                .parentNode.querySelector(".input-view .wrap"),
-              s = this.He(t, e),
-              o = k.me,
-              a = 0;
-            if (o && r.textContent[o - 1] !== f.Nt) {
-              let t = document.createTextNode(f.Nt);
-              (k.we(r, t, o), o++);
+            const r = i
+              .closest(".dropdown")
+              .parentNode.querySelector(".input-view .wrap");
+            if (!r) return;
+            const s = this.He(t, e);
+            const curLen = (r.textContent || "").length;
+            let o = k.me >= 0 ? Math.min(k.me, curLen) : curLen;
+            const prevChar = o > 0 ? r.textContent[o - 1] : "";
+            if (o > 0 && prevChar === "\u00a0") {
+              const trimmed = r.textContent.slice(0, o).replace(/\u00a0+$/, "");
+              if (trimmed.length > 0 && trimmed[trimmed.length - 1] !== f.Nt) {
+                k.we(r, document.createTextNode(f.Nt), o);
+                o++;
+              }
+            } else if (o > 0 && prevChar !== f.Nt) {
+              k.we(r, document.createTextNode(f.Nt), o);
+              o++;
             }
-            if (
-              (k.we(r, s, o),
-              (o += s.textContent.length),
-              o === r.textContent.length)
-            )
-              r.innerHTML += "&nbsp;";
-            else if (r.textContent[o] !== f.Nt) {
-              let t = document.createTextNode(f.Nt);
-              ((a += t.length), k.we(r, t, o), o++);
+            k.we(r, s, o);
+            o += s.textContent.length;
+            if (o >= (r.textContent || "").length) {
+              r.appendChild(document.createTextNode("\u00a0"));
+            } else if (r.textContent[o] !== f.Nt && r.textContent[o] !== "\u00a0") {
+              k.we(r, document.createTextNode(f.Nt), o);
             }
             k._e(r);
           },
@@ -1423,7 +1867,7 @@
             return ((i.textContent = t), i.setAttribute("template", e), i);
           },
           Ze: () =>
-            `\n\t\t<div class="mdfi-settings-title">\n\t\t\t<span class="iv-settings-heading">${chrome.i18n.getMessage("settingsTitle")}</span>\n\t\t\t<button type="button" class="iv-settings-close" aria-label="Close settings" title="Close">×</button>\n\t\t</div>\n\t\t<div class="options">\n\t\t\t<div class="dw-thumb">\n\t\t\t\t<label class="mdfi-checkbox-container-settings">\n\t\t\t\t\t<input type="checkbox" class="mdfi-mark-checkbox-base">\n\t\t\t\t\t<span class="mdfi-checkbox-checkmark"></span>\n\t\t\t\t</label>\n\t\t\t\t<span class="title">${chrome.i18n.getMessage("dwThumbTitle")}</span>\n\t\t\t</div>\n\t\t\t<div class="file">\n\t\t\t\t<div class="mdfi-delim"></div>\n\t\t\t\t<div class="mdfi-settings-field-head">\n\t\t\t\t\t<span class="title">${chrome.i18n.getMessage("fileTitle")}</span>\n\t\t\t\t\t<div class="restore" role="button" tabindex="0">\n\t\t\t\t\t\t<span class="logo"></span>\n\t\t\t\t\t\t<span class="text">${chrome.i18n.getMessage("restoreText")}</span>\n\t\t\t\t\t</div>\n\t\t\t\t</div>\n\t\t\t\t<div class="input-view">\n\t\t\t\t\t<span id="fileInput" class="wrap" contenteditable="true">&nbsp</span>\n\t\t\t\t</div>\n\t\t\t\t<div class="dropdown">\n\t\t\t\t\t<nav>\n\t\t\t\t\t\t<input type="checkbox" id="fileList">\n\t\t\t\t\t\t<label for="fileList"><span>${chrome.i18n.getMessage("addItem")}</span></label>\n\t\t\t\t\t\t<ul class="list"></ul>\n\t\t\t\t\t</nav>\n\t\t\t\t</div>\n\t\t\t\t<span class="sample">${chrome.i18n.getMessage("settingsExample")}</span>\n\t\t\t\t<p class="iv-settings-note">Folder layout is set in Dashboard Settings. Duplicates are skipped automatically.</p>\n\t\t\t</div>\n\t\t</div>\n\t\t<div class="mdfi-settings-control">\n\t\t\t<button type="button" class="cancel">${chrome.i18n.getMessage("settingsCancel")}</button>\n\t\t\t<button type="button" class="save">${chrome.i18n.getMessage("settingsSave")}</button>\n\t\t</div>\n\t\t<div class="iv-settings-dash-wrap">\n\t\t\t<button type="button" class="mdfi-settings-dashboard-link">Folder &amp; Storage Settings →</button>\n\t\t</div>`,
+            `\n\t\t<div class="mdfi-settings-title">\n\t\t\t<div>\n\t\t\t\t<h2 id="ivSettingsHeading" class="iv-settings-heading">${chrome.i18n.getMessage("settingsTitle") || "Settings"}</h2>\n\t\t\t\t<p class="iv-settings-desc">File naming and thumbnail defaults.</p>\n\t\t\t</div>\n\t\t\t<button type="button" class="iv-settings-close" aria-label="Close settings" title="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>\n\t\t</div>\n\t\t<div class="options">\n\t\t\t<div class="dw-thumb">\n\t\t\t\t<span class="title" id="ivSettingsDwThumbLbl">${chrome.i18n.getMessage("dwThumbTitle") || "Save video thumbnail"}</span>\n\t\t\t\t<button type="button" id="ivSettingsDwThumb" class="iv-switch" role="switch" aria-checked="false" aria-labelledby="ivSettingsDwThumbLbl"></button>\n\t\t\t</div>\n\t\t\t<div class="file">\n\t\t\t\t<div class="mdfi-delim"></div>\n\t\t\t\t<div class="mdfi-settings-field-head">\n\t\t\t\t\t<span class="title">${chrome.i18n.getMessage("fileTitle") || "File naming template"}</span>\n\t\t\t\t\t<button type="button" class="restore">\n\t\t\t\t\t\t<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>\n\t\t\t\t\t\t<span class="text">Reset</span>\n\t\t\t\t\t</button>\n\t\t\t\t</div>\n\t\t\t\t<div class="input-view">\n\t\t\t\t\t<span id="fileInput" class="wrap" contenteditable="true" role="textbox" aria-multiline="false" aria-label="${chrome.i18n.getMessage("fileTitle") || "File naming template"}" aria-describedby="ivFilePatternErr">&nbsp;</span>\n\t\t\t\t</div>\n\t\t\t\t<p id="ivFilePatternErr" class="iv-field-error" role="alert" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>Add at least one naming field or character.</span></p>\n\t\t\t\t<div class="dropdown">\n\t\t\t\t\t<button type="button" class="iv-dropdown-trigger" aria-haspopup="menu" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span>${chrome.i18n.getMessage("addItem") || "Add field"}</span><svg class="iv-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>\n\t\t\t\t\t<ul class="list" role="menu" aria-label="${chrome.i18n.getMessage("addItem") || "Add field"}"></ul>\n\t\t\t\t</div>\n\t\t\t\t<span class="sample">${chrome.i18n.getMessage("settingsExample") || "Example: "}</span>\n\t\t\t\t<p class="iv-settings-note">Folder layout is set in Dashboard settings. Duplicates are skipped automatically.</p>\n\t\t\t</div>\n\t\t</div>\n\t\t<div class="mdfi-settings-control">\n\t\t\t<button type="button" class="cancel">${chrome.i18n.getMessage("settingsCancel") || "Cancel"}</button>\n\t\t\t<button type="button" class="save">Save changes</button>\n\t\t</div>\n\t\t<div class="iv-settings-dash-wrap">\n\t\t\t<button type="button" class="mdfi-settings-dashboard-link" aria-label="Folder &amp; storage settings (opens in new tab)"><span>Folder &amp; storage settings</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></button>\n\t\t</div>`,
         };
       class E {
         static findInstTitle_interval;
@@ -1464,6 +1908,197 @@
             }
           }
         }
+        static escKey_event = null;
+        static drawerHideTimer = null;
+        static returnToDrawerAfterSettings = !1;
+        static computeRouteLabel(route, caps) {
+          if (caps.isSaved) return "Saved";
+          if (caps.isUserRoute && route.username) return `@${route.username}`;
+          if (caps.isExploreTag) {
+            const rawTag = (route.segments && route.segments[2]) || getSearchQuery();
+            let tag = rawTag || "";
+            try { tag = decodeURIComponent(tag); } catch (_) {}
+            return tag ? `#${tag}` : "Explore tag";
+          }
+          if (caps.isExploreLocation) return "Location";
+          if (caps.isReelsAudio) return "Audio";
+          if (caps.isHomeOrTimeline) return "Home feed";
+          if (caps.isReelsFeed) return "Reels";
+          if (route.type === "reel") return "Reel";
+          if (route.type === "post") return "Post";
+          if (caps.isGuide) return "Guide";
+          return "Instagram";
+        }
+        static updateEdgeBadge(count) {
+          const n = typeof count === "number" ? count : C.ci();
+          const edgeBadge = document.getElementById("ivEdgeCount");
+          if (edgeBadge) {
+            edgeBadge.textContent = String(n);
+            edgeBadge.classList.toggle("iv-show", n > 0);
+          }
+          const launcherBtn = document.querySelector(".mdfi-new-main-btn-div-base");
+          if (launcherBtn) {
+            const baseLabel = chrome.i18n.getMessage("mainBtnNewText") || "InstaVault";
+            launcherBtn.setAttribute(
+              "aria-label",
+              n > 0 ? `Open ${baseLabel} (${n} selected)` : `Open ${baseLabel}`,
+            );
+          }
+          const ps = document.querySelector(".iv-power-select");
+          if (ps && typeof ps._syncSelectionCount === "function") {
+            ps._syncSelectionCount(n);
+          }
+          const markedLbl = document.querySelector(".mdfi-marked-post-lbl-base#markedPostLbl");
+          if (markedLbl) {
+            markedLbl.textContent = String(n);
+          }
+          const drawer = document.querySelector(".iv-edge-drawer");
+          const activeTab = drawer && drawer.querySelector(".iv-seg-tab.active");
+          const mode = activeTab ? activeTab.dataset.mode : "mark";
+          const caps = getCurrentCapabilities();
+          const drawerCount = document.getElementById("ivDrawerSelCount");
+          if (drawerCount) {
+            if (mode === "amount") {
+              drawerCount.textContent = "Uses post range";
+            } else if (mode === "date") {
+              drawerCount.textContent = "Uses date range";
+            } else if (n > 0) {
+              drawerCount.textContent = `${n} selected`;
+            } else if (E.postShortcode()) {
+              drawerCount.textContent =
+                getCurrentRoute().type === "reel" ? "Current reel" : "Current post";
+            } else if (caps.isSavedPreview) {
+              drawerCount.textContent = "Select collection";
+            } else {
+              drawerCount.textContent = "None selected";
+            }
+          }
+          if (drawer) {
+            const dlBtn = drawer.querySelector(".mdfi-btn-download");
+            const ctaLbl = drawer.querySelector("#ivCtaLabel");
+            const ctaCount = drawer.querySelector("#ivCtaCount");
+            if (ctaLbl) {
+              ctaLbl.textContent =
+                mode === "amount"
+                  ? "Save range"
+                  : mode === "date"
+                    ? "Save by date"
+                    : n > 0
+                      ? "Save selected"
+                      : "Save";
+            }
+            if (ctaCount) {
+              const showCount = mode === "mark" && n > 0;
+              ctaCount.textContent = String(n);
+              ctaCount.hidden = !showCount;
+            }
+            if (dlBtn) {
+              if (mode === "mark") {
+                dlBtn.disabled =
+                  Boolean(caps.isGuide) || (n === 0 && !E.postShortcode());
+              } else if (mode === "amount") {
+                const err = drawer.querySelector("#ivRangeErr");
+                dlBtn.disabled =
+                  dlBtn.dataset.modeDisabled === "1" || Boolean(err && !err.hidden);
+              } else if (mode === "date") {
+                const err = drawer.querySelector("#ivDateErr");
+                dlBtn.disabled =
+                  dlBtn.dataset.modeDisabled === "1" || Boolean(err && !err.hidden);
+              }
+            }
+          }
+        }
+        static syncLauncherExpanded(isOpen) {
+          const dock = document.querySelector(".iv-launcher-dock");
+          const btn = document.querySelector(".mdfi-new-main-btn-div-base");
+          if (dock) dock.classList.toggle("iv-drawer-open", Boolean(isOpen));
+          if (btn) btn.setAttribute("aria-expanded", String(Boolean(isOpen)));
+        }
+        static async refreshDaemonStatus() {
+          let online = false;
+          let label = "Offline";
+          let detail = "Offline";
+          let errDetail = "";
+          try {
+            if (
+              window.InstaVaultClient &&
+              window.InstaVaultClient.daemon &&
+              typeof window.InstaVaultClient.daemon.pollHealth === "function"
+            ) {
+              const res = await window.InstaVaultClient.daemon.pollHealth();
+              online = Boolean(res && res.online);
+              if (!online && res && res.error) {
+                errDetail = res.error.message || String(res.error);
+              }
+              const baseUrl =
+                typeof window.InstaVaultClient.daemon.getBaseUrl === "function"
+                  ? await window.InstaVaultClient.daemon.getBaseUrl()
+                  : "http://localhost:19201";
+              let portText = ":19201";
+              try {
+                const u = new URL(baseUrl);
+                if (u.port) portText = `:${u.port}`;
+              } catch (_) {}
+              label = online ? "Connected" : "Offline";
+              detail = online ? `Local ${portText}` : "Offline";
+            } else {
+              errDetail = "InstaVaultClient.daemon unavailable";
+            }
+          } catch (err) {
+            online = false;
+            label = "Offline";
+            detail = "Offline";
+            errDetail = (err && err.message) || String(err);
+          }
+          if (!online && errDetail) {
+            try {
+              console.warn("[InstaVault] health check offline:", errDetail);
+            } catch (_) {}
+          }
+          const tip = online
+            ? `Daemon connected (${detail})`
+            : errDetail
+              ? `Local daemon offline: ${errDetail}`
+              : "Local daemon offline";
+          document.querySelectorAll(".iv-daemon-dot").forEach((dot) => {
+            dot.classList.remove("iv-checking");
+            dot.classList.toggle("iv-offline", !online);
+            dot.setAttribute("title", tip);
+          });
+          document.querySelectorAll(".iv-daemon-chip").forEach((chip) => {
+            chip.classList.toggle("iv-is-offline", !online);
+            chip.setAttribute("title", tip);
+          });
+          document.querySelectorAll(".iv-daemon-label").forEach((el) => {
+            el.textContent = label;
+          });
+          const offlineBanner = document.getElementById("ivOfflineBanner");
+          if (offlineBanner) {
+            offlineBanner.hidden = online;
+          }
+        }
+        static closeDrawer(hideCheckboxes = true, immediate = false) {
+          const drawer = document.querySelector(".mdfi-new-menu-div-base");
+          if (E.drawerHideTimer) {
+            clearTimeout(E.drawerHideTimer);
+            E.drawerHideTimer = null;
+          }
+          if (drawer) {
+            drawer.classList.remove("iv-open");
+            if (immediate) {
+              drawer.style.display = "none";
+            } else {
+              E.drawerHideTimer = setTimeout(() => {
+                E.drawerHideTimer = null;
+                if (!drawer.classList.contains("iv-open")) {
+                  drawer.style.display = "none";
+                }
+              }, 220);
+            }
+          }
+          E.syncLauncherExpanded(false);
+          if (hideCheckboxes) U.Ve();
+        }
         static async qe(t) {
           let e = document.querySelector(".mdfi-new-main-btn-div-base");
           if (!e) return;
@@ -1472,369 +2107,606 @@
           if (await getDownloadStatus())
             return c.Et(chrome.i18n.getMessage("waitDownloadingEnd"));
           let a = null;
-          chrome.storage.local.get("settings", async function (t) {
+          chrome.storage.local.get("settings", async function (stored) {
             if (((a = document.querySelector(".mdfi-new-menu-div-base")), a)) {
-              if ("none" != a.style.display)
-                return void (a.style.display = "none");
-              if (
-                (E.Ke(a, r),
-                (a.style.display = "block"),
-                a.querySelector(".mdfi-mark-option-div-base.mdfi-item.active"))
-              ) {
-                let t = a.querySelector(".mdfi-btn-download");
-                (t.disabled && (t.disabled = !1), U.Je());
-              } else U.Ve();
+              if (a.style.display !== "none" && a.classList.contains("iv-open")) {
+                E.closeDrawer(C.ci() === 0);
+                return;
+              }
+              if (E.drawerHideTimer) {
+                clearTimeout(E.drawerHideTimer);
+                E.drawerHideTimer = null;
+              }
+              E.Ke(a, r);
+              a.style.display = "flex";
+              requestAnimationFrame(() => a.classList.add("iv-open"));
+              E.syncLauncherExpanded(true);
+              E.refreshDaemonStatus();
+              const curRoute = getCurrentRoute();
+              const curCaps = getCurrentCapabilities(curRoute);
+              const pill = a.querySelector(".iv-route-pill");
+              if (pill) pill.textContent = E.computeRouteLabel(curRoute, curCaps);
+              const todayStr = formatLocalDate(new Date());
+              const fDate = a.querySelector("#fromDate");
+              const tDate = a.querySelector("#toDate");
+              if (fDate) fDate.max = todayStr;
+              if (tDate) tDate.max = todayStr;
+              const freshTotal = R.Ye() || m.Qt() || null;
+              const fNum = a.querySelector("#fromN");
+              if (fNum && freshTotal && freshTotal >= 1) fNum.max = String(freshTotal);
+              const thumbSwitch = a.querySelector("#ivThumbToggle");
+              if (thumbSwitch) {
+                const isThumbOn = Boolean(
+                  stored && stored.settings && stored.settings.isDwThumb,
+                );
+                thumbSwitch.setAttribute("aria-checked", String(isThumbOn));
+                f.Ut = isThumbOn;
+              }
+              const activeTab = a.querySelector(".iv-seg-tab.active");
+              if (activeTab && activeTab.dataset.mode === "mark") {
+                if (!curCaps.isGuide && !document.querySelector(".mdfi-mark-checkbox-base")) {
+                  C.Tt();
+                } else {
+                  U.Je();
+                }
+              } else {
+                U.Ve();
+              }
+              E.updateEdgeBadge();
+              const focusTarget =
+                (t && t.focusSettings && a.querySelector(".mdfi-header-settings")) ||
+                a.querySelector(".iv-seg-tab.active") ||
+                a.querySelector(".iv-drawer-close");
+              if (focusTarget) focusTarget.focus();
               return;
             }
             if (E.isMenuCreating) return;
             E.isMenuCreating = !0;
-            let i = document.createElement("div");
-            ((i.className = "mdfi-new-menu-div-base"),
-              E.Ke(i, r),
-              (i.innerHTML = E.Xe()),
-              e.after(i),
-              await R.Tt(),
-              await m.Tt());
+            let i = null;
+            try {
+            i = document.createElement("div");
+            i.className = "mdfi-new-menu-div-base iv-edge-drawer";
+            i.setAttribute("role", "dialog");
+            i.setAttribute("aria-modal", "false");
+            i.setAttribute("aria-label", "InstaVault archive drawer");
+            E.Ke(i, r);
+            i.innerHTML = E.Xe();
+            (document.body || document.documentElement).appendChild(i);
+            requestAnimationFrame(() => i.classList.add("iv-open"));
+            E.syncLauncherExpanded(true);
+            try {
+              await R.Tt();
+            } catch (_) {}
+            try {
+              await m.Tt();
+            } catch (_) {}
+            if (!i.isConnected) {
+              return;
+            }
             let s = R.Ye() || m.Qt() || null,
               u = s || 100,
-              l = "mdfi-header-settings",
-              f;
-            (
-              (i.innerHTML = `\n\t\t<div class="mdfi-haeder">\n\t\t\t<span class="mdfi-header-logo" role="img" aria-label="InstaVault"></span>\n\t\t\t\t<button type="button" class="${l}" aria-label="Extension settings" title="Extension settings" style="border:0;background-color:transparent;padding:0"></button>\n\t\t</div>\n\t\t<div class="mdfi-mark-option-div-base mdfi-item">\n \t\t\t\t<input type="radio" name="check" value="mark" id="radioMark">\n\t\t\t\t<label for="radioMark" aria-label="${chrome.i18n.getMessage("markOptionTitle")}"></label> \n    \t        <div class="mdfi-row-title">\n\t\t\t\t<div class="mdfi-menu-title-up">${chrome.i18n.getMessage("markOptionTitle")}</div>\n\t\t\t\t<p>${chrome.i18n.getMessage("markOptionDescription")}</p>\n\t\t\t</div>\n\t\t</div>\n\n\t\t\t<div class="mdfi-amount-div-base mdfi-item">\n\t\t\t\t<input type="radio" name="check" value="amount" id="radioAmount">\n\t\t\t\t\t<label for="radioAmount" aria-label="${chrome.i18n.getMessage("amountTitle")}"></label>\n\t\t\t\t\t<div class="mdfi-row-title">\n\t\t\t\t\t\t<div class="mdfi-menu-title-up">${chrome.i18n.getMessage("amountTitle")}</div>\n\t\t\t\t\t\t<p>${chrome.i18n.getMessage("amountDescription")}</p>\n\t\t\t\t\t</div>\n\t\t\t\t\t<div class="mdfi-row">\n\t\t\t\t\t\t<div class="mdfi-col">\n\t\t\t\t\t\t\t<label for="fromN">${chrome.i18n.getMessage("fromLbl")}</label>\n\t\t\t\t\t\t\t<input type="number" id="fromN" min="1" value="1">\n\t\t\t\t\t\t</div>\n\t\t\t\t\t\t<div class="mdfi-col">\n\t\t\t\t\t\t\t<label for="toN">${chrome.i18n.getMessage("toLbl")}</label>\n\t\t\t\t\t\t\t<input type="number" id="toN" required="" min="1"\n\t\t\t\t\t\t\t\t   value="${u}">\n\t\t\t\t\t\t</div>\n\t\t\t\t\t</div>\n\t\t\t</div>\n\t\t\t<div class="mdfi-date-div-base mdfi-item">\n\t\t\t\t<input type="radio" name="check" value="date" id="radioDate">\n\t\t\t\t\t<label for="radioDate" aria-label="${chrome.i18n.getMessage("dateTitle")}"></label>\n\t\t\t\t\t<div class="mdfi-row-title">\n\t\t\t\t\t\t<div class="mdfi-menu-title-up">${chrome.i18n.getMessage("dateTitle")}</div>\n\t\t\t\t\t\t<p>${chrome.i18n.getMessage("dateDescription")}</p>\n\t\t\t\t\t</div>\n\t\t\t\t\t<div class="mdfi-row">\n\t\t\t\t\t\t<div class="mdfi-col">\n\t\t\t\t\t\t\t<label for="fromDate">${chrome.i18n.getMessage("fromLbl")}</label>\n\t\t\t\t\t\t\t<input type="date" id="fromDate">\n\t\t\t\t\t\t</div>\n\t\t\t\t\t\t<div class="mdfi-col">\n\t\t\t\t\t\t\t<label for="toDate">${chrome.i18n.getMessage("toLbl")}</label>\n\t\t\t\t\t\t\t<input type="date" id="toDate">\n\t\t\t\t\t\t</div>\n\t\t\t\t\t</div>\n\t\t\t</div>\n\n\t\t\t<button class="mdfi-btn-download" disabled="true">${chrome.i18n.getMessage("downloadBtn")}</button>\n\t\t`));
-            let d = document.createElement("span"),
-              h;
-            if (
-              ((d.className = "mdfi-tooltiptext"),
-              document.querySelector(".mdfi-checkbox-container"))
-            ) {
-              i.querySelector("#radioMark").setAttribute("checked", "true");
-              let t = i.querySelector(".mdfi-btn-download");
-              (t && (E.Qe(t), (t.disabled = !1)), U.Je());
-            }
-            function v(t) {
-              (t.classList.add("disabled"),
-                t.querySelectorAll("input").forEach(function (t, e) {
-                  t.disabled = !0;
-                }));
-            }
+              l = "mdfi-header-settings";
             const caps = getCurrentCapabilities();
-            if (
-              (s && (i.querySelector("#fromN").max = s - 1),
-              i.querySelector(".mdfi-btn-download").appendChild(E.ti()),
-              caps.isSaved || caps.isReelsAudio)
-            ) {
-              if (
-                (v(i.querySelector(".mdfi-date-div-base.mdfi-item")),
-                !i.querySelector(
-                  ".mdfi-date-div-base.mdfi-item .mdfi-tooltiptext",
-                ))
-              ) {
-                let t = d.cloneNode();
-                ((t.textContent = chrome.i18n.getMessage(
-                  "disabledOptionToolTip",
-                )),
-                  i
-                    .querySelector(".mdfi-date-div-base.mdfi-item")
-                    .appendChild(t));
-              }
-            }
-            if (caps.isSavedPreview) {
-              v(i.querySelector(".mdfi-amount-div-base.mdfi-item"));
-              {
-                let t = d.cloneNode();
-                ((t.textContent = chrome.i18n.getMessage(
-                  "disabledOptionToolTip",
-                )),
-                  i
-                    .querySelector(".mdfi-amount-div-base.mdfi-item")
-                    .appendChild(t));
-              }
-            }
-            if (
+            const route = getCurrentRoute();
+            const savedSettings = (stored && stored.settings) || f.Dt;
+            const isThumbOn = Boolean(savedSettings && savedSettings.isDwThumb);
+            const isRangeDisabled =
+              caps.isSavedPreview ||
               caps.isHomeOrTimeline ||
               caps.isExploreGeneric ||
               caps.isReelsFeed ||
               caps.isPostOrReel ||
-              caps.isGuide
-            ) {
-              let t = i.querySelector(".mdfi-date-div-base.mdfi-item"),
-                e = i.querySelector(".mdfi-amount-div-base.mdfi-item");
-              if (
-                (v(t),
-                v(e),
-                i
-                  .querySelectorAll(".disabled:not(.mdfi-tooltiptext)")
-                  .forEach(function (t) {
-                    let e = d.cloneNode();
-                    ((e.textContent = chrome.i18n.getMessage(
-                      "disabledOptionToolTip",
-                    )),
-                      t.appendChild(e));
-                  }),
-                caps.isGuide)
-              ) {
-                (v(i.querySelector(".mdfi-mark-option-div-base.mdfi-item")),
-                  (i.querySelector(".mdfi-btn-download").disabled = !0));
-              }
-            } else if (caps.isUserRoute) {
-              let t = document.createElement("span");
-              ((t.className = "mdfi-tooltiptext-user-reels"),
-                (t.textContent = caps.isUserReels
-                  ? chrome.i18n.getMessage("noMaxForReels")
-                  : chrome.i18n.getMessage("noMaxForPosts")));
-              let e = i.querySelector(
-                  ".mdfi-amount-div-base.mdfi-item .mdfi-menu-title-up",
-                ),
-                n = document.createElement("span");
-              ((n.className = "mdfi-reels-amount-tip-icon"),
-                n.appendChild(t),
-                e.appendChild(n));
+              caps.isGuide;
+            const isDateDisabled =
+              caps.isSaved ||
+              caps.isReelsAudio ||
+              caps.isHomeOrTimeline ||
+              caps.isExploreGeneric ||
+              caps.isReelsFeed ||
+              caps.isPostOrReel ||
+              caps.isGuide;
+            const isMarkDisabled = Boolean(caps.isGuide);
+            const disabledTip =
+              chrome.i18n.getMessage("disabledOptionToolTip") ||
+              "Available on profile pages";
+            const routeLabel = E.computeRouteLabel(route, caps);
+            const allModesDisabled =
+              isMarkDisabled && isRangeDisabled && isDateDisabled;
+            const routeHintText = allModesDisabled
+              ? "Downloads are not available on guide pages."
+              : isRangeDisabled && isDateDisabled
+                ? "Range and Date are available on profile and explore pages."
+                : "";
+            const alertIconSvg =
+              '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+            const infoIconSvg =
+              '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>';
+            i.innerHTML = `
+              <div class="mdfi-haeder">
+                <div class="iv-drawer-brand">
+                  <span class="mdfi-header-logo" role="img" aria-label="InstaVault"></span>
+                  <span class="iv-daemon-chip" role="status">
+                    <span class="iv-daemon-dot iv-checking" aria-hidden="true"></span>
+                    <span class="iv-daemon-label">Checking…</span>
+                  </span>
+                </div>
+                <div class="iv-drawer-header-actions">
+                  <button type="button" class="${l}" aria-label="Extension settings" title="Extension settings">
+                    <svg width="16" height="16" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M13.2499 11C13.2499 11.445 13.1179 11.88 12.8707 12.25C12.6235 12.62 12.2721 12.9084 11.8609 13.0787C11.4498 13.249 10.9974 13.2936 10.5609 13.2068C10.1245 13.12 9.72357 12.9057 9.4089 12.591C9.09424 12.2763 8.87994 11.8754 8.79313 11.439C8.70631 11.0025 8.75087 10.5501 8.92117 10.139C9.09146 9.72783 9.37985 9.37643 9.74986 9.12919C10.1199 8.88196 10.5549 8.75 10.9999 8.75C11.5966 8.75 12.1689 8.98705 12.5909 9.40901C13.0128 9.83097 13.2499 10.4033 13.2499 11ZM19.7999 12.72C20.0664 12.9849 20.2383 13.3302 20.2889 13.7026C20.3395 14.0749 20.2661 14.4536 20.0799 14.78L18.8299 16.94C18.6342 17.2771 18.3292 17.5371 17.9655 17.6772C17.6018 17.8172 17.2011 17.8288 16.8299 17.71C16.5397 17.6222 16.2348 17.5939 15.9334 17.6269C15.632 17.6599 15.3404 17.7534 15.0761 17.9019C14.8118 18.0505 14.5802 18.2508 14.3952 18.4911C14.2103 18.7313 14.0758 19.0065 13.9999 19.3V19.42C13.906 19.7998 13.6875 20.1372 13.3794 20.3783C13.0712 20.6194 12.6912 20.7503 12.2999 20.75H9.77989C9.38864 20.7503 9.00858 20.6194 8.70043 20.3783C8.39227 20.1372 8.1738 19.7998 8.07989 19.42V19.3C8.00461 19.0008 7.8686 18.7203 7.68031 18.4759C7.49201 18.2314 7.25547 18.0284 6.98536 17.8792C6.71526 17.7301 6.41738 17.6381 6.11022 17.609C5.80307 17.5799 5.4932 17.6143 5.19989 17.71C4.82859 17.8269 4.4286 17.8144 4.06531 17.6746C3.70203 17.5347 3.39693 17.2757 3.19989 16.94L1.91989 14.78C1.73374 14.4536 1.66028 14.0749 1.7109 13.7026C1.76151 13.3302 1.93336 12.9849 2.19989 12.72L2.31989 12.6C2.53154 12.3907 2.69956 12.1416 2.81424 11.8669C2.92892 11.5923 2.98796 11.2976 2.98796 11C2.98796 10.7024 2.92892 10.4077 2.81424 10.1331C2.69956 9.85842 2.53154 9.60925 2.31989 9.4L2.19989 9.28C1.93336 9.0151 1.76151 8.66979 1.7109 8.29744C1.66028 7.92508 1.73374 7.54643 1.91989 7.22L3.16989 5.06C3.3656 4.72294 3.67058 4.46286 4.0343 4.32282C4.39803 4.18278 4.79869 4.17121 5.16989 4.29C5.4632 4.38571 5.77307 4.42008 6.08022 4.39097C6.38738 4.36185 6.68526 4.26988 6.95536 4.12076C7.22547 3.97164 7.46202 3.76856 7.65031 3.52415C7.8386 3.27973 7.97461 2.99921 8.04989 2.7V2.58C8.1438 2.20018 8.36227 1.86278 8.67043 1.6217C8.97858 1.38061 9.35864 1.24974 9.74989 1.25H12.1899C12.5812 1.24974 12.9612 1.38061 13.2694 1.6217C13.5775 1.86278 13.796 2.20018 13.8899 2.58V2.7C13.9652 2.99921 14.1012 3.27973 14.2895 3.52415C14.4778 3.76856 14.7143 3.97164 14.9844 4.12076C15.2545 4.26988 15.5524 4.36185 15.8596 4.39097C16.1667 4.42008 16.4766 4.38571 16.7699 4.29C17.1412 4.17308 17.5412 4.18557 17.9045 4.32544C18.2678 4.46531 18.5729 4.72427 18.7699 5.06L20.0199 7.22C20.2061 7.54643 20.2795 7.92508 20.2289 8.29744C20.1783 8.66979 20.0064 9.0151 19.7399 9.28L19.6199 9.4C19.4082 9.60925 19.2402 9.85842 19.1255 10.1331C19.0109 10.4077 18.9518 10.7024 18.9518 11C18.9518 11.2976 19.0109 11.5923 19.1255 11.8669C19.2402 12.1416 19.4082 12.3907 19.6199 12.6L19.7999 12.72ZM14.7499 11C14.7499 10.2583 14.53 9.5333 14.1179 8.91661C13.7059 8.29993 13.1202 7.81928 12.435 7.53545C11.7497 7.25162 10.9957 7.17736 10.2683 7.32206C9.54088 7.46675 8.87269 7.8239 8.34824 8.34835C7.8238 8.8728 7.46664 9.54098 7.32195 10.2684C7.17725 10.9958 7.25152 11.7498 7.53535 12.4351C7.81917 13.1203 8.29982 13.706 8.91651 14.118C9.53319 14.5301 10.2582 14.75 10.9999 14.75C11.9945 14.75 12.9483 14.3549 13.6515 13.6517C14.3548 12.9484 14.7499 11.9946 14.7499 11Z" fill="currentColor"/></svg>
+                  </button>
+                  <button type="button" class="iv-drawer-close" aria-label="Collapse drawer" title="Collapse (Esc)">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="iv-drawer-body">
+                <div id="ivOfflineBanner" class="iv-inline-alert iv-alert-offline" role="alert" hidden>
+                  <div class="iv-inline-alert-left">
+                    ${alertIconSvg}
+                    <span>InstaVault app is offline.</span>
+                  </div>
+                  <button type="button" class="iv-alert-retry">Retry</button>
+                </div>
+                <div class="iv-seg-tabs" role="tablist" aria-label="Archive mode">
+                  <button type="button" role="tab" id="iv-tab-mark" aria-controls="iv-panel-mark" class="iv-seg-tab" data-mode="mark" ${isMarkDisabled ? `disabled title="${disabledTip}"` : ""} aria-selected="false" tabindex="-1">Select</button>
+                  <button type="button" role="tab" id="iv-tab-amount" aria-controls="iv-panel-amount" class="iv-seg-tab" data-mode="amount" ${isRangeDisabled ? `disabled title="${disabledTip}"` : ""} aria-selected="false" tabindex="-1">Range</button>
+                  <button type="button" role="tab" id="iv-tab-date" aria-controls="iv-panel-date" class="iv-seg-tab" data-mode="date" ${isDateDisabled ? `disabled title="${disabledTip}"` : ""} aria-selected="false" tabindex="-1">Date</button>
+                </div>
+                <div id="iv-panel-mark" role="tabpanel" aria-labelledby="iv-tab-mark" class="mdfi-mark-option-div-base mdfi-item iv-tab-panel" data-panel="mark" ${allModesDisabled ? "hidden" : ""}>
+                  <div class="iv-ps-mount"></div>
+                </div>
+                <div id="iv-panel-amount" role="tabpanel" aria-labelledby="iv-tab-amount" class="mdfi-amount-div-base mdfi-item iv-tab-panel" data-panel="amount" hidden>
+                  <div class="mdfi-row">
+                    <div class="mdfi-col">
+                      <label for="fromN">${chrome.i18n.getMessage("fromLbl") || "From"}</label>
+                      <input type="number" id="fromN" inputmode="numeric" min="1" value="1">
+                    </div>
+                    <div class="mdfi-col">
+                      <label for="toN">${chrome.i18n.getMessage("toLbl") || "To"}</label>
+                      <input type="number" id="toN" inputmode="numeric" required min="1" value="${u}">
+                    </div>
+                  </div>
+                  <p id="ivRangeErr" class="iv-field-error" role="alert" hidden></p>
+                  ${caps.isUserRoute ? `<p class="iv-panel-note">${caps.isUserReels ? chrome.i18n.getMessage("noMaxForReels") : chrome.i18n.getMessage("noMaxForPosts")}</p>` : ""}
+                </div>
+                <div id="iv-panel-date" role="tabpanel" aria-labelledby="iv-tab-date" class="mdfi-date-div-base mdfi-item iv-tab-panel" data-panel="date" hidden>
+                  <div class="mdfi-row">
+                    <div class="mdfi-col">
+                      <label for="fromDate">${chrome.i18n.getMessage("fromLbl") || "From"}</label>
+                      <input type="date" id="fromDate">
+                    </div>
+                    <div class="mdfi-col">
+                      <label for="toDate">${chrome.i18n.getMessage("toLbl") || "To"}</label>
+                      <input type="date" id="toDate">
+                    </div>
+                  </div>
+                  <p id="ivDateErr" class="iv-field-error" role="alert" hidden></p>
+                </div>
+                <div class="iv-sep-h" role="separator"></div>
+                <div class="iv-toggle-row">
+                  <span class="iv-switch-label" id="ivThumbToggleLbl">${chrome.i18n.getMessage("dwThumbTitle") || "Save video thumbnail"}</span>
+                  <button type="button" class="iv-switch" id="ivThumbToggle" role="switch" aria-checked="${isThumbOn}" aria-labelledby="ivThumbToggleLbl"></button>
+                </div>
+                ${routeHintText ? `<div class="iv-inline-alert"><div class="iv-inline-alert-left">${infoIconSvg}<span>${routeHintText}</span></div></div>` : ""}
+              </div>
+              <div class="iv-drawer-footer">
+                <div class="iv-drawer-meta">
+                  <span class="iv-route-pill"></span>
+                  <span class="iv-sel-count" id="ivDrawerSelCount">${C.ci() === 0 ? "None selected" : `${C.ci()} selected`}</span>
+                </div>
+                <button type="button" class="mdfi-btn-download" ${isMarkDisabled ? "disabled" : ""}>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  <span id="ivCtaLabel">Save</span>
+                  <span id="ivCtaCount" class="iv-cta-pill" hidden>0</span>
+                </button>
+              </div>
+            `;
+            const pillEl = i.querySelector(".iv-route-pill");
+            if (pillEl) pillEl.textContent = routeLabel;
+            const retryBtn = i.querySelector("#ivOfflineBanner .iv-alert-retry");
+            if (retryBtn) {
+              retryBtn.addEventListener("click", async () => {
+                retryBtn.disabled = true;
+                retryBtn.textContent = "Checking…";
+                document.querySelectorAll(".iv-daemon-dot").forEach((dot) => {
+                  dot.classList.remove("iv-offline");
+                  dot.classList.add("iv-checking");
+                });
+                document.querySelectorAll(".iv-daemon-label").forEach((el) => {
+                  el.textContent = "Checking…";
+                });
+                try {
+                  await E.refreshDaemonStatus();
+                } finally {
+                  retryBtn.disabled = false;
+                  retryBtn.textContent = "Retry";
+                }
+              });
             }
-            (i.querySelector("#fromN").addEventListener("change", function (t) {
-              let e = parseInt(t.target.value),
-                n = i.querySelector("#toN");
-              n &&
-                (e < parseInt(t.target.min) ||
-                  e > parseInt(t.target.max) ||
-                  e > parseInt(n.value)) &&
-                (t.target.value = t.target.min);
-            }),
-              i.querySelector("#toN").addEventListener("change", function (t) {
-                let e = parseInt(t.target.value),
-                  n = i.querySelector("#fromN");
-                n &&
-                  (e < t.target.min ||
-                    e > parseInt(t.target.max) ||
-                    e < parseInt(n.value)) &&
-                  (t.target.value = t.target.max);
-              }));
+            const psMount = i.querySelector(".iv-ps-mount");
+            if (psMount) psMount.appendChild(E.buildPowerSelectBar());
+            const fromNInput = i.querySelector("#fromN");
+            const toNInput = i.querySelector("#toN");
+            const rangeErr = i.querySelector("#ivRangeErr");
+            if (s && s >= 1) fromNInput.max = s;
+            function validateRange() {
+              const fromVal = parseInt(fromNInput.value, 10);
+              const toVal = parseInt(toNInput.value, 10);
+              const fromMin = parseInt(fromNInput.min, 10) || 1;
+              const toMin = parseInt(toNInput.min, 10) || 1;
+              const fromMax = fromNInput.max ? parseInt(fromNInput.max, 10) : Infinity;
+              const toMax = toNInput.max ? parseInt(toNInput.max, 10) : Infinity;
+              let msg = "";
+              let badFrom = false;
+              let badTo = false;
+              if (!Number.isFinite(fromVal) || fromVal < fromMin || fromVal > fromMax) {
+                badFrom = true;
+                msg = Number.isFinite(fromMax)
+                  ? `From must be between ${fromMin} and ${fromMax}.`
+                  : `From must be at least ${fromMin}.`;
+              } else if (!Number.isFinite(toVal) || toVal < toMin || toVal > toMax) {
+                badTo = true;
+                msg = Number.isFinite(toMax)
+                  ? `To must be between ${toMin} and ${toMax}.`
+                  : `To must be at least ${toMin}.`;
+              } else if (fromVal > toVal) {
+                badFrom = true;
+                badTo = true;
+                msg = "From must be less than or equal to To.";
+              }
+              if (badFrom) fromNInput.setAttribute("aria-invalid", "true");
+              else fromNInput.removeAttribute("aria-invalid");
+              if (badTo) toNInput.setAttribute("aria-invalid", "true");
+              else toNInput.removeAttribute("aria-invalid");
+              if (rangeErr) {
+                if (msg) {
+                  rangeErr.innerHTML = `${alertIconSvg}<span></span>`;
+                  rangeErr.querySelector("span").textContent = msg;
+                  rangeErr.hidden = false;
+                } else {
+                  rangeErr.hidden = true;
+                  rangeErr.textContent = "";
+                }
+              }
+              E.updateEdgeBadge();
+            }
+            fromNInput.addEventListener("input", validateRange);
+            fromNInput.addEventListener("change", validateRange);
+            toNInput.addEventListener("input", validateRange);
+            toNInput.addEventListener("change", validateRange);
             let p = i.querySelector("#toDate"),
               _ = i.querySelector("#fromDate");
-            (_.addEventListener("change", function (t) {
-              let e = new Date(t.target.value),
-                i = new Date(p.value);
-              i < e &&
-                (t.target.value = new Date(i).toISOString().split("T")[0]);
-            }),
-              p.addEventListener("change", function (t) {
-                let e = new Date(t.target.value),
-                  i = new Date(_.value);
-                e < i &&
-                  (t.target.value = new Date(i).toISOString().split("T")[0]);
-              }));
-            let w = new Date();
-            (p.setAttribute("max", w.toISOString().split("T")[0]),
-              p.setAttribute("value", w.toISOString().split("T")[0]));
-            let b = new Date(1e3 * (await getSavedInputDate()));
-            (_.setAttribute("value", b.toISOString().split("T")[0]),
-              _.setAttribute("max", w.toISOString().split("T")[0]));
-            let g = i.querySelector(".mdfi-btn-download");
-            g.addEventListener("click", N);
-            let k = N;
-            i.querySelectorAll('input[type="radio"]').forEach(function (t) {
-              (t.checked && t.parentElement.classList.add("active"),
-                t.addEventListener("click", function (t) {
-                  if (
-                    (g.disabled && (g.disabled = !1),
-                    (c.isCancelState = !1),
-                    i.querySelectorAll(".active").forEach(function (t) {
-                      t.classList.remove("active");
-                    }),
-                    t.target.parentElement.classList.add("active"),
-                    (g = i.querySelector(" .mdfi-btn-download")),
-                    k && g.removeEventListener("click", k),
-                    t.target.value.includes("date"))
-                  ) {
-                    let t = document.querySelector(
-                      ".mdfi-marked-post-lbl-base",
-                    );
-                    (t && t.remove(),
-                      U.isCheckboxesHide || U.Ve(),
-                      g.addEventListener("click", P),
-                      (k = P));
-                  } else if (t.target.value.includes("amount")) {
-                    let t = document.querySelector(
-                      ".mdfi-marked-post-lbl-base",
-                    );
-                    (t && t.remove(),
-                      g.addEventListener("click", I),
-                      (k = I),
-                      U.isCheckboxesHide || U.Ve());
-                  } else if (t.target.value.includes("mark")) {
-                    if (
-                      (E.ei(),
-                      g.addEventListener("click", N),
-                      (k = N),
-                      !document.querySelector(".mdfi-mark-checkbox-base"))
-                    )
-                      return C.Tt();
-                    U.isCheckboxesHide && U.Je();
-                  }
-                }));
-            });
-            let y = i.querySelector(`.${l}`);
-            function $(t) {
-              t.composedPath().includes(i) ||
-                t.composedPath().includes(e) ||
-                i.hasAttribute("mini") ||
-                t.composedPath().filter(function (t) {
-                  if (t.classList && t.classList.length)
-                    return (
-                      t.classList.contains("mdfi-checkbox-container") ||
-                      t.classList.contains("mdfi-btn-download") ||
-                      t.classList.contains("mdfi-new-main-btn-div-base")
-                    );
-                }).length ||
-                ((i.style.display = "none"), U.Ve());
+            const dateErr = i.querySelector("#ivDateErr");
+            function validateDates() {
+              const dFrom = parseLocalDate(_.value);
+              const dTo = parseLocalDate(p.value);
+              const dMax = p.max ? parseLocalDate(p.max) : null;
+              let msg = "";
+              let badFrom = false;
+              let badTo = false;
+              if (!dFrom) {
+                badFrom = true;
+                msg = "Choose a valid start date.";
+              } else if (!dTo) {
+                badTo = true;
+                msg = "Choose a valid end date.";
+              } else if (dMax && dFrom > dMax) {
+                badFrom = true;
+                msg = "Start date cannot be in the future.";
+              } else if (dMax && dTo > dMax) {
+                badTo = true;
+                msg = "End date cannot be in the future.";
+              } else if (dFrom > dTo) {
+                badFrom = true;
+                badTo = true;
+                msg = "Start date must be before or equal to end date.";
+              }
+              if (badFrom) _.setAttribute("aria-invalid", "true");
+              else _.removeAttribute("aria-invalid");
+              if (badTo) p.setAttribute("aria-invalid", "true");
+              else p.removeAttribute("aria-invalid");
+              if (dateErr) {
+                if (msg) {
+                  dateErr.innerHTML = `${alertIconSvg}<span></span>`;
+                  dateErr.querySelector("span").textContent = msg;
+                  dateErr.hidden = false;
+                } else {
+                  dateErr.hidden = true;
+                  dateErr.textContent = "";
+                }
+              }
+              E.updateEdgeBadge();
             }
-            (y &&
-              y.addEventListener("click", function (t) {
-                ((i.style.display = "none"), U.Ve(), x.je.call(x));
-              }),
-              E.missClick_event &&
-                (document.removeEventListener("click", $),
-                (E.missClick_event = null)),
-              document.addEventListener("click", $),
-              (E.missClick_event = $),
-              (E.isMenuCreating = !1));
+            _.addEventListener("input", validateDates);
+            _.addEventListener("change", validateDates);
+            p.addEventListener("input", validateDates);
+            p.addEventListener("change", validateDates);
+            let w = new Date();
+            p.max = formatLocalDate(w);
+            p.value = formatLocalDate(w);
+            let b = new Date(1e3 * (await getSavedInputDate()));
+            _.value = formatLocalDate(b);
+            _.max = formatLocalDate(w);
+            let g = i.querySelector(".mdfi-btn-download");
+            let activeHandler = null;
+            function activateMode(mode) {
+              c.isCancelState = !1;
+              i.querySelectorAll(".iv-seg-tab").forEach((tab) => {
+                const match = tab.dataset.mode === mode;
+                tab.classList.toggle("active", match);
+                tab.setAttribute("aria-selected", String(match));
+                tab.setAttribute("tabindex", match ? "0" : "-1");
+              });
+              i.querySelectorAll(".iv-tab-panel").forEach((panel) => {
+                const match = panel.dataset.panel === mode;
+                panel.classList.toggle("active", match);
+                panel.hidden = !match;
+              });
+              if (activeHandler) g.removeEventListener("click", activeHandler);
+              if (mode === "date") {
+                let lbl = document.querySelector(".mdfi-marked-post-lbl-base");
+                if (lbl) lbl.remove();
+                if (!U.isCheckboxesHide) U.Ve();
+                g.dataset.modeDisabled = isDateDisabled ? "1" : "0";
+                g.addEventListener("click", P);
+                activeHandler = P;
+                validateDates();
+              } else if (mode === "amount") {
+                let lbl = document.querySelector(".mdfi-marked-post-lbl-base");
+                if (lbl) lbl.remove();
+                if (!U.isCheckboxesHide) U.Ve();
+                g.dataset.modeDisabled = isRangeDisabled ? "1" : "0";
+                g.addEventListener("click", I);
+                activeHandler = I;
+                validateRange();
+              } else {
+                let lbl = document.querySelector(".mdfi-marked-post-lbl-base");
+                if (lbl) lbl.remove();
+                g.dataset.modeDisabled = isMarkDisabled ? "1" : "0";
+                g.addEventListener("click", N);
+                activeHandler = N;
+                if (!isMarkDisabled) {
+                  if (!document.querySelector(".mdfi-mark-checkbox-base")) {
+                    C.Tt();
+                  } else if (U.isCheckboxesHide) {
+                    U.Je();
+                  }
+                }
+              }
+              E.updateEdgeBadge();
+            }
+            const tabList = i.querySelector(".iv-seg-tabs");
+            if (tabList) {
+              tabList.addEventListener("keydown", (ev) => {
+                if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(ev.key)) return;
+                const enabledTabs = Array.from(tabList.querySelectorAll(".iv-seg-tab")).filter((tab) => !tab.disabled);
+                if (!enabledTabs.length) return;
+                const currentIdx = enabledTabs.indexOf(document.activeElement);
+                let nextIdx = 0;
+                if (ev.key === "ArrowRight") nextIdx = currentIdx < 0 ? 0 : (currentIdx + 1) % enabledTabs.length;
+                else if (ev.key === "ArrowLeft") nextIdx = currentIdx <= 0 ? enabledTabs.length - 1 : currentIdx - 1;
+                else if (ev.key === "Home") nextIdx = 0;
+                else if (ev.key === "End") nextIdx = enabledTabs.length - 1;
+                ev.preventDefault();
+                const target = enabledTabs[nextIdx];
+                target.focus();
+                activateMode(target.dataset.mode);
+              });
+            }
+            i.querySelectorAll(".iv-seg-tab").forEach((tab) => {
+              tab.addEventListener("click", () => {
+                if (tab.disabled) return;
+                activateMode(tab.dataset.mode);
+              });
+            });
+            const thumbSwitch = i.querySelector("#ivThumbToggle");
+            if (thumbSwitch) {
+              thumbSwitch.addEventListener("click", async () => {
+                const next = thumbSwitch.getAttribute("aria-checked") !== "true";
+                thumbSwitch.setAttribute("aria-checked", String(next));
+                const cur = await f.Ct();
+                f.Rt(Object.assign({}, cur, { isDwThumb: next }));
+                f.Ut = next;
+              });
+              const thumbLbl = i.querySelector("#ivThumbToggleLbl");
+              if (thumbLbl) {
+                thumbLbl.addEventListener("click", () => thumbSwitch.click());
+              }
+            }
+            const closeBtn = i.querySelector(".iv-drawer-close");
+            if (closeBtn) {
+              closeBtn.addEventListener("click", () => {
+                E.closeDrawer(C.ci() === 0);
+                const trigger = document.querySelector(".mdfi-new-main-btn-div-base");
+                if (trigger) trigger.focus();
+              });
+            }
+            let y = i.querySelector(`.${l}`);
+            if (y) {
+              y.addEventListener("click", function () {
+                E.returnToDrawerAfterSettings = !0;
+                E.closeDrawer(false, true);
+                x.je.call(x);
+              });
+            }
+            function onOutsideClick(ev) {
+              // On desktop the drawer is a persistent non-modal side tool — never slam it shut
+              // when the user flips carousel slides, interacts with posts, or misses a checkbox.
+              // On mobile bottom-sheet layout, tapping outside dismisses it (except carousel/controls).
+              if ((window.innerWidth || 1280) > Z) {
+                return;
+              }
+              const path = ev.composedPath();
+              const activeLauncher =
+                document.querySelector(".iv-launcher-dock") ||
+                document.querySelector(".mdfi-new-main-btn-div-base");
+              if (
+                path.includes(i) ||
+                (activeLauncher && path.includes(activeLauncher)) ||
+                path.some(
+                  (el) =>
+                    el &&
+                    el.classList &&
+                    (el.classList.contains("mdfi-checkbox-container") ||
+                      el.classList.contains("mdfi-btn-download") ||
+                      el.classList.contains("mdfi-new-main-btn-div-base") ||
+                      el.classList.contains("iv-launcher-dock")),
+                ) ||
+                path.some(
+                  (el) =>
+                    el &&
+                    typeof el.getAttribute === "function" &&
+                    /^(next|previous|go back|back)$/i.test(
+                      (el.getAttribute("aria-label") || "").trim(),
+                    ),
+                )
+              ) {
+                return;
+              }
+              if (i.style.display !== "none" && i.classList.contains("iv-open")) {
+                E.closeDrawer(C.ci() === 0);
+              }
+            }
+            function onEscKey(ev) {
+              if (ev.key !== "Escape" || !i.classList.contains("iv-open")) return;
+              const active = document.activeElement;
+              const insideDrawer = Boolean(active && i.contains(active));
+              const onCheckbox = Boolean(
+                active &&
+                  active.classList &&
+                  active.classList.contains("mdfi-mark-checkbox-base"),
+              );
+              const isMobile = (window.innerWidth || 1280) <= Z;
+              const inTextInput = Boolean(
+                active &&
+                  (/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName || "") ||
+                    active.isContentEditable),
+              );
+              const hasOpenModal = Array.from(
+                document.querySelectorAll('[role="dialog"], dialog[open]'),
+              ).some((d) => d !== i);
+              if (
+                insideDrawer ||
+                onCheckbox ||
+                (!hasOpenModal && !inTextInput) ||
+                (isMobile && !hasOpenModal)
+              ) {
+                E.closeDrawer(C.ci() === 0);
+                const trigger = document.querySelector(".mdfi-new-main-btn-div-base");
+                if (trigger) trigger.focus();
+              }
+            }
+            if (E.missClick_event) {
+              document.removeEventListener("click", E.missClick_event);
+              E.missClick_event = null;
+            }
+            if (E.escKey_event) {
+              document.removeEventListener("keydown", E.escKey_event);
+              E.escKey_event = null;
+            }
+            document.addEventListener("click", onOutsideClick);
+            document.addEventListener("keydown", onEscKey);
+            E.missClick_event = onOutsideClick;
+            E.escKey_event = onEscKey;
+            if (allModesDisabled) {
+              g.disabled = true;
+              i.querySelectorAll(".iv-tab-panel").forEach((panel) => {
+                panel.hidden = true;
+              });
+              const closeFocus = i.querySelector(".iv-drawer-close");
+              if (closeFocus) closeFocus.focus();
+            } else {
+              activateMode(isMarkDisabled ? (isRangeDisabled ? "date" : "amount") : "mark");
+              const focusTarget = i.querySelector(".iv-seg-tab.active") || i.querySelector(".iv-drawer-close");
+              if (focusTarget) focusTarget.focus();
+            }
+            E.refreshDaemonStatus();
+            } finally {
+              E.isMenuCreating = !1;
+            }
           });
         }
         static ii() {
           E.Ke();
-          function t() {
-            const existing = document.querySelector(".mdfi-new-main-btn-div-base");
-            if (existing && existing.isConnected) {
-              if (E.findInstTitle_interval) {
-                clearInterval(E.findInstTitle_interval);
-                E.findInstTitle_interval = null;
-              }
-              return !0;
-            }
-            let t = document.querySelector('a[href*="direct/inbox/"]') || document.querySelector('nav a[href="/"]');
-            if (!t) return !1;
-            let o = n(t);
-            if (!o) return !1;
-            if (E.findInstTitle_interval) {
-              clearInterval(E.findInstTitle_interval);
-              E.findInstTitle_interval = null;
-            }
-            let s = e(i(t), t);
-            o.insertBefore(s, o.firstChild);
-            E.ni(o);
-            E.ri().observe(o);
-            return !0;
-          }
-          function e(t, e) {
-            let i = document.createElement("div");
-            i.style.position = "relative";
-            let n = document.createElement("div");
-            return (
-              (n.classList = e.firstElementChild.classList),
-              (n.style.display = "flex"),
-              (n.style.flexDirection = "row"),
-              (n.style.padding = "0"),
-              (n.style.margin = "0"),
-              n.appendChild(t),
-              i.appendChild(n),
-              i
+          function createLauncherDock() {
+            const dock = document.createElement("div");
+            dock.className = "iv-launcher-dock";
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "mdfi-new-main-btn-div-base";
+            btn.setAttribute("aria-expanded", "false");
+            btn.setAttribute(
+              "aria-label",
+              `Open ${chrome.i18n.getMessage("mainBtnNewText") || "InstaVault"}`,
             );
+            btn.setAttribute("title", "Open InstaVault drawer");
+            btn.addEventListener("click", E.qe);
+            const icon = document.createElement("span");
+            icon.className = "mdfi-new-main-btn-base";
+            const dot = document.createElement("span");
+            dot.className = "iv-daemon-dot iv-checking";
+            dot.setAttribute("aria-hidden", "true");
+            const badge = document.createElement("span");
+            badge.id = "ivEdgeCount";
+            badge.className = "iv-edge-badge";
+            badge.setAttribute("aria-hidden", "true");
+            badge.textContent = "0";
+            btn.appendChild(icon);
+            btn.appendChild(dot);
+            btn.appendChild(badge);
+            dock.appendChild(btn);
+            return dock;
           }
-          function i(t) {
-            let e = document.createElement("div");
-            e.className = "mdfi-new-main-btn-div-base";
-            e.setAttribute("role", "button");
-            e.setAttribute("tabindex", "0");
-            e.setAttribute("aria-label", chrome.i18n.getMessage("mainBtnNewText") || "InstaVault");
-            e.addEventListener("keydown", function (ev) {
-              if (ev.key === "Enter" || ev.key === " ") {
-                ev.preventDefault();
-                E.qe(ev);
-              }
-            });
-            let i = document.createElement("span");
-            (e.addEventListener("click", E.qe),
-              (i.className = "mdfi-new-main-btn-base"));
-            let n = document.createElement("span"),
-              r;
-            ((n.className = "mdfi-new-main-btn-span-base"),
-              (n.textContent = chrome.i18n.getMessage("mainBtnNewText")),
-              t.firstChild && (r = getComputedStyle(t.firstElementChild)),
-              r && (i.style.margin = r.paddingLeft));
-            let s = t.querySelector("svg");
-            if (s) {
-              let t = getComputedStyle(s);
-              ((i.style.width = t.width), (i.style.height = t.height));
+          function mountDock() {
+            if (
+              window.InstaVaultDomHelpers &&
+              typeof window.InstaVaultDomHelpers.ensureLauncherMounted === "function"
+            ) {
+              return Boolean(
+                window.InstaVaultDomHelpers.ensureLauncherMounted(
+                  document,
+                  createLauncherDock,
+                  ".iv-launcher-dock",
+                ),
+              );
             }
-            return (e.appendChild(i), e.appendChild(n), e);
+            const existing = document.querySelector(".iv-launcher-dock");
+            if (existing && existing.isConnected) return true;
+            const host = document.body || document.documentElement;
+            if (!host) return false;
+            host.appendChild(createLauncherDock());
+            return true;
           }
-          function n(t) {
-            let cur = t;
-            for (; (cur = cur.parentElement); )
-              if (
-                cur.children.length >= 7 &&
-                cur.querySelector('[href*="explore"],[href*="reels"],[href="#"]')
-              )
-                return cur;
-            cur = t;
-            for (; (cur = cur.parentElement); )
-              if (
-                cur.children.length >= 4 &&
-                cur.querySelector('[href*="explore"],[href*="reels"]')
-              )
-                return cur;
+          if (E.findInstTitle_interval) {
+            clearInterval(E.findInstTitle_interval);
+            E.findInstTitle_interval = null;
           }
-          function r() {
-            if (document.querySelector(".mdfi-new-main-btn-div-base")) return !0;
-            if (t()) return !0;
-            if (!E.findInstTitle_interval) {
-              E.findInstTitle_interval = setInterval(function () {
-                if (t()) {
-                  if (E.findInstTitle_interval) {
-                    clearInterval(E.findInstTitle_interval);
-                    E.findInstTitle_interval = null;
+          mountDock();
+          E.refreshDaemonStatus();
+          if (!E.sidebarObserver && typeof MutationObserver !== "undefined") {
+            const target = document.body || document.documentElement;
+            let timer = null;
+            if (target) {
+              E.sidebarObserver = new MutationObserver(function () {
+                if (timer) return;
+                timer = setTimeout(function () {
+                  timer = null;
+                  const existing = document.querySelector(".iv-launcher-dock");
+                  if (!existing || !existing.isConnected) {
+                    mountDock();
+                    E.updateEdgeBadge();
                   }
-                }
-              }, 25);
-              setTimeout(function () {
-                if (E.findInstTitle_interval) {
-                  clearInterval(E.findInstTitle_interval);
-                  E.findInstTitle_interval = null;
-                }
-              }, 1e4);
-            }
-            if (!E.sidebarObserver && typeof MutationObserver !== "undefined") {
-              let target = document.body || document.documentElement;
-              let timer = null;
-              if (target) {
-                E.sidebarObserver = new MutationObserver(function () {
-                  if (timer) return;
-                  timer = setTimeout(function () {
-                    timer = null;
-                    const existing = document.querySelector(".mdfi-new-main-btn-div-base");
-                    if (!existing || !existing.isConnected) {
-                      t();
-                    }
-                  }, 150);
-                });
-                E.sidebarObserver.observe(target, { childList: true, subtree: true });
-              }
+                }, 150);
+              });
+              E.sidebarObserver.observe(target, { childList: true });
             }
           }
-          r();
         }
         static ri() {
-          return (
-            E.resizeObserver ||
-              (E.resizeObserver = new ResizeObserver(function (t) {
-                E.ni(t[0].target);
-              })),
-            E.resizeObserver
-          );
+          return E.resizeObserver;
         }
-        static ni(t) {
-          let e = document.querySelector(".mdfi-new-main-btn-span-base"),
-            i = t.clientWidth || t.offsetWidth;
-          i && e && (e.style.display = i < 160 ? "none" : "flex");
+        static ni() {
+          // Floating dock label visibility is handled via CSS media query.
         }
         static async downloadCurrentStorySlide(isHighlight) {
           pauseActiveMedia();
@@ -1874,35 +2746,241 @@
           const route = getCurrentRoute();
           return route.type === "post" || route.type === "reel" ? route.shortcode : null;
         }
+        static postBarCleanup = null;
+        static setPostBarLabel(bar, text) {
+          const lbl = bar.querySelector(".iv-post-save-lbl");
+          if (lbl && lbl.textContent !== text) lbl.textContent = text;
+          const btn = bar.querySelector(".iv-post-save-btn");
+          if (btn) btn.setAttribute("aria-label", text);
+        }
+        static applyPostBarPos(bar, left, top) {
+          const lx = `${Math.round(left)}px`;
+          const ty = `${Math.round(top)}px`;
+          if (bar.style.left !== lx) bar.style.left = lx;
+          if (bar.style.top !== ty) bar.style.top = ty;
+        }
+        static positionPostBar(bar) {
+          if (!bar || !bar.isConnected) return;
+          const vw = window.innerWidth || 1280;
+          const vh = window.innerHeight || 720;
+
+          // Prefer an actual post modal dialog (skip InstaVault dialogs and login popups with no post media/Save)
+          const dialogs = Array.from(document.querySelectorAll('[role="dialog"]')).filter((d) => {
+            if (
+              d.classList.contains("iv-edge-drawer") ||
+              d.classList.contains("mdfi-dialog-base") ||
+              d.classList.contains("mdfi-settings-menu-base")
+            ) {
+              return false;
+            }
+            const r = d.getBoundingClientRect();
+            if (r.width <= 220 || r.height <= 200) return false;
+            return Boolean(
+              d.querySelector('svg[aria-label="Save"], svg[aria-label="Remove"]') ||
+                Array.from(d.querySelectorAll("img, video")).some((m) => {
+                  const mr = m.getBoundingClientRect();
+                  return mr.width >= 200 && mr.height >= 200;
+                }),
+            );
+          });
+          const activeDialog = dialogs.length ? dialogs[dialogs.length - 1] : null;
+          const scope =
+            activeDialog ||
+            document.querySelector("main article") ||
+            document.querySelector("main") ||
+            document.body;
+
+          let placed = false;
+          if (scope) {
+            const bookmarkSvgs = Array.from(
+              scope.querySelectorAll('svg[aria-label="Save"], svg[aria-label="Remove"]'),
+            );
+            for (const svg of bookmarkSvgs) {
+              const targetEl = svg.closest('button, [role="button"]') || svg;
+              const br = targetEl.getBoundingClientRect();
+              if (br.width < 14 || br.height < 14) continue;
+              if (br.bottom < 0 || br.top > vh || br.right < 0 || br.left > vw) continue;
+              const row = targetEl.closest("section");
+              if (!row) continue;
+              const rr = row.getBoundingClientRect();
+              if (rr.width < 200 || rr.height > 96) continue;
+              let leftClusterRight = rr.left;
+              for (const el of row.querySelectorAll('button, [role="button"], a')) {
+                if (el === targetEl || el.contains(targetEl) || targetEl.contains(el)) continue;
+                const er = el.getBoundingClientRect();
+                if (er.width < 8 || er.height < 8) continue;
+                if (er.right <= br.left - 4 && er.right > leftClusterRight) {
+                  leftClusterRight = er.right;
+                }
+              }
+              const availGap = br.left - leftClusterRight;
+              const defaultLabel = getCurrentRoute().type === "reel" ? "Save reel" : "Save post";
+              if (availGap >= 76) {
+                const useCompact = availGap < 112;
+                bar.classList.add("iv-post-bar-inline");
+                bar.classList.toggle("iv-post-bar-compact", useCompact);
+                E.setPostBarLabel(bar, useCompact ? "Save" : defaultLabel);
+                bar.hidden = false;
+                const finalRect = bar.getBoundingClientRect();
+                const finalW = finalRect.width || (useCompact ? 64 : 92);
+                const finalH = finalRect.height || 30;
+                if (availGap >= finalW + 12) {
+                  const left = Math.max(8, br.left - finalW - 10);
+                  const top = Math.max(8, Math.min(vh - finalH - 8, br.top + (br.height - finalH) / 2));
+                  E.applyPostBarPos(bar, left, top);
+                  placed = true;
+                  break;
+                }
+              }
+            }
+          }
+
+          if (!placed) {
+            bar.classList.remove("iv-post-bar-inline", "iv-post-bar-compact");
+            E.setPostBarLabel(
+              bar,
+              getCurrentRoute().type === "reel" ? "Save reel" : "Save post",
+            );
+            bar.hidden = false;
+            const barRect = bar.getBoundingClientRect();
+            const barW = barRect.width || 98;
+            const barH = barRect.height || 34;
+            let fallbackLeft = vw <= 767 ? 12 : 88;
+            let fallbackTop = 14;
+            if (scope) {
+              const mediaCandidates = Array.from(scope.querySelectorAll("video, img")).filter((el) => {
+                if (el.closest && el.closest("header")) return false;
+                const r = el.getBoundingClientRect();
+                return r.width >= 200 && r.height >= 200 && r.right > 60 && r.left < vw - 60 && r.bottom > 40 && r.top < vh - 40;
+              });
+              let best = null;
+              let bestScore = -1;
+              for (const el of mediaCandidates) {
+                const r = el.getBoundingClientRect();
+                // Prefer the visible stationary carousel viewport frame if inside a carousel
+                let frame = r;
+                const ul = el.closest && el.closest("ul");
+                if (ul && scope.contains(ul)) {
+                  let node = ul.parentElement;
+                  while (node && node !== scope) {
+                    const nr = node.getBoundingClientRect();
+                    let ox = "";
+                    try { ox = window.getComputedStyle(node).overflowX; } catch (_) {}
+                    if (nr.width >= 200 && nr.height >= 200 && ox !== "auto" && ox !== "scroll") {
+                      frame = nr;
+                      break;
+                    }
+                    node = node.parentElement;
+                  }
+                }
+                const visW = Math.max(0, Math.min(vw, frame.right) - Math.max(0, frame.left));
+                const visH = Math.max(0, Math.min(vh, frame.bottom) - Math.max(0, frame.top));
+                const score = visW * visH;
+                if (score > bestScore) {
+                  bestScore = score;
+                  best = frame;
+                }
+              }
+              if (best) {
+                fallbackLeft = Math.max(12, Math.min(vw - barW - 60, best.left + 12));
+                fallbackTop = Math.max(12, Math.min(vh - barH - 72, best.top + 12));
+              }
+            }
+            E.applyPostBarPos(bar, fallbackLeft, fallbackTop);
+          }
+        }
         static siPost(shortcode) {
           const existing = document.querySelector(".iv-post-bar");
           if (existing) {
-            if (existing.dataset.shortcode === shortcode) return;
-            existing.remove();
+            if (existing.dataset.shortcode === shortcode) {
+              E.positionPostBar(existing);
+              return;
+            }
+            E.removePostBar();
           }
           const bar = document.createElement("div");
           bar.className = "iv-post-bar";
+          bar.setAttribute("role", "group");
+          bar.setAttribute("aria-label", "InstaVault post actions");
           bar.dataset.shortcode = shortcode || "";
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = "mdfi-stories-btn-base iv-post-save-btn";
-          btn.setAttribute(
-            "aria-label",
-            chrome.i18n.getMessage("saveThisPost") || "Save this post",
-          );
+          btn.className = "mdfi-stories-btn-base iv-btn-primary iv-post-save-btn";
+          const defaultLabel = getCurrentRoute().type === "reel" ? "Save reel" : "Save post";
+          btn.setAttribute("aria-label", defaultLabel);
           const icon = document.createElement("span");
-          icon.className = "mdfi-stories-btn-icon single";
+          icon.className = "mdfi-stories-btn-icon";
+          icon.setAttribute("aria-hidden", "true");
+          icon.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`;
+          const lbl = document.createElement("span");
+          lbl.className = "iv-post-save-lbl";
+          lbl.textContent = defaultLabel;
           btn.appendChild(icon);
-          btn.appendChild(
-            document.createTextNode(
-              chrome.i18n.getMessage("saveThisPost") || "Save this post",
-            ),
-          );
+          btn.appendChild(lbl);
           btn.addEventListener("click", () => E.downloadCurrentPost());
           bar.appendChild(btn);
           (document.body || document.documentElement).appendChild(bar);
+
+          let rafId = 0;
+          let observedDlg = null;
+          let ro = null;
+          const schedule = () => {
+            if (document.hidden) return;
+            if (ro) {
+              const dlg = Array.from(document.querySelectorAll('[role="dialog"]')).find(
+                (d) =>
+                  !d.classList.contains("iv-edge-drawer") &&
+                  !d.classList.contains("mdfi-dialog-base") &&
+                  !d.classList.contains("mdfi-settings-menu-base"),
+              );
+              if (dlg && dlg !== observedDlg) {
+                ro.disconnect();
+                ro.observe(dlg);
+                observedDlg = dlg;
+              }
+            }
+            if (rafId) return;
+            rafId = requestAnimationFrame(() => {
+              rafId = 0;
+              E.positionPostBar(bar);
+            });
+          };
+          const t1 = setTimeout(schedule, 80);
+          const t2 = setTimeout(schedule, 320);
+          const t3 = setTimeout(schedule, 800);
+          const poll = setInterval(schedule, 500);
+          window.addEventListener("resize", schedule, { passive: true });
+          window.addEventListener("scroll", schedule, { passive: true, capture: true });
+          if (typeof ResizeObserver !== "undefined") {
+            ro = new ResizeObserver(schedule);
+            const dlg = Array.from(document.querySelectorAll('[role="dialog"]')).find(
+              (d) =>
+                !d.classList.contains("iv-edge-drawer") &&
+                !d.classList.contains("mdfi-dialog-base") &&
+                !d.classList.contains("mdfi-settings-menu-base"),
+            );
+            if (dlg) {
+              ro.observe(dlg);
+              observedDlg = dlg;
+            }
+          }
+          E.postBarCleanup = () => {
+            if (rafId) cancelAnimationFrame(rafId);
+            clearTimeout(t1);
+            clearTimeout(t2);
+            clearTimeout(t3);
+            clearInterval(poll);
+            window.removeEventListener("resize", schedule);
+            window.removeEventListener("scroll", schedule, { capture: true });
+            if (ro) ro.disconnect();
+          };
+          E.positionPostBar(bar);
         }
         static removePostBar() {
+          if (E.postBarCleanup) {
+            E.postBarCleanup();
+            E.postBarCleanup = null;
+          }
           const bar = document.querySelector(".iv-post-bar");
           if (bar) bar.remove();
         }
@@ -1933,18 +3011,38 @@
           const existing = document.querySelector(".iv-story-bar");
           if (existing) {
             if (existing.dataset.mode === mode) return;
-            existing.remove();
+            E.removeStoryBar();
           }
+          const makeIcon = (svgPath) => {
+            const el = document.createElement("span");
+            el.className = "mdfi-stories-btn-icon";
+            el.setAttribute("aria-hidden", "true");
+            el.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${svgPath}</svg>`;
+            return el;
+          };
           const bar = document.createElement("div");
           bar.className = "iv-story-bar";
+          bar.setAttribute("role", "group");
+          bar.setAttribute(
+            "aria-label",
+            e ? "InstaVault highlight actions" : "InstaVault story actions",
+          );
           bar.dataset.mode = mode;
 
           const singleBtn = document.createElement("button");
           singleBtn.type = "button";
-          singleBtn.className = "mdfi-stories-btn-base";
-          singleBtn.textContent = "Save this slide";
+          singleBtn.className = "mdfi-stories-btn-base iv-btn-primary";
+          singleBtn.appendChild(
+            makeIcon('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>'),
+          );
+          singleBtn.appendChild(document.createTextNode("Save slide"));
           singleBtn.addEventListener("click", () => E.downloadCurrentStorySlide(!!e));
           bar.appendChild(singleBtn);
+
+          const sep = document.createElement("span");
+          sep.className = "iv-bar-sep";
+          sep.setAttribute("aria-hidden", "true");
+          bar.appendChild(sep);
 
           const i = document.createElement("button");
           i.type = "button";
@@ -1952,142 +3050,98 @@
           const n = document.createElement("button");
           n.type = "button";
           n.className = "mdfi-stories-btn-base";
+          i.appendChild(
+            makeIcon('<rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>'),
+          );
+          n.appendChild(
+            makeIcon('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'),
+          );
           if (e) {
-            i.textContent = chrome.i18n.getMessage("highlightsDw") || "Save this highlight";
+            i.appendChild(document.createTextNode("This highlight"));
+            i.setAttribute("aria-label", chrome.i18n.getMessage("highlightsDw") || "Save this highlight");
             i.addEventListener("click", w);
-            n.textContent = chrome.i18n.getMessage("highlightsAllDw") || "Save all highlights";
+            n.appendChild(document.createTextNode("All highlights"));
+            n.setAttribute("aria-label", chrome.i18n.getMessage("highlightsAllDw") || "Save all highlights");
             n.addEventListener("click", b);
           } else {
-            i.textContent = chrome.i18n.getMessage("storiesDownloadBtn") || "Save these stories";
+            i.appendChild(document.createTextNode("Save story"));
+            i.setAttribute("aria-label", "Save this story");
             i.addEventListener("click", g);
-            n.textContent = chrome.i18n.getMessage("storiesOfAllUsersDownloadBtn") || "Save all followed stories";
+            n.appendChild(document.createTextNode("All stories"));
+            n.setAttribute("aria-label", chrome.i18n.getMessage("storiesOfAllUsersDownloadBtn") || "Save all followed stories");
             n.addEventListener("click", _);
           }
 
-          const s = document.createElement("span");
-          s.className = "mdfi-stories-btn-icon single";
-          i.insertBefore(s, i.firstChild);
-
-          const r = document.createElement("span");
-          r.className = "mdfi-stories-btn-icon mass";
-          n.insertBefore(r, n.firstChild);
-
           bar.appendChild(i);
           bar.appendChild(n);
+
           (document.body || document.documentElement).appendChild(bar);
         }
         static oi(t) {
-          (t.stopPropagation(), t.preventDefault());
-          let e = document.querySelector(".mdfi-new-menu-div-base");
-          if (e.querySelector(".mdfi-mark-option-div-base.mdfi-item.active"))
-            return E.ei();
-          if (
-            (e.setAttribute("mini", !0), !e.querySelector(".mdfi-item.active"))
-          )
-            return (e.style.display = "none");
-          ((e.querySelector(".mdfi-haeder").style.display = "none"),
-            e.querySelectorAll(".mdfi-item").forEach(function (t) {
-              t.classList.contains("active") || (t.style.display = "none");
-            }));
-          document.querySelectorAll(".mdfi-new-minimize-menu-div").forEach((el) => el.remove());
-          let n = E.ai();
-          e.querySelector(".mdfi-btn-download").parentElement.appendChild(n);
+          if (t) { t.stopPropagation(); t.preventDefault(); }
+          E.closeDrawer(true);
         }
         static ui(t) {
-          (t.stopPropagation(), t.preventDefault());
-          let e = document.querySelector(".mdfi-new-menu-div-base");
-          (e.classList.contains("mdfi-new-menu-ultra-min-div-base") &&
-            e.classList.remove("mdfi-new-menu-ultra-min-div-base"),
-            e.hasAttribute("mini") && e.removeAttribute("mini"));
-          let i = document.querySelector(
-            ".mdfi-mark-option-div-base.mdfi-item",
-          );
-          i && (i.style.display = "block");
-          let n = document.querySelector(".mdfi-amount-div-base.mdfi-item");
-          n && (n.style.display = "block");
-          let r = document.querySelector(".mdfi-date-div-base.mdfi-item");
-          (r && (r.style.display = "block"),
-            document.querySelectorAll(".mdfi-haeder").forEach((t) => {
-              t.style.display = "flex";
-            }));
-          document.querySelectorAll(".mdfi-new-minimize-menu-div, .iv-power-select").forEach((el) => el.remove());
-          e.querySelector(".mdfi-haeder").style.display = "flex";
-          let o = E.ti();
-          e.querySelector(".mdfi-btn-download").parentElement.appendChild(o);
-        }
-        static ti() {
-          let t = document.createElement("div");
-          t.className = "mdfi-new-minimize-menu-div";
-          let e = document.createElement("button");
-          ((e.className = "mdfi-new-expand-menu-btn"),
-            e.addEventListener("click", E.oi));
-          let i = document.createElement("span");
-          return (
-            (i.className = "mdfi-new-collapse-btn-logo"),
-            e.appendChild(i),
-            t.appendChild(e),
-            t
-          );
-        }
-        static ai() {
-          let t = document.createElement("div");
-          t.className = "mdfi-new-minimize-menu-div";
-          let e = document.createElement("button");
-          ((e.className = "mdfi-new-expand-menu-btn"),
-            e.addEventListener("click", E.ui));
-          let i = document.createElement("span");
-          return (
-            (i.className = "mdfi-new-expand-btn-logo"),
-            e.appendChild(i),
-            t.appendChild(e),
-            t
-          );
-        }
-        static Qe(t) {
-          if (!document.querySelector(".mdfi-marked-post-lbl-base")) {
-            let e = document.createElement("span");
-            ((e.id = "markedPostLbl"),
-              (e.className = "mdfi-marked-post-lbl-base"),
-              (e.textContent = C.ci().toString()),
-              t.appendChild(e));
+          if (t) { t.stopPropagation(); t.preventDefault(); }
+          const drawer = document.querySelector(".mdfi-new-menu-div-base");
+          if (drawer) {
+            drawer.style.display = "flex";
+            requestAnimationFrame(() => drawer.classList.add("iv-open"));
+            E.syncLauncherExpanded(true);
           }
         }
-        static applyBulkCheckboxState(boxes, shouldCheck) {
+        static ti() {
+          return document.createDocumentFragment();
+        }
+        static ai() {
+          return document.createDocumentFragment();
+        }
+        static applyBulkCheckboxState(boxes, shouldCheck, clearAll = false) {
           boxes.forEach((box) => {
             if (box.checked !== shouldCheck) {
               box.checked = shouldCheck;
-              D({ target: box, isSynthetic: true });
+              D({ target: box, isSynthetic: true, silent: true });
             }
           });
+          if (clearAll) {
+            C.shortcodesToDw = [];
+          }
+          E.updateEdgeBadge();
         }
         static buildPowerSelectBar() {
           return window.InstaVaultPowerSelect.buildPowerSelectBar((boxes, checked) => E.applyBulkCheckboxState(boxes, checked));
         }
         static ei() {
-          document
-            .querySelectorAll(".mdfi-item,.mdfi-haeder")
-            .forEach(function (t) {
-              t.style.display = "none";
-            });
-          document.querySelectorAll(".mdfi-new-minimize-menu-div, .iv-power-select").forEach((el) => el.remove());
-          let t = document.querySelector(".mdfi-new-menu-div-base");
-          (t.classList.add("mdfi-new-menu-ultra-min-div-base"),
-            t.setAttribute("mini", "true"));
-          let e = E.ai(),
-            i = t.querySelector(".mdfi-btn-download");
-          E.Qe(i);
-          i.parentElement.appendChild(E.buildPowerSelectBar());
-          i.parentElement.appendChild(e);
+          E.updateEdgeBadge();
         }
         static ke() {
+          if (E.drawerHideTimer) {
+            clearTimeout(E.drawerHideTimer);
+            E.drawerHideTimer = null;
+          }
           let t = document.querySelector(".mdfi-new-menu-div-base");
-          (t && t.remove(),
-            E.missClick_event &&
-              (document.removeEventListener("click", E.missClick_event),
-              (E.missClick_event = null)));
+          if (t) t.remove();
+          E.syncLauncherExpanded(false);
+          if (E.missClick_event) {
+            document.removeEventListener("click", E.missClick_event);
+            E.missClick_event = null;
+          }
+          if (E.escKey_event) {
+            document.removeEventListener("keydown", E.escKey_event);
+            E.escKey_event = null;
+          }
         }
         static Xe() {
-          return '\n\t\t<div class="mdfi-skeleton">\n\t\t\t<div class="mdfi-skeleton-left">\n\t\t\t\t<div class="mdfi-skeleton circle"></div>\n\t\t\t</div>\n\t\t\t<div class="mdfi-skeleton-right">\n\t\t\t\t<div class="line"></div>\n\t\t\t\t<div class="line w"></div>\n\t\t\t</div>\n\t\t</div>\n\t\t<div class="mdfi-skeleton">\n\t\t\t<div class="mdfi-skeleton-left">\n\t\t\t\t<div class="mdfi-skeleton circle"></div>\n\t\t\t</div>\n\t\t\t<div class="mdfi-skeleton-right">\n\t\t\t\t<div class="mdfi-skeleton-right-top">\n\t\t\t\t\t<div class="line"></div>\n\t\t\t\t\t<div class="line w"></div>\n\t\t\t\t</div>\n\t\t\t\t<div class="mdfi-skeleton-right-bottom">\n\t\t\t\t\t<div class="line i"></div>\t\t\t\n\t\t\t\t\t<div class="line i"></div>\t\t\t\n\t\t\t\t</div>\n\t\t\t</div>\n\t\t</div>\n\t\t<div class="mdfi-skeleton">\n\t\t\t<div class="mdfi-skeleton-left">\n\t\t\t\t<div class="mdfi-skeleton circle"></div>\n\t\t\t</div>\n\t\t\t<div class="mdfi-skeleton-right">\n\t\t\t\t<div class="mdfi-skeleton-right-top">\n\t\t\t\t\t<div class="line"></div>\n\t\t\t\t\t<div class="line w"></div>\n\t\t\t\t</div>\n\t\t\t\t<div class="mdfi-skeleton-right-bottom">\n\t\t\t\t\t<div class="line i"></div>\t\t\t\n\t\t\t\t\t<div class="line i"></div>\t\t\t\n\t\t\t\t</div>\n\t\t\t</div>\n\t\t</div>';
+          return `<div class="iv-skel-wrap" role="status" aria-busy="true" aria-label="Loading profile details…">
+            <div class="iv-skel iv-skel-sm"></div>
+            <div class="iv-skel iv-skel-h9"></div>
+            <div class="iv-skel-row">
+              <div class="iv-skel iv-skel-h9"></div>
+              <div class="iv-skel iv-skel-h9"></div>
+            </div>
+            <div class="iv-skel iv-skel-h9"></div>
+            <div class="iv-skel iv-skel-sm"></div>
+          </div>`;
         }
       }
       class T {
@@ -2100,15 +3154,15 @@
           const caps = getCurrentCapabilities(route);
           (caps.isExploreTag || caps.isExploreLocation) &&
             (caps.isExploreTag
-              ? ((e = getSearchQuery()), e && (t = "tags"))
+              ? ((e = (route.segments && route.segments[2]) || getSearchQuery()),
+                e && (t = "tags"))
               : ((e = route.locationId), e && (t = "locations")),
             e &&
               t &&
               ((T.info = await h.qt(t, e).catch(function (t) {
                 c.Et(chrome.i18n.getMessage("additionalInfoErr"));
               })),
-              (T.info.searchId = e),
-              (T.info.type = t)));
+              T.info && ((T.info.searchId = e), (T.info.type = t))));
         }
         static async di(t) {
           if ((T.info || (await T.Tt()), !getCurrentCapabilities().isExplore))
@@ -2146,15 +3200,18 @@
       async function P(t) {
         ((c.isCancelState = !1), O.de(), await f.Bt());
         let e,
-          i = document.querySelector(
-            ".mdfi-date-div-base #fromDate",
-          ).valueAsNumber,
+          fromEl = document.querySelector(".mdfi-date-div-base #fromDate"),
+          fromDateObj = parseLocalDate(fromEl && fromEl.value),
+          i = fromDateObj ? fromDateObj.getTime() : NaN,
           n,
-          r = document.querySelector(
-            ".mdfi-date-div-base #toDate",
-          ).valueAsNumber,
+          toEl = document.querySelector(".mdfi-date-div-base #toDate"),
+          toDateObj = parseLocalDate(toEl && toEl.value),
+          r = toDateObj ? toDateObj.getTime() : NaN,
           s = !1,
           a = null;
+        if (!Number.isFinite(i) || !Number.isFinite(r)) {
+          return c.Et("Choose both a start and end date.");
+        }
         function u(t) {
           let e = null;
           if (
@@ -2194,7 +3251,7 @@
               h = h.concat(t);
             }
         } else if (caps.isExploreTag || caps.isExploreLocation) {
-          const t = await T.di(u());
+          const t = await T.di(u);
           ((m = {
             hasNextPage: T.te(),
             searchId: T.hi(),
@@ -2213,7 +3270,7 @@
               maxId: a,
               userName: e,
               userId: t,
-              hasNextPage: R.pi() || !0,
+              hasNextPage: R.pi() ?? !0,
             }));
         }
         (m || (m = { maxId: null, hasNextPage: !0 }), c.Pt(20));
@@ -2253,8 +3310,14 @@
         ((c.isCancelState = !1), O.de(), await f.Bt());
         let e = document.querySelector(".mdfi-amount-div-base #fromN"),
           i = document.querySelector(".mdfi-amount-div-base #toN"),
-          n = 0,
-          r = parseInt(i.value) - parseInt(e.value),
+          fromVal = parseInt(e && e.value, 10),
+          toVal = parseInt(i && i.value, 10);
+        if (!Number.isFinite(fromVal) || !Number.isFinite(toVal) || fromVal < 1 || toVal < fromVal) {
+          return c.Et(chrome.i18n.getMessage("smthWentWrong"));
+        }
+        let n = 0,
+          r = toVal - fromVal,
+          span = Math.max(1, r + 1),
           s = 0,
           a = 0;
         function u() {
@@ -2262,9 +3325,9 @@
             a++,
             s > r
               ? FILTER_STOP
-              : a >= e.value && s <= r
+              : a >= fromVal && s <= r
                 ? (s++, FILTER_OK)
-                : a < e.value && s <= r
+                : a < fromVal && s <= r
                   ? FILTER_SKIP
                   : void 0
           );
@@ -2280,7 +3343,7 @@
           if (_ && _.postInfoToDownload)
             for (let e of _.postInfoToDownload) {
               t++;
-              let i = (t / r) * 10 + 3;
+              let i = (t / span) * 10 + 3;
               c.Pt(i);
               let n = await d.Wt(e);
               h = h.concat(n);
@@ -2310,14 +3373,14 @@
               maxId: n,
               userName: e,
               userId: t,
-              hasNextPage: R.pi() || !0,
+              hasNextPage: R.pi() ?? !0,
             }));
         }
         for (
           p || (p = { maxId: null, hasNextPage: !0 });
           s <= r && p.hasNextPage && !c.isCancelState;
         ) {
-          let t = (s / r) * 50 + 1 + 3;
+          let t = (s / span) * 50 + 1 + 3;
           c.Pt(t);
           let e = await v(u, p);
           if (!1 === e) {
@@ -2478,13 +3541,22 @@
             for (let idx = lo; idx <= hi; idx++) {
               if (boxes[idx] !== cb && boxes[idx].checked !== targetState) {
                 boxes[idx].checked = targetState;
-                D({ target: boxes[idx], isSynthetic: true });
+                D({ target: boxes[idx], isSynthetic: true, silent: true });
               }
             }
+            E.updateEdgeBadge();
           }
         }
         ivLastClickedCb = cb;
       }, true);
+      function syncTileCheckedState(cb) {
+        if (!cb || !cb.closest) return;
+        const label = cb.closest(".mdfi-checkbox-container");
+        const host = label && label.parentElement;
+        if (!host || host.tagName === "ARTICLE" || host.tagName === "BODY") return;
+        if (host.closest && host.closest("article")) return;
+        host.classList.toggle("iv-tile-checked", Boolean(cb.checked));
+      }
       function D(t) {
         let e = null;
         const route = getCurrentRoute();
@@ -2501,92 +3573,158 @@
         else {
           let i = t.target.parentNode.nextSibling;
           if (i && i.href) {
-            let t = i.href.match("(?<=/p/).*?(?=/)|(?<=/reel/).*?(?=/)");
-            e = t && t[0];
+            e =
+              window.InstaVaultDomHelpers &&
+              typeof window.InstaVaultDomHelpers.extractShortcodeFromHref === "function"
+                ? window.InstaVaultDomHelpers.extractShortcodeFromHref(i.href)
+                : (i.href.match(/\/(?:p|reel)\/([^/?#]+)/) || [])[1] || null;
           } else e = B.$i(t.target);
         }
         if ((!e && caps.isPostOrReel && (e = route.shortcode), !e)) return null;
         t.target.checked ? C.xi(e) : C.Ei(e);
-        let i = document.querySelector(
-          ".mdfi-marked-post-lbl-base#markedPostLbl",
-        );
-        i && (i.textContent = C.ci().toString());
+        syncTileCheckedState(t.target);
+        if (!t.silent) {
+          let i = document.querySelector(
+            ".mdfi-marked-post-lbl-base#markedPostLbl",
+          );
+          if (i) i.textContent = C.ci().toString();
+          E.updateEdgeBadge(C.ci());
+        }
       }
       class U {
         static posts_interval;
         static isCheckboxesHide = !1;
+        static findOutermostMediaFrame(media, boundary) {
+          if (!media || !boundary) return boundary || null;
+          const baseR = media.getBoundingClientRect();
+          const baseW = baseR.width;
+          const baseH = baseR.height;
+          // Climb above carousel <ul> / overflow-x scroll viewports AND out of Instagram's
+          // nested <VideoPlayer> z-index:0 wrappers so the checkbox paints above sibling
+          // role="group" / role="presentation" overlays instead of being hidden underneath.
+          const carouselUl = media.closest && media.closest("ul");
+          let node =
+            carouselUl && boundary.contains(carouselUl)
+              ? carouselUl.parentElement
+              : media.parentElement;
+          let best = null;
+          while (node && node !== boundary) {
+            const tag = node.tagName ? node.tagName.toLowerCase() : "";
+            let ox = "";
+            try { ox = window.getComputedStyle(node).overflowX; } catch (_) {}
+            const nr = node.getBoundingClientRect();
+            if (
+              baseW >= 150 &&
+              baseH >= 120 &&
+              (nr.width > baseW + 24 || nr.height > baseH + 24)
+            ) {
+              break;
+            }
+            if (
+              tag !== "a" &&
+              tag !== "picture" &&
+              tag !== "header" &&
+              tag !== "ul" &&
+              tag !== "li" &&
+              ox !== "auto" &&
+              ox !== "scroll" &&
+              ((nr.width >= 150 && nr.height >= 120) || baseW < 150)
+            ) {
+              best = node;
+            }
+            node = node.parentElement;
+          }
+          const fallbackStart =
+            carouselUl && boundary.contains(carouselUl)
+              ? carouselUl.parentElement
+              : media.parentElement;
+          const target =
+            best ||
+            (fallbackStart &&
+            fallbackStart.tagName &&
+            fallbackStart.tagName.toLowerCase() === "a"
+              ? fallbackStart.parentElement || boundary
+              : fallbackStart || boundary);
+          return target && target.closest && target.closest("header")
+            ? boundary
+            : target;
+        }
         static Ti(t, e = null) {
           if (!t || t.querySelector(".mdfi-checkbox-container")) return;
+          let s = e || B.$i(t);
           let i = document.createElement("input");
           ((i.type = "checkbox"),
             (i.className = "mdfi-mark-checkbox-base"),
+            i.setAttribute("aria-label", s ? `Select post ${s}` : "Select post"),
             i.addEventListener("change", D));
           let n = document.createElement("span");
           n.className = "mdfi-checkbox-checkmark";
           let r = document.createElement("label");
           ((r.className = "mdfi-checkbox-container"),
+            r.addEventListener("click", (ev) => ev.stopPropagation()),
             r.appendChild(i),
             r.appendChild(n),
             t.appendChild(r));
-          let s = e || B.$i(t);
-          s && C.Pi(s) > -1 && (i.checked = !0);
+          s && C.Pi(s) > -1 && ((i.checked = !0), syncTileCheckedState(i));
         }
         static Ii() {
-          let t = document.querySelectorAll("article img,article video");
-          if (t && t.length) {
-            for (let n of t) {
-              if (
-                "img" === n.tagName.toLowerCase() &&
-                (n.width < 200 || n.height < 200)
-              )
-                continue;
-              let t = e(n.closest("article")) || i(n);
-              U.Ti(t);
+          function getArticleTarget(article) {
+            if (!article) return null;
+            if (!article.querySelector('a[href*="/p/"], a[href*="/reel/"]')) return null;
+            if (article.querySelector(".mdfi-checkbox-container")) return null;
+            const candidates = Array.from(article.querySelectorAll("video, img"));
+            let bestMedia = null;
+            let bestArea = 0;
+            for (const el of candidates) {
+              if (el.closest && el.closest("header")) continue;
+              const rect = el.getBoundingClientRect();
+              if (rect.width >= 150 && rect.height >= 120) {
+                const area = rect.width * rect.height;
+                if (area > bestArea) {
+                  bestArea = area;
+                  bestMedia = el;
+                }
+              }
             }
-            (U.posts_interval &&
-              (clearInterval(U.posts_interval), (U.posts_interval = null)),
-              (U.posts_interval = setInterval(function () {
-                U.isCheckboxesHide ||
-                  (() => {
-                    if (getCurrentRoute().type !== "home") return;
-                    let n = document.querySelectorAll(
-                      "article img,article video",
-                    );
-                    if (n || !n.length)
-                      for (let t of n) {
-                        if (
-                          "img" === t.tagName.toLowerCase() &&
-                          (t.width < 200 || t.height < 200)
-                        )
-                          continue;
-                        let n = e(t.closest("article")) || i(t);
-                        U.Ti(n);
-                      }
-                  })();
-              }, 500)));
-          } else c.Et(chrome.i18n.getMessage("noPostsForCheckboxErr"));
-          function e(t) {
-            if (!t.querySelector("header")) return null;
-            const i = void 0;
-            return (
-              [].find.call(t.children, function (t) {
-                return !t.querySelector("header");
-              }) ||
-              (t.firstElementChild && e(t.firstElementChild))
-            );
-          }
-          function i(t) {
+            if (!bestMedia) {
+              bestMedia =
+                candidates.find((el) => !el.closest || !el.closest("header")) || null;
+            }
+            const target = bestMedia
+              ? U.findOutermostMediaFrame(bestMedia, article)
+              : article.firstElementChild || article;
             try {
-              let e = t.clientHeight || t.offsetHeight;
-              for (
-                ;
-                (t.parentElement.clientHeight || t.parentElement.offsetHeight) <
-                e + 100;
-              )
-                if ("article" === (t = t.parentElement).tagName.toLowerCase())
-                  return null;
-              return t;
-            } catch (t) {}
+              if (window.getComputedStyle(target).position === "static") {
+                target.style.position = "relative";
+              }
+            } catch (_) {
+              target.style.position = "relative";
+            }
+            return target;
+          }
+          function scanArticles() {
+            const articles = document.querySelectorAll("article");
+            let foundAny = false;
+            for (const article of articles) {
+              if (!article.querySelector("img, video")) continue;
+              foundAny = true;
+              const target = getArticleTarget(article);
+              if (target) U.Ti(target);
+            }
+            return foundAny;
+          }
+          if (scanArticles()) {
+            if (U.posts_interval) {
+              clearInterval(U.posts_interval);
+              U.posts_interval = null;
+            }
+            U.posts_interval = setInterval(function () {
+              if (U.isCheckboxesHide) return;
+              if (!getCurrentCapabilities().isHomeOrTimeline) return;
+              scanArticles();
+            }, 500);
+          } else {
+            c.Et(chrome.i18n.getMessage("noPostsForCheckboxErr"));
           }
         }
         static Ai() {
@@ -2594,6 +3732,7 @@
             'a[href*="/p/"] ,a[href*="/reel/"]',
           );
           function e(t) {
+            if (!t.parentElement) return;
             if (t.parentElement.querySelector(".mdfi-mark-checkbox-base"))
               return;
             if (
@@ -2602,8 +3741,7 @@
             )
               return;
             if ("a" === t.tagName.toLowerCase()) {
-              let e;
-              if (!t.href.match(/(\/p\/[^\/]*.\/$)|(\/reel\/[^\/]*.\/$)/))
+              if (!t.href.match(/\/(?:p|reel)\/[^/?#]+/))
                 return;
             }
             let e;
@@ -2613,38 +3751,100 @@
               ((e = route.shortcode), e && t.href && t.href.includes(e))
             )
               return;
+            !e &&
+              t.href &&
+              (e =
+                window.InstaVaultDomHelpers &&
+                typeof window.InstaVaultDomHelpers.extractShortcodeFromHref === "function"
+                  ? window.InstaVaultDomHelpers.extractShortcodeFromHref(t.href)
+                  : (t.href.match(/\/(?:p|reel)\/([^/?#]+)/) || [])[1] || null);
             let i = document.createElement("input");
             i.type = "checkbox";
             let n = randomFallbackId().toString();
             ((i.id = "postChkBox" + n),
               (i.className = "mdfi-mark-checkbox-base"),
+              i.setAttribute("aria-label", e ? `Select post/reel ${e}` : "Select post"),
               i.addEventListener("change", D));
             let r = document.createElement("span");
             r.className = "mdfi-checkbox-checkmark";
             let s = document.createElement("label");
+            if (t.parentElement) {
+              try {
+                if (window.getComputedStyle(t.parentElement).position === "static") {
+                  t.parentElement.style.position = "relative";
+                }
+              } catch (_) {
+                t.parentElement.style.position = "relative";
+              }
+            }
             (s.setAttribute("for", "postChkBox" + n),
               (s.className = "mdfi-checkbox-container"),
+              s.addEventListener("click", (ev) => ev.stopPropagation()),
               s.appendChild(i),
               s.appendChild(r),
               t.parentElement.insertBefore(s, t),
-              !e &&
-                t.href &&
-                ((e = t.href.match("(?<=/p/).*?(?=/)|(?<=/reel/).*?(?=/)")),
-                (e = e && e[0])),
-              e && C.Pi(e) > -1 && (i.checked = !0));
+              e && C.Pi(e) > -1 && ((i.checked = !0), syncTileCheckedState(i)));
+          }
+          function mountActivePostMediaCheckbox() {
+            const route = getCurrentRoute();
+            if (!getCurrentCapabilities(route).isPostOrReel || !route.shortcode) return;
+            const dialogs = Array.from(document.querySelectorAll('[role="dialog"]')).filter((d) => {
+              if (
+                d.classList.contains("iv-edge-drawer") ||
+                d.classList.contains("mdfi-dialog-base") ||
+                d.classList.contains("mdfi-settings-menu-base")
+              ) {
+                return false;
+              }
+              const r = d.getBoundingClientRect();
+              return r.width > 220 && r.height > 200;
+            });
+            const scope =
+              dialogs.length
+                ? dialogs[dialogs.length - 1]
+                : document.querySelector("main") || document.body;
+            if (!scope) return;
+            const mediaList = Array.from(scope.querySelectorAll("video, img")).filter((el) => {
+              if (el.closest && el.closest("header")) return false;
+              const r = el.getBoundingClientRect();
+              return r.width >= 200 && r.height >= 200;
+            });
+            let best = null;
+            let bestArea = 0;
+            for (const el of mediaList) {
+              const r = el.getBoundingClientRect();
+              const area = r.width * r.height;
+              if (area > bestArea) {
+                bestArea = area;
+                best = el;
+              }
+            }
+            if (!best) return;
+            const frame = U.findOutermostMediaFrame(best, scope);
+            if (!frame || frame.querySelector(".mdfi-checkbox-container")) return;
+            try {
+              if (window.getComputedStyle(frame).position === "static") {
+                frame.style.position = "relative";
+              }
+            } catch (_) {
+              frame.style.position = "relative";
+            }
+            U.Ti(frame, route.shortcode);
           }
           for (let i of t) e(i);
+          mountActivePostMediaCheckbox();
           (U.posts_interval &&
             (clearInterval(U.posts_interval), (U.posts_interval = null)),
             (U.posts_interval = setInterval(function () {
-              U.isCheckboxesHide ||
-                resolvePageRoute(function (t) {
-                  if (!t) return;
-                  let i = document.querySelectorAll(
-                    'a[href*="/p/"] ,a[href*="/reel/"]',
-                  );
-                  if (i || !i.length) for (let t of i) e(t);
-                });
+              if (U.isCheckboxesHide || document.hidden) return;
+              resolvePageRoute(function (t) {
+                if (!t) return;
+                let i = document.querySelectorAll(
+                  'a[href*="/p/"] ,a[href*="/reel/"]',
+                );
+                if (i && i.length) for (let t of i) e(t);
+                mountActivePostMediaCheckbox();
+              });
             }, 500)));
           let i = document.querySelectorAll(
             'div[role*="button"] img,div[role*="button"] video',
@@ -2657,11 +3857,8 @@
               )
                 continue;
               if (t.querySelector(".mdfi-mark-checkbox-base")) continue;
-              if (
-                t
-                  .closest('div[role*="button"]')
-                  .querySelector(".mdfi-mark-checkbox-base")
-              )
+              const btnWrap = t.closest && t.closest('div[role*="button"]');
+              if (!btnWrap || btnWrap.querySelector(".mdfi-mark-checkbox-base"))
                 continue;
               const r = getCurrentRoute();
               let e = r.type === "post" || r.type === "reel" ? r.shortcode : null;
@@ -2670,25 +3867,61 @@
         }
         static Si() {
           let t = document.querySelectorAll("video:not([mdfi-check])"),
-            e;
+            e = null;
           for (let i of t)
             if (!i.paused) {
               e = i;
               break;
             }
+          if (!e && t.length) {
+            const vw = window.innerWidth || 1280;
+            const vh = window.innerHeight || 720;
+            let bestArea = 0;
+            for (const v of t) {
+              const r = v.getBoundingClientRect();
+              const w = Math.max(0, Math.min(vw, r.right) - Math.max(0, r.left));
+              const h = Math.max(0, Math.min(vh, r.bottom) - Math.max(0, r.top));
+              const area = w * h;
+              if (area > bestArea) {
+                bestArea = area;
+                e = v;
+              }
+            }
+          }
           if (!e) return !1;
+          let s = getReelShortcode();
           let i = document.createElement("input");
           ((i.type = "checkbox"),
             (i.className = "mdfi-mark-checkbox-base"),
+            i.setAttribute("aria-label", s ? `Select reel ${s}` : "Select reel"),
             i.addEventListener("change", D));
           let n = document.createElement("span");
           n.className = "mdfi-checkbox-checkmark";
           let r = document.createElement("label");
           ((r.className = "mdfi-checkbox-container"),
+            r.addEventListener("click", (ev) => ev.stopPropagation()),
             r.appendChild(i),
-            r.appendChild(n),
-            e.parentElement.insertBefore(r, e));
-          let s = getReelShortcode();
+            r.appendChild(n));
+          const host = U.findOutermostMediaFrame(e, document.body);
+          if (host && !host.querySelector(".mdfi-checkbox-container")) {
+            try {
+              if (window.getComputedStyle(host).position === "static") {
+                host.style.position = "relative";
+              }
+            } catch (_) {
+              host.style.position = "relative";
+            }
+            host.appendChild(r);
+          } else if (e.parentElement && !e.parentElement.querySelector(".mdfi-checkbox-container")) {
+            try {
+              if (window.getComputedStyle(e.parentElement).position === "static") {
+                e.parentElement.style.position = "relative";
+              }
+            } catch (_) {
+              e.parentElement.style.position = "relative";
+            }
+            e.parentElement.appendChild(r);
+          }
           return (
             s && r.setAttribute("shortcode", s),
             e.setAttribute("mdfi-check", "true"),
@@ -2697,28 +3930,45 @@
           );
         }
         static Ni() {
-          const t = void 0;
           return (
             document
               .querySelectorAll(
                 'section main [role="navigation"] div[aria-label],section main a[aria-label]',
               )
               .forEach(function (t) {
-                let e = t.innerText.trim();
+                if (!t.parentElement) return;
+                let e = (t.innerText || "").trim();
                 if (!e) return;
+                if (
+                  t.parentElement.querySelector(".mdfi-checkbox-container[collection-name]")
+                ) {
+                  return;
+                }
                 let i = document.createElement("input");
                 ((i.type = "checkbox"),
                   (i.className = "mdfi-mark-checkbox-base"),
+                  i.setAttribute("aria-label", `Select collection ${e}`),
                   i.addEventListener("change", D));
                 let n = document.createElement("span");
                 n.className = "mdfi-checkbox-checkmark";
                 let r = document.createElement("label");
                 ((r.className = "mdfi-checkbox-container"),
+                  r.addEventListener("click", (ev) => ev.stopPropagation()),
                   r.appendChild(i),
                   r.appendChild(n),
-                  e && r.setAttribute("collection-name", e),
-                  (t.parentElement.style.position = "relative"),
-                  t.parentNode.insertBefore(r, t.parentNode.firstElementChild));
+                  r.setAttribute("collection-name", e));
+                try {
+                  if (window.getComputedStyle(t.parentElement).position === "static") {
+                    t.parentElement.style.position = "relative";
+                  }
+                } catch (_) {
+                  t.parentElement.style.position = "relative";
+                }
+                t.parentNode.insertBefore(r, t.parentNode.firstElementChild);
+                if (C.Pi(e) > -1) {
+                  i.checked = !0;
+                  syncTileCheckedState(i);
+                }
               }),
             !0
           );
@@ -2728,22 +3978,33 @@
           (t.forEach(function (t) {
             t.style.display = "none";
           }),
+            document.querySelectorAll(".iv-tile-checked").forEach(function (el) {
+              el.classList.remove("iv-tile-checked");
+            }),
             t && t.length && (U.isCheckboxesHide = !0));
         }
         static Je() {
           (document
             .querySelectorAll(".mdfi-checkbox-container")
             .forEach(function (t) {
-              t.style.display = "flex";
+              t.style.display = "inline-flex";
+              const cb = t.querySelector(".mdfi-mark-checkbox-base");
+              if (cb) syncTileCheckedState(cb);
             }),
             (U.isCheckboxesHide = !1));
         }
         static ki() {
+          ivLastClickedCb = null;
           ((C.shortcodesToDw = []),
             document
               .querySelectorAll(".mdfi-checkbox-container")
               .forEach(function (t) {
                 t.remove();
+              }),
+            document
+              .querySelectorAll(".iv-tile-checked")
+              .forEach(function (t) {
+                t.classList.remove("iv-tile-checked");
               }),
             document
               .querySelectorAll("video[mdfi-check]")
@@ -2752,7 +4013,8 @@
               }),
             (U.isCheckboxesHide = !1),
             U.posts_interval &&
-              (clearInterval(U.posts_interval), (U.posts_interval = null)));
+              (clearInterval(U.posts_interval), (U.posts_interval = null)),
+            E.updateEdgeBadge(0));
         }
       }
       class C {
@@ -2797,7 +4059,9 @@
             })());
         }
         static xi(t) {
-          C.shortcodesToDw.push(t);
+          if (t && !C.shortcodesToDw.includes(t)) {
+            C.shortcodesToDw.push(t);
+          }
         }
         static Ei(t) {
           const e = C.shortcodesToDw.indexOf(t);
@@ -2929,16 +4193,22 @@
         static $i(t) {
           let e = t.closest("article");
           e || (e = t.parentElement);
-          let i = e.querySelector('a[href*="/p/"]');
+          if (!e) return null;
+          let i = e.querySelector('a[href*="/p/"], a[href*="/reel/"]');
           if (!i) return null;
           let n = null;
-          return (
-            i.href || (n = getReelShortcode()),
-            n ||
-              ((n = i.href && i.href.match(/(?<=\/p\/).*?(?=\/)/)),
-              (n = n[0] || null)),
-            n
-          );
+          if (!i.href) {
+            n = getReelShortcode();
+          } else if (
+            window.InstaVaultDomHelpers &&
+            typeof window.InstaVaultDomHelpers.extractShortcodeFromHref === "function"
+          ) {
+            n = window.InstaVaultDomHelpers.extractShortcodeFromHref(i.href);
+          } else {
+            const match = i.href.match(/\/(?:p|reel)\/([^/?#]+)/);
+            n = (match && match[1]) || null;
+          }
+          return n || null;
         }
         static jt(t) {
           return new Promise(function (e, i) {
@@ -2982,7 +4252,7 @@
             }
             const caps = getCurrentCapabilities();
             if (caps.isSavedAll) {
-              let t = await R.di(r());
+              let t = await R.di(r);
               if ((t && t.maxId && (n = t.maxId), t && t.postInfoToDownload))
                 for (let e of t.postInfoToDownload) {
                   let t = await d.Wt(e);
@@ -2994,7 +4264,7 @@
             let a = null;
             (void 0 !== R.Ot() && (a = R.Ot()),
               caps.isUserRoute && !s && (s = await l.At()));
-            let u = R.pi() || !0;
+            let u = R.pi() ?? !0;
             const f = C.ci();
             for (; C.ci() && u; ) {
               let t = (i.length / f) * 50;
@@ -3179,31 +4449,51 @@
       function H() {
         E.Ke();
         E.ii();
-        E.removePostBar();
         const route = getCurrentRoute();
         if (route.type === "highlight") {
+          E.removePostBar();
           G(!0);
         } else if (route.type === "story") {
+          E.removePostBar();
           G(!1);
         } else {
           E.removeStoryBar();
           const shortcode = E.postShortcode();
           if (shortcode) E.siPost(shortcode);
+          else E.removePostBar();
         }
         resolvePageRoute(function (resolved) {
-          resolved && resolved.type === "story"
-            ? G(!1)
-            : resolved && resolved.type === "highlight"
-              ? G(!0)
-              : U.Ve();
+          if (resolved && resolved.type === "story") {
+            G(!1);
+          } else if (resolved && resolved.type === "highlight") {
+            G(!0);
+          } else {
+            const drawer = document.querySelector(".iv-edge-drawer.iv-open");
+            const activeTab = drawer && drawer.querySelector(".iv-seg-tab.active");
+            if (!(activeTab && activeTab.dataset.mode === "mark")) {
+              U.Ve();
+            }
+          }
         });
       }
       function K() {
         if (window.InstaVaultClient) window.InstaVaultClient.startKeepAlive(5);
       }
       function J() {
-        let lastPageName;
-        let lastHref = location.href;
+        const initRoute = getCurrentRoute();
+        let lastPageName = (initRoute.segments && initRoute.segments[0]) || null;
+        function navKeyOf(href) {
+          try {
+            const u = new URL(href);
+            u.searchParams.delete("img_index");
+            u.hash = "";
+            return u.toString();
+          } catch (_) {
+            return String(href || "").split("#")[0];
+          }
+        }
+        let lastNavKey = navKeyOf(location.href);
+        let resizeTimer = null;
         const postRouteNames = ["p", "reel"];
         E.Ke();
         (K(),
@@ -3211,30 +4501,44 @@
           window.addEventListener(
             "resize",
             function (t) {
-              t.target.outerWidth > Z && H();
+              if (resizeTimer || !(t && t.target && t.target.outerWidth > Z)) return;
+              resizeTimer = setTimeout(() => {
+                resizeTimer = null;
+                H();
+              }, 200);
             },
             !0,
           ));
 
         function handleNavigation(pageName) {
-          const currentHref = location.href;
-          if (currentHref === lastHref) return;
-          lastHref = currentHref;
-          if (pageName !== undefined) {
-            (((postRouteNames.includes(pageName) ||
-              pageName === lastPageName ||
-              postRouteNames.includes(lastPageName)) &&
-              null !== pageName) ||
-              (U.ki(), E.ke()),
-            ((postRouteNames.includes(lastPageName) && postRouteNames.includes(pageName)) ||
-              (void 0 === lastPageName && postRouteNames.includes(pageName))) &&
-              (U.ki(), E.ke()),
-            postRouteNames.includes(pageName) || (lastPageName = pageName));
-          } else {
+          const currentKey = navKeyOf(location.href);
+          if (currentKey === lastNavKey) return;
+          lastNavKey = currentKey;
+          const resolvedPage =
+            pageName !== undefined
+              ? pageName
+              : (getCurrentRoute().segments && getCurrentRoute().segments[0]) || null;
+          const isPostModalRoute =
+            resolvedPage !== null && postRouteNames.includes(resolvedPage);
+          const sameContext =
+            isPostModalRoute || resolvedPage === lastPageName;
+          if (!sameContext) {
             U.ki();
             E.ke();
+            x.ke();
+          }
+          if (!isPostModalRoute) {
+            lastPageName = resolvedPage;
           }
           H();
+          const openDrawer = document.querySelector(".iv-edge-drawer.iv-open");
+          if (openDrawer) {
+            const curRoute = getCurrentRoute();
+            const curCaps = getCurrentCapabilities(curRoute);
+            const pill = openDrawer.querySelector(".iv-route-pill");
+            if (pill) pill.textContent = E.computeRouteLabel(curRoute, curCaps);
+            E.updateEdgeBadge();
+          }
         }
 
         chrome.runtime.onMessage.addListener(function (i, n, r) {
@@ -3250,9 +4554,13 @@
           return !0;
         });
 
-        const onNavCheck = () => handleNavigation(undefined);
-        window.addEventListener("popstate", onNavCheck);
-        setInterval(onNavCheck, 800);
+        const onPopState = () => handleNavigation(undefined);
+        const onPollNav = () => {
+          if (document.hidden) return;
+          handleNavigation(undefined);
+        };
+        window.addEventListener("popstate", onPopState);
+        setInterval(onPollNav, 800);
         window.addEventListener("beforeunload", () => {
           O.downloadingFlag = !1;
         });
