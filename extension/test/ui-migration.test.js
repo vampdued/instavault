@@ -105,3 +105,29 @@ test('style.css uses WCAG AA destructive text token on offline chip and popup.js
   assert.match(popupJs, /isElementVisible\(lastEditorOpener\)/);
   assert.match(read('popup.html'), /id="daemonStatus"[^>]*role="status"/);
 });
+
+test('Phase 2 launcher is bottom-left, drawer uses min-height 382px + CSS Grid stack, and Date helper text matches spec', () => {
+  const styleCss = read('css/style.css');
+  const appJs = read('js/app.js');
+  const psJs = read('js/iv-power-select.js');
+  const popupCss = read('css/popup.css');
+
+  assert.match(popupCss, /\.vault-popup\s*\{[^}]*width:\s*100%/s, 'vault-popup must use width: 100% for Windows scrollbars');
+  assert.match(styleCss, /\.iv-launcher-dock\s*\{[^}]*left:\s*16px;[^}]*bottom:\s*16px;/s, 'launcher must anchor bottom-left');
+  assert.match(styleCss, /\.mdfi-new-menu-div-base\.iv-edge-drawer\s*\{[^}]*width:\s*320px;[^}]*min-height:\s*min\(382px,\s*calc\(100dvh - 88px\)\);/s, 'drawer must be 320px wide with min-height: min(382px, calc(100dvh - 88px))');
+  assert.match(styleCss, /\.iv-edge-drawer \.iv-tab-panel\s*\{[^}]*grid-area:\s*1\s*\/\s*1;/s, 'tab panels must stack via CSS Grid');
+  assert.match(styleCss, /\.iv-field-error\s*\{[^}]*color:\s*var\(--iv-destructive-text\)/s, 'field error must use WCAG AA destructive text token');
+  assert.match(styleCss, /\.iv-seg-tab\s*\{[^}]*border-radius:\s*var\(--iv-r-sm\)/s, 'segmented tabs must use 4px radius token');
+  assert.match(styleCss, /\.iv-daemon-chip\s*\{[^}]*border-radius:\s*var\(--iv-r-sm\)/s, 'status chip must use 4px radius token');
+  assert.match(appJs, /Matches post publish date \(local time\)\./, 'Date helper text must match spec');
+  assert.match(appJs, /iv-launcher-tucked/, 'app.js must toggle tucked launcher on modal routes');
+  assert.match(psJs, /let currentN = 12;/, 'power-select default batch size should be 12');
+  assert.match(psJs, /Click checkboxes on the grid or pick a batch size\./, 'power-select helper text must match spec');
+  assert.match(appJs, /_syncRouteContext/, 'drawer must re-sync route capabilities on reuse and sameContext nav');
+  assert.match(styleCss, /\.iv-edge-drawer \.iv-btn-group > :is\(button, input\):focus-visible\s*\{[^}]*outline:\s*2px solid var\(--iv-ring\)/s, 'stepper focus ring must not be clipped and must beat global :focus-visible');
+  assert.match(styleCss, /\.iv-launcher-dock\.iv-launcher-tucked:not\(\.iv-drawer-open\)\s*\{\s*min-width:\s*44px;/s, 'coarse-pointer tucked launcher must stay 44px');
+  assert.match(styleCss, /\.iv-toggle-row \.iv-switch-label\s*\{[^}]*min-height:\s*40px;/s, 'coarse-pointer toggle label hit area must be >= 40px');
+  assert.match(styleCss, /\.iv-toggle-row \.iv-switch::before\s*\{[^}]*inset:\s*-11px -4px;/s, 'coarse-pointer switch must extend hit target to 42x40px (border-box padding offset)');
+  assert.match(styleCss, /@media \(min-width: 768px\) and \(pointer: fine\)/, 'desktop launcher expansion must be scoped to fine-pointer >= 768px');
+  assert.match(appJs, /applyBulkCheckboxState\(boxes, checked, clearAll\)/, 'buildPowerSelectBar must forward clearAll');
+});

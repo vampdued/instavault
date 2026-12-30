@@ -189,7 +189,7 @@ body {
 .vault-popup {
   display: flex;
   flex-direction: column;
-  width: 360px;
+  width: 100%;
   background-color: var(--bg-surface);
   border: 1px solid var(--border-outline);
   border-radius: var(--radius-sm);

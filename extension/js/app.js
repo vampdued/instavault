@@ -1913,12 +1913,12 @@
         static returnToDrawerAfterSettings = !1;
         static computeRouteLabel(route, caps) {
           if (caps.isSaved) return "Saved";
-          if (caps.isUserRoute && route.username) return `@${route.username}`;
+          if (caps.isUserRoute && route.username) return `Profile · @${route.username}`;
           if (caps.isExploreTag) {
             const rawTag = (route.segments && route.segments[2]) || getSearchQuery();
             let tag = rawTag || "";
             try { tag = decodeURIComponent(tag); } catch (_) {}
-            return tag ? `#${tag}` : "Explore tag";
+            return tag ? `Explore · #${tag}` : "Explore tag";
           }
           if (caps.isExploreLocation) return "Location";
           if (caps.isReelsAudio) return "Audio";
@@ -1939,9 +1939,22 @@
           const launcherBtn = document.querySelector(".mdfi-new-main-btn-div-base");
           if (launcherBtn) {
             const baseLabel = chrome.i18n.getMessage("mainBtnNewText") || "InstaVault";
+            const statusEl = document.querySelector(".iv-launcher-dock .iv-daemon-dot");
+            const stateWord =
+              statusEl && statusEl.classList.contains("iv-offline")
+                ? "Offline"
+                : statusEl && statusEl.classList.contains("iv-checking")
+                  ? "Checking…"
+                  : "Online";
+            const isOpen =
+              Boolean(document.querySelector(".iv-launcher-dock.iv-drawer-open")) ||
+              launcherBtn.getAttribute("aria-expanded") === "true";
+            const verb = isOpen ? "Close" : "Open";
             launcherBtn.setAttribute(
               "aria-label",
-              n > 0 ? `Open ${baseLabel} (${n} selected)` : `Open ${baseLabel}`,
+              n > 0
+                ? `${verb} ${baseLabel} (${stateWord}, ${n} selected)`
+                : `${verb} ${baseLabel} (${stateWord})`,
             );
           }
           const ps = document.querySelector(".iv-power-select");
@@ -1976,21 +1989,19 @@
           if (drawer) {
             const dlBtn = drawer.querySelector(".mdfi-btn-download");
             const ctaLbl = drawer.querySelector("#ivCtaLabel");
-            const ctaCount = drawer.querySelector("#ivCtaCount");
             if (ctaLbl) {
-              ctaLbl.textContent =
-                mode === "amount"
-                  ? "Save range"
-                  : mode === "date"
-                    ? "Save by date"
-                    : n > 0
-                      ? "Save selected"
-                      : "Save";
-            }
-            if (ctaCount) {
-              const showCount = mode === "mark" && n > 0;
-              ctaCount.textContent = String(n);
-              ctaCount.hidden = !showCount;
+              if (mode === "amount") {
+                ctaLbl.textContent = "Save range";
+              } else if (mode === "date") {
+                ctaLbl.textContent = "Save by date";
+              } else if (n > 0) {
+                ctaLbl.textContent = n === 1 ? "Save 1 post" : `Save ${n} posts`;
+              } else if (E.postShortcode()) {
+                ctaLbl.textContent =
+                  getCurrentRoute().type === "reel" ? "Save reel" : "Save post";
+              } else {
+                ctaLbl.textContent = "Save posts";
+              }
             }
             if (dlBtn) {
               if (mode === "mark") {
@@ -2011,13 +2022,39 @@
         static syncLauncherExpanded(isOpen) {
           const dock = document.querySelector(".iv-launcher-dock");
           const btn = document.querySelector(".mdfi-new-main-btn-div-base");
-          if (dock) dock.classList.toggle("iv-drawer-open", Boolean(isOpen));
-          if (btn) btn.setAttribute("aria-expanded", String(Boolean(isOpen)));
+          if (dock) {
+            dock.classList.toggle("iv-drawer-open", Boolean(isOpen));
+            E.syncLauncherTuckedState(dock);
+          }
+          if (btn) {
+            btn.setAttribute("aria-expanded", String(Boolean(isOpen)));
+            btn.setAttribute(
+              "title",
+              isOpen ? "Close InstaVault drawer" : "Open InstaVault drawer",
+            );
+            const curAria = btn.getAttribute("aria-label") || "";
+            if (/^(Open|Close)\s/.test(curAria)) {
+              btn.setAttribute(
+                "aria-label",
+                curAria.replace(/^(Open|Close)\s/, isOpen ? "Close " : "Open "),
+              );
+            }
+          }
+        }
+        static syncLauncherTuckedState(dockEl) {
+          const dock = dockEl || document.querySelector(".iv-launcher-dock");
+          if (!dock) return;
+          const r = getCurrentRoute();
+          const isModalRoute = Boolean(
+            r && (r.type === "post" || r.type === "reel" || r.type === "story" || r.type === "highlight"),
+          );
+          dock.classList.toggle("iv-launcher-tucked", isModalRoute);
         }
         static async refreshDaemonStatus() {
           let online = false;
           let label = "Offline";
           let detail = "Offline";
+          let displayPort = ":19201";
           let errDetail = "";
           try {
             if (
@@ -2034,13 +2071,14 @@
                 typeof window.InstaVaultClient.daemon.getBaseUrl === "function"
                   ? await window.InstaVaultClient.daemon.getBaseUrl()
                   : "http://localhost:19201";
-              let portText = ":19201";
+              let portText = "";
               try {
                 const u = new URL(baseUrl);
-                if (u.port) portText = `:${u.port}`;
+                portText = u.port ? `:${u.port}` : u.protocol === "https:" ? ":443" : ":80";
               } catch (_) {}
+              displayPort = portText || baseUrl || ":19201";
               label = online ? "Online" : "Offline";
-              detail = online ? `Local ${portText}` : "Offline";
+              detail = online ? (portText ? `Local ${portText}` : baseUrl) : "Offline";
             } else {
               errDetail = "InstaVaultClient.daemon unavailable";
             }
@@ -2056,10 +2094,10 @@
             } catch (_) {}
           }
           const tip = online
-            ? `Daemon connected (${detail})`
+            ? `Online (${detail})`
             : errDetail
-              ? `Local daemon offline: ${errDetail}`
-              : "Local daemon offline";
+              ? `Local app unreachable on ${displayPort}: ${errDetail}`
+              : `Local app unreachable on ${displayPort}`;
           document.querySelectorAll(".iv-daemon-dot").forEach((dot) => {
             dot.classList.remove("iv-checking");
             dot.classList.toggle("iv-offline", !online);
@@ -2075,7 +2113,12 @@
           const offlineBanner = document.getElementById("ivOfflineBanner");
           if (offlineBanner) {
             offlineBanner.hidden = online;
+            const msgEl = offlineBanner.querySelector(".iv-offline-msg");
+            if (msgEl) {
+              msgEl.textContent = `Local app unreachable on ${displayPort}. Start InstaVault to save media.`;
+            }
           }
+          E.updateEdgeBadge();
         }
         static closeDrawer(hideCheckboxes = true, immediate = false) {
           const drawer = document.querySelector(".mdfi-new-menu-div-base");
@@ -2122,18 +2165,12 @@
               requestAnimationFrame(() => a.classList.add("iv-open"));
               E.syncLauncherExpanded(true);
               E.refreshDaemonStatus();
-              const curRoute = getCurrentRoute();
-              const curCaps = getCurrentCapabilities(curRoute);
-              const pill = a.querySelector(".iv-route-pill");
-              if (pill) pill.textContent = E.computeRouteLabel(curRoute, curCaps);
-              const todayStr = formatLocalDate(new Date());
-              const fDate = a.querySelector("#fromDate");
-              const tDate = a.querySelector("#toDate");
-              if (fDate) fDate.max = todayStr;
-              if (tDate) tDate.max = todayStr;
-              const freshTotal = R.Ye() || m.Qt() || null;
-              const fNum = a.querySelector("#fromN");
-              if (fNum && freshTotal && freshTotal >= 1) fNum.max = String(freshTotal);
+              const freshTotal = getCurrentCapabilities().isSaved
+                ? null
+                : R.Ye() || m.Qt() || null;
+              if (typeof a._syncRouteContext === "function") {
+                a._syncRouteContext(freshTotal);
+              }
               const thumbSwitch = a.querySelector("#ivThumbToggle");
               if (thumbSwitch) {
                 const isThumbOn = Boolean(
@@ -2143,8 +2180,9 @@
                 f.Ut = isThumbOn;
               }
               const activeTab = a.querySelector(".iv-seg-tab.active");
-              if (activeTab && activeTab.dataset.mode === "mark") {
-                if (!curCaps.isGuide && !document.querySelector(".mdfi-mark-checkbox-base")) {
+              const freshCaps = getCurrentCapabilities();
+              if (activeTab && activeTab.dataset.mode === "mark" && !activeTab.disabled) {
+                if (!freshCaps.isGuide && !document.querySelector(".mdfi-mark-checkbox-base")) {
                   C.Tt();
                 } else {
                   U.Je();
@@ -2183,11 +2221,11 @@
             if (!i.isConnected) {
               return;
             }
-            let s = R.Ye() || m.Qt() || null,
-              u = s || 100,
-              l = "mdfi-header-settings";
             const caps = getCurrentCapabilities();
             const route = getCurrentRoute();
+            let s = caps.isSaved ? null : R.Ye() || m.Qt() || null,
+              u = s || 100,
+              l = "mdfi-header-settings";
             const savedSettings = (stored && stored.settings) || f.Dt;
             const isThumbOn = Boolean(savedSettings && savedSettings.isDwThumb);
             const isRangeDisabled =
@@ -2206,88 +2244,106 @@
               caps.isPostOrReel ||
               caps.isGuide;
             const isMarkDisabled = Boolean(caps.isGuide);
-            const disabledTip =
-              chrome.i18n.getMessage("disabledOptionToolTip") ||
-              "Available on profile pages";
-            const routeLabel = E.computeRouteLabel(route, caps);
             const allModesDisabled =
               isMarkDisabled && isRangeDisabled && isDateDisabled;
+            const disabledTip = allModesDisabled
+              ? "Saving is not available on guide pages."
+              : chrome.i18n.getMessage("disabledOptionToolTip") ||
+                "Available on profile pages";
+            const routeLabel = E.computeRouteLabel(route, caps);
             const routeHintText = allModesDisabled
               ? "Saving is not available on guide pages."
               : isRangeDisabled && isDateDisabled
                 ? "Range and Date are available on profile and explore pages."
                 : "";
             const alertIconSvg =
-              '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+              '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
             const infoIconSvg =
-              '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>';
+              '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>';
+            const rangeHelperText = "Actual count may be lower than To.";
+            const dateHelperText = "Matches post publish date (local time).";
+            const brandMarkSvg =
+              '<svg width="14" height="14" viewBox="54 54 404 404" aria-hidden="true"><path fill-rule="evenodd" fill="currentColor" d="M170 54 H342 A116 116 0 0 1 458 170 V342 A116 116 0 0 1 342 458 H170 A116 116 0 0 1 54 342 V170 A116 116 0 0 1 170 54 Z M154 256 a102 102 0 1 0 204 0 a102 102 0 1 0 -204 0 Z M196 256 a60 60 0 1 0 120 0 a60 60 0 1 0 -120 0 Z M249.24 281.16 L249.77 281.79 L250.36 282.36 L251.00 282.87 L251.69 283.33 L252.42 283.71 L253.18 284.02 L253.96 284.25 L254.77 284.41 L255.59 284.49 L256.41 284.49 L257.23 284.41 L258.04 284.25 L258.82 284.02 L259.58 283.71 L260.31 283.33 L261.00 282.87 L261.64 282.36 L262.23 281.79 L262.76 281.16 L291.76 243.16 L292.23 242.47 L292.63 241.74 L292.96 240.97 L293.22 240.18 L293.39 239.36 L293.48 238.53 L293.49 237.70 L293.42 236.87 L293.27 236.05 L293.04 235.25 L292.73 234.47 L292.35 233.73 L291.90 233.03 L291.38 232.38 L290.79 231.78 L290.16 231.24 L289.47 230.77 L288.74 230.37 L287.97 230.04 L287.18 229.78 L286.36 229.61 L285.53 229.52 L284.70 229.51 L283.87 229.58 L283.05 229.73 L282.25 229.96 L281.47 230.27 L280.73 230.65 L280.03 231.10 L279.38 231.62 L278.78 232.21 L278.24 232.84 L256.00 261.99 L233.76 232.84 L233.22 232.21 L232.62 231.62 L231.97 231.10 L231.27 230.65 L230.53 230.27 L229.75 229.96 L228.95 229.73 L228.13 229.58 L227.30 229.51 L226.47 229.52 L225.64 229.61 L224.82 229.78 L224.03 230.04 L223.26 230.37 L222.53 230.77 L221.84 231.24 L221.21 231.78 L220.62 232.38 L220.10 233.03 L219.65 233.73 L219.27 234.47 L218.96 235.25 L218.73 236.05 L218.58 236.87 L218.51 237.70 L218.52 238.53 L218.61 239.36 L218.78 240.18 L219.04 240.97 L219.37 241.74 L219.77 242.47 L220.24 243.16 L249.24 281.16 Z M349 140 a23 23 0 1 0 46 0 a23 23 0 1 0 -46 0 Z"/></svg>';
+            const gearIconSvg =
+              '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>';
+            const closeIconSvg =
+              '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+            const bookmarkPlusSvg =
+              '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/><line x1="12" x2="12" y1="7" y2="13"/><line x1="15" x2="9" y1="10" y2="10"/></svg>';
             i.innerHTML = `
               <div class="mdfi-haeder">
                 <div class="iv-drawer-brand">
-                  <span class="mdfi-header-logo" role="img" aria-label="InstaVault"></span>
-                  <span class="iv-daemon-chip" role="status">
+                  <span class="iv-drawer-mark" aria-hidden="true">${brandMarkSvg}</span>
+                  <h2 class="iv-drawer-title">InstaVault</h2>
+                  <span class="iv-daemon-chip" role="status" aria-atomic="true">
                     <span class="iv-daemon-dot iv-checking" aria-hidden="true"></span>
                     <span class="iv-daemon-label">Checking…</span>
                   </span>
                 </div>
                 <div class="iv-drawer-header-actions">
-                  <button type="button" class="${l}" aria-label="Extension settings" title="Extension settings">
-                    <svg width="16" height="16" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M13.2499 11C13.2499 11.445 13.1179 11.88 12.8707 12.25C12.6235 12.62 12.2721 12.9084 11.8609 13.0787C11.4498 13.249 10.9974 13.2936 10.5609 13.2068C10.1245 13.12 9.72357 12.9057 9.4089 12.591C9.09424 12.2763 8.87994 11.8754 8.79313 11.439C8.70631 11.0025 8.75087 10.5501 8.92117 10.139C9.09146 9.72783 9.37985 9.37643 9.74986 9.12919C10.1199 8.88196 10.5549 8.75 10.9999 8.75C11.5966 8.75 12.1689 8.98705 12.5909 9.40901C13.0128 9.83097 13.2499 10.4033 13.2499 11ZM19.7999 12.72C20.0664 12.9849 20.2383 13.3302 20.2889 13.7026C20.3395 14.0749 20.2661 14.4536 20.0799 14.78L18.8299 16.94C18.6342 17.2771 18.3292 17.5371 17.9655 17.6772C17.6018 17.8172 17.2011 17.8288 16.8299 17.71C16.5397 17.6222 16.2348 17.5939 15.9334 17.6269C15.632 17.6599 15.3404 17.7534 15.0761 17.9019C14.8118 18.0505 14.5802 18.2508 14.3952 18.4911C14.2103 18.7313 14.0758 19.0065 13.9999 19.3V19.42C13.906 19.7998 13.6875 20.1372 13.3794 20.3783C13.0712 20.6194 12.6912 20.7503 12.2999 20.75H9.77989C9.38864 20.7503 9.00858 20.6194 8.70043 20.3783C8.39227 20.1372 8.1738 19.7998 8.07989 19.42V19.3C8.00461 19.0008 7.8686 18.7203 7.68031 18.4759C7.49201 18.2314 7.25547 18.0284 6.98536 17.8792C6.71526 17.7301 6.41738 17.6381 6.11022 17.609C5.80307 17.5799 5.4932 17.6143 5.19989 17.71C4.82859 17.8269 4.4286 17.8144 4.06531 17.6746C3.70203 17.5347 3.39693 17.2757 3.19989 16.94L1.91989 14.78C1.73374 14.4536 1.66028 14.0749 1.7109 13.7026C1.76151 13.3302 1.93336 12.9849 2.19989 12.72L2.31989 12.6C2.53154 12.3907 2.69956 12.1416 2.81424 11.8669C2.92892 11.5923 2.98796 11.2976 2.98796 11C2.98796 10.7024 2.92892 10.4077 2.81424 10.1331C2.69956 9.85842 2.53154 9.60925 2.31989 9.4L2.19989 9.28C1.93336 9.0151 1.76151 8.66979 1.7109 8.29744C1.66028 7.92508 1.73374 7.54643 1.91989 7.22L3.16989 5.06C3.3656 4.72294 3.67058 4.46286 4.0343 4.32282C4.39803 4.18278 4.79869 4.17121 5.16989 4.29C5.4632 4.38571 5.77307 4.42008 6.08022 4.39097C6.38738 4.36185 6.68526 4.26988 6.95536 4.12076C7.22547 3.97164 7.46202 3.76856 7.65031 3.52415C7.8386 3.27973 7.97461 2.99921 8.04989 2.7V2.58C8.1438 2.20018 8.36227 1.86278 8.67043 1.6217C8.97858 1.38061 9.35864 1.24974 9.74989 1.25H12.1899C12.5812 1.24974 12.9612 1.38061 13.2694 1.6217C13.5775 1.86278 13.796 2.20018 13.8899 2.58V2.7C13.9652 2.99921 14.1012 3.27973 14.2895 3.52415C14.4778 3.76856 14.7143 3.97164 14.9844 4.12076C15.2545 4.26988 15.5524 4.36185 15.8596 4.39097C16.1667 4.42008 16.4766 4.38571 16.7699 4.29C17.1412 4.17308 17.5412 4.18557 17.9045 4.32544C18.2678 4.46531 18.5729 4.72427 18.7699 5.06L20.0199 7.22C20.2061 7.54643 20.2795 7.92508 20.2289 8.29744C20.1783 8.66979 20.0064 9.0151 19.7399 9.28L19.6199 9.4C19.4082 9.60925 19.2402 9.85842 19.1255 10.1331C19.0109 10.4077 18.9518 10.7024 18.9518 11C18.9518 11.2976 19.0109 11.5923 19.1255 11.8669C19.2402 12.1416 19.4082 12.3907 19.6199 12.6L19.7999 12.72ZM14.7499 11C14.7499 10.2583 14.53 9.5333 14.1179 8.91661C13.7059 8.29993 13.1202 7.81928 12.435 7.53545C11.7497 7.25162 10.9957 7.17736 10.2683 7.32206C9.54088 7.46675 8.87269 7.8239 8.34824 8.34835C7.8238 8.8728 7.46664 9.54098 7.32195 10.2684C7.17725 10.9958 7.25152 11.7498 7.53535 12.4351C7.81917 13.1203 8.29982 13.706 8.91651 14.118C9.53319 14.5301 10.2582 14.75 10.9999 14.75C11.9945 14.75 12.9483 14.3549 13.6515 13.6517C14.3548 12.9484 14.7499 11.9946 14.7499 11Z" fill="currentColor"/></svg>
-                  </button>
-                  <button type="button" class="iv-drawer-close" aria-label="Collapse drawer" title="Collapse (Esc)">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-                  </button>
+                  <button type="button" class="${l}" aria-label="Extension settings" title="Extension settings">${gearIconSvg}</button>
+                  <button type="button" class="iv-drawer-close" aria-label="Close drawer" title="Close (Esc)">${closeIconSvg}</button>
                 </div>
               </div>
               <div class="iv-drawer-body">
                 <div id="ivOfflineBanner" class="iv-inline-alert iv-alert-offline" role="alert" hidden>
                   <div class="iv-inline-alert-left">
                     ${alertIconSvg}
-                    <span>InstaVault app is offline.</span>
+                    <span class="iv-offline-msg">Local app unreachable on :19201. Start InstaVault to save media.</span>
                   </div>
                   <button type="button" class="iv-alert-retry">Retry</button>
                 </div>
-                <div class="iv-seg-tabs" role="tablist" aria-label="Archive mode">
+                <div class="iv-seg-tabs" role="tablist" aria-label="Selection mode">
                   <button type="button" role="tab" id="iv-tab-mark" aria-controls="iv-panel-mark" class="iv-seg-tab" data-mode="mark" ${isMarkDisabled ? `disabled title="${disabledTip}"` : ""} aria-selected="false" tabindex="-1">Select</button>
                   <button type="button" role="tab" id="iv-tab-amount" aria-controls="iv-panel-amount" class="iv-seg-tab" data-mode="amount" ${isRangeDisabled ? `disabled title="${disabledTip}"` : ""} aria-selected="false" tabindex="-1">Range</button>
                   <button type="button" role="tab" id="iv-tab-date" aria-controls="iv-panel-date" class="iv-seg-tab" data-mode="date" ${isDateDisabled ? `disabled title="${disabledTip}"` : ""} aria-selected="false" tabindex="-1">Date</button>
                 </div>
-                <div id="iv-panel-mark" role="tabpanel" aria-labelledby="iv-tab-mark" class="mdfi-mark-option-div-base mdfi-item iv-tab-panel" data-panel="mark" ${allModesDisabled ? "hidden" : ""}>
-                  <div class="iv-ps-mount"></div>
-                </div>
-                <div id="iv-panel-amount" role="tabpanel" aria-labelledby="iv-tab-amount" class="mdfi-amount-div-base mdfi-item iv-tab-panel" data-panel="amount" hidden>
-                  <div class="mdfi-row">
-                    <div class="mdfi-col">
-                      <label for="fromN">${chrome.i18n.getMessage("fromLbl") || "From"}</label>
-                      <input type="number" id="fromN" inputmode="numeric" min="1" value="1">
+                <div class="iv-tab-panels">
+                  <div id="iv-panel-mark" role="tabpanel" aria-labelledby="iv-tab-mark" class="mdfi-mark-option-div-base mdfi-item iv-tab-panel" data-panel="mark" ${allModesDisabled ? "hidden inert" : ""}>
+                    <div class="iv-ps-mount"></div>
+                  </div>
+                  <div id="iv-panel-amount" role="tabpanel" aria-labelledby="iv-tab-amount" class="mdfi-amount-div-base mdfi-item iv-tab-panel" data-panel="amount" hidden inert>
+                    <div class="mdfi-row">
+                      <div class="mdfi-col">
+                        <label for="fromN">${chrome.i18n.getMessage("fromLbl") || "From"}</label>
+                        <input type="number" id="fromN" inputmode="numeric" min="1" value="1" aria-describedby="ivRangeHint">
+                      </div>
+                      <div class="mdfi-col">
+                        <label for="toN">${chrome.i18n.getMessage("toLbl") || "To"}</label>
+                        <input type="number" id="toN" inputmode="numeric" required min="1" value="${u}" aria-describedby="ivRangeHint">
+                      </div>
                     </div>
-                    <div class="mdfi-col">
-                      <label for="toN">${chrome.i18n.getMessage("toLbl") || "To"}</label>
-                      <input type="number" id="toN" inputmode="numeric" required min="1" value="${u}">
+                    <div class="iv-ps-slot">
+                      <p id="ivRangeHint" class="iv-panel-note">${rangeHelperText}</p>
+                      <p id="ivRangeErr" class="iv-field-error" role="alert" hidden></p>
                     </div>
                   </div>
-                  <p id="ivRangeErr" class="iv-field-error" role="alert" hidden></p>
-                  ${caps.isUserRoute ? `<p class="iv-panel-note">${caps.isUserReels ? chrome.i18n.getMessage("noMaxForReels") : chrome.i18n.getMessage("noMaxForPosts")}</p>` : ""}
-                </div>
-                <div id="iv-panel-date" role="tabpanel" aria-labelledby="iv-tab-date" class="mdfi-date-div-base mdfi-item iv-tab-panel" data-panel="date" hidden>
-                  <div class="mdfi-row">
-                    <div class="mdfi-col">
-                      <label for="fromDate">${chrome.i18n.getMessage("fromLbl") || "From"}</label>
-                      <input type="date" id="fromDate">
+                  <div id="iv-panel-date" role="tabpanel" aria-labelledby="iv-tab-date" class="mdfi-date-div-base mdfi-item iv-tab-panel" data-panel="date" hidden inert>
+                    <div class="mdfi-row">
+                      <div class="mdfi-col">
+                        <label for="fromDate">${chrome.i18n.getMessage("fromLbl") || "From"}</label>
+                        <input type="date" id="fromDate" aria-describedby="ivDateHint">
+                      </div>
+                      <div class="mdfi-col">
+                        <label for="toDate">${chrome.i18n.getMessage("toLbl") || "To"}</label>
+                        <input type="date" id="toDate" aria-describedby="ivDateHint">
+                      </div>
                     </div>
-                    <div class="mdfi-col">
-                      <label for="toDate">${chrome.i18n.getMessage("toLbl") || "To"}</label>
-                      <input type="date" id="toDate">
+                    <div class="iv-ps-slot">
+                      <p id="ivDateHint" class="iv-panel-note">${dateHelperText}</p>
+                      <p id="ivDateErr" class="iv-field-error" role="alert" hidden></p>
                     </div>
                   </div>
-                  <p id="ivDateErr" class="iv-field-error" role="alert" hidden></p>
                 </div>
-                <div class="iv-sep-h" role="separator"></div>
-                <div class="iv-toggle-row">
-                  <span class="iv-switch-label" id="ivThumbToggleLbl">${chrome.i18n.getMessage("dwThumbTitle") || "Save video thumbnail"}</span>
-                  <button type="button" class="iv-switch" id="ivThumbToggle" role="switch" aria-checked="${isThumbOn}" aria-labelledby="ivThumbToggleLbl"></button>
+                <div id="ivRouteHint" class="iv-inline-alert" ${routeHintText ? "" : "hidden"}>
+                  <div class="iv-inline-alert-left">${infoIconSvg}<span class="iv-route-hint-text">${routeHintText}</span></div>
                 </div>
-                ${routeHintText ? `<div class="iv-inline-alert"><div class="iv-inline-alert-left">${infoIconSvg}<span>${routeHintText}</span></div></div>` : ""}
+                <div class="iv-drawer-thumb-pin">
+                  <div class="iv-toggle-row">
+                    <span class="iv-switch-label" id="ivThumbToggleLbl">${chrome.i18n.getMessage("dwThumbTitle") || "Save video thumbnail"}</span>
+                    <button type="button" class="iv-switch" id="ivThumbToggle" role="switch" aria-checked="${isThumbOn}" aria-labelledby="ivThumbToggleLbl"></button>
+                  </div>
+                </div>
               </div>
               <div class="iv-drawer-footer">
                 <div class="iv-drawer-meta">
@@ -2295,9 +2351,8 @@
                   <span class="iv-sel-count" id="ivDrawerSelCount">${C.ci() === 0 ? "None selected" : `${C.ci()} selected`}</span>
                 </div>
                 <button type="button" class="mdfi-btn-download" ${isMarkDisabled ? "disabled" : ""}>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                  <span id="ivCtaLabel">Save</span>
-                  <span id="ivCtaCount" class="iv-cta-pill" hidden>0</span>
+                  ${bookmarkPlusSvg}
+                  <span id="ivCtaLabel">Save posts</span>
                 </button>
               </div>
             `;
@@ -2315,6 +2370,7 @@
                 document.querySelectorAll(".iv-daemon-label").forEach((el) => {
                   el.textContent = "Checking…";
                 });
+                E.updateEdgeBadge();
                 try {
                   await E.refreshDaemonStatus();
                 } finally {
@@ -2327,6 +2383,7 @@
             if (psMount) psMount.appendChild(E.buildPowerSelectBar());
             const fromNInput = i.querySelector("#fromN");
             const toNInput = i.querySelector("#toN");
+            const rangeHint = i.querySelector("#ivRangeHint");
             const rangeErr = i.querySelector("#ivRangeErr");
             if (s && s >= 1) fromNInput.max = s;
             function validateRange() {
@@ -2358,14 +2415,18 @@
               else fromNInput.removeAttribute("aria-invalid");
               if (badTo) toNInput.setAttribute("aria-invalid", "true");
               else toNInput.removeAttribute("aria-invalid");
-              if (rangeErr) {
+              fromNInput.setAttribute("aria-describedby", msg ? "ivRangeErr" : "ivRangeHint");
+              toNInput.setAttribute("aria-describedby", msg ? "ivRangeErr" : "ivRangeHint");
+              if (rangeErr && rangeHint) {
                 if (msg) {
                   rangeErr.innerHTML = `${alertIconSvg}<span></span>`;
                   rangeErr.querySelector("span").textContent = msg;
                   rangeErr.hidden = false;
+                  rangeHint.hidden = true;
                 } else {
                   rangeErr.hidden = true;
                   rangeErr.textContent = "";
+                  rangeHint.hidden = false;
                 }
               }
               E.updateEdgeBadge();
@@ -2376,6 +2437,7 @@
             toNInput.addEventListener("change", validateRange);
             let p = i.querySelector("#toDate"),
               _ = i.querySelector("#fromDate");
+            const dateHint = i.querySelector("#ivDateHint");
             const dateErr = i.querySelector("#ivDateErr");
             function validateDates() {
               const dFrom = parseLocalDate(_.value);
@@ -2405,14 +2467,18 @@
               else _.removeAttribute("aria-invalid");
               if (badTo) p.setAttribute("aria-invalid", "true");
               else p.removeAttribute("aria-invalid");
-              if (dateErr) {
+              _.setAttribute("aria-describedby", msg ? "ivDateErr" : "ivDateHint");
+              p.setAttribute("aria-describedby", msg ? "ivDateErr" : "ivDateHint");
+              if (dateErr && dateHint) {
                 if (msg) {
                   dateErr.innerHTML = `${alertIconSvg}<span></span>`;
                   dateErr.querySelector("span").textContent = msg;
                   dateErr.hidden = false;
+                  dateHint.hidden = true;
                 } else {
                   dateErr.hidden = true;
                   dateErr.textContent = "";
+                  dateHint.hidden = false;
                 }
               }
               E.updateEdgeBadge();
@@ -2429,6 +2495,11 @@
             _.max = formatLocalDate(w);
             let g = i.querySelector(".mdfi-btn-download");
             let activeHandler = null;
+            let curModeDisabled = {
+              mark: isMarkDisabled,
+              amount: isRangeDisabled,
+              date: isDateDisabled,
+            };
             function activateMode(mode) {
               c.isCancelState = !1;
               i.querySelectorAll(".iv-seg-tab").forEach((tab) => {
@@ -2441,13 +2512,18 @@
                 const match = panel.dataset.panel === mode;
                 panel.classList.toggle("active", match);
                 panel.hidden = !match;
+                if (match) {
+                  panel.removeAttribute("inert");
+                } else {
+                  panel.setAttribute("inert", "");
+                }
               });
               if (activeHandler) g.removeEventListener("click", activeHandler);
               if (mode === "date") {
                 let lbl = document.querySelector(".mdfi-marked-post-lbl-base");
                 if (lbl) lbl.remove();
                 if (!U.isCheckboxesHide) U.Ve();
-                g.dataset.modeDisabled = isDateDisabled ? "1" : "0";
+                g.dataset.modeDisabled = curModeDisabled.date ? "1" : "0";
                 g.addEventListener("click", P);
                 activeHandler = P;
                 validateDates();
@@ -2455,17 +2531,17 @@
                 let lbl = document.querySelector(".mdfi-marked-post-lbl-base");
                 if (lbl) lbl.remove();
                 if (!U.isCheckboxesHide) U.Ve();
-                g.dataset.modeDisabled = isRangeDisabled ? "1" : "0";
+                g.dataset.modeDisabled = curModeDisabled.amount ? "1" : "0";
                 g.addEventListener("click", I);
                 activeHandler = I;
                 validateRange();
               } else {
                 let lbl = document.querySelector(".mdfi-marked-post-lbl-base");
                 if (lbl) lbl.remove();
-                g.dataset.modeDisabled = isMarkDisabled ? "1" : "0";
+                g.dataset.modeDisabled = curModeDisabled.mark ? "1" : "0";
                 g.addEventListener("click", N);
                 activeHandler = N;
-                if (!isMarkDisabled) {
+                if (!curModeDisabled.mark) {
                   if (!document.querySelector(".mdfi-mark-checkbox-base")) {
                     C.Tt();
                   } else if (U.isCheckboxesHide) {
@@ -2475,6 +2551,105 @@
               }
               E.updateEdgeBadge();
             }
+            i._syncRouteContext = function (freshTotal) {
+              const nextRoute = getCurrentRoute();
+              const nextCaps = getCurrentCapabilities(nextRoute);
+              const nextRangeDisabled =
+                nextCaps.isSavedPreview ||
+                nextCaps.isHomeOrTimeline ||
+                nextCaps.isExploreGeneric ||
+                nextCaps.isReelsFeed ||
+                nextCaps.isPostOrReel ||
+                nextCaps.isGuide;
+              const nextDateDisabled =
+                nextCaps.isSaved ||
+                nextCaps.isReelsAudio ||
+                nextCaps.isHomeOrTimeline ||
+                nextCaps.isExploreGeneric ||
+                nextCaps.isReelsFeed ||
+                nextCaps.isPostOrReel ||
+                nextCaps.isGuide;
+              const nextMarkDisabled = Boolean(nextCaps.isGuide);
+              const nextAllDisabled =
+                nextMarkDisabled && nextRangeDisabled && nextDateDisabled;
+              curModeDisabled = {
+                mark: nextMarkDisabled,
+                amount: nextRangeDisabled,
+                date: nextDateDisabled,
+              };
+
+              const routePill = i.querySelector(".iv-route-pill");
+              if (routePill) routePill.textContent = E.computeRouteLabel(nextRoute, nextCaps);
+
+              const tabConfigs = [
+                ["#iv-tab-mark", nextMarkDisabled],
+                ["#iv-tab-amount", nextRangeDisabled],
+                ["#iv-tab-date", nextDateDisabled],
+              ];
+              const nextDisabledTip = nextAllDisabled
+                ? "Saving is not available on guide pages."
+                : chrome.i18n.getMessage("disabledOptionToolTip") ||
+                  "Available on profile pages";
+              for (const [sel, isDis] of tabConfigs) {
+                const tabEl = i.querySelector(sel);
+                if (!tabEl) continue;
+                tabEl.disabled = isDis;
+                if (isDis) tabEl.setAttribute("title", nextDisabledTip);
+                else tabEl.removeAttribute("title");
+              }
+
+              const nextHint = nextAllDisabled
+                ? "Saving is not available on guide pages."
+                : nextRangeDisabled && nextDateDisabled
+                  ? "Range and Date are available on profile and explore pages."
+                  : "";
+              const hintWrap = i.querySelector("#ivRouteHint");
+              if (hintWrap) {
+                hintWrap.hidden = !nextHint;
+                const hintTxt = hintWrap.querySelector(".iv-route-hint-text");
+                if (hintTxt) hintTxt.textContent = nextHint;
+              }
+
+              const todayStr = formatLocalDate(new Date());
+              _.max = todayStr;
+              p.max = todayStr;
+              if (freshTotal && freshTotal >= 1) {
+                fromNInput.max = String(freshTotal);
+              } else {
+                fromNInput.removeAttribute("max");
+              }
+
+              const curActiveTab = i.querySelector(".iv-seg-tab.active");
+              const curMode = curActiveTab ? curActiveTab.dataset.mode : "mark";
+              if (nextAllDisabled) {
+                i.querySelectorAll(".iv-seg-tab").forEach((tab) => {
+                  tab.classList.remove("active");
+                  tab.setAttribute("aria-selected", "false");
+                  tab.setAttribute("tabindex", "-1");
+                });
+                g.dataset.modeDisabled = "1";
+                g.disabled = true;
+                i.querySelectorAll(".iv-tab-panel").forEach((panel) => {
+                  panel.classList.remove("active");
+                  panel.hidden = true;
+                  panel.setAttribute("inert", "");
+                });
+                if (!U.isCheckboxesHide) U.Ve();
+                E.updateEdgeBadge();
+              } else if (!curActiveTab || curModeDisabled[curMode]) {
+                const fallbackMode = !curModeDisabled.mark
+                  ? "mark"
+                  : !curModeDisabled.amount
+                    ? "amount"
+                    : "date";
+                activateMode(fallbackMode);
+              } else {
+                g.dataset.modeDisabled = curModeDisabled[curMode] ? "1" : "0";
+                if (curMode === "amount") validateRange();
+                else if (curMode === "date") validateDates();
+                else E.updateEdgeBadge();
+              }
+            };
             const tabList = i.querySelector(".iv-seg-tabs");
             if (tabList) {
               tabList.addEventListener("keydown", (ev) => {
@@ -2556,7 +2731,7 @@
                   (el) =>
                     el &&
                     typeof el.getAttribute === "function" &&
-                    /^(next|previous|go back|back)$/i.test(
+                    /^(next|previous|go back|back|next slide|previous slide)\b/i.test(
                       (el.getAttribute("aria-label") || "").trim(),
                     ),
                 )
@@ -2637,24 +2812,33 @@
             btn.setAttribute("aria-expanded", "false");
             btn.setAttribute(
               "aria-label",
-              `Open ${chrome.i18n.getMessage("mainBtnNewText") || "InstaVault"}`,
+              `Open ${chrome.i18n.getMessage("mainBtnNewText") || "InstaVault"} (Checking…)`,
             );
             btn.setAttribute("title", "Open InstaVault drawer");
             btn.addEventListener("click", E.qe);
-            const icon = document.createElement("span");
-            icon.className = "mdfi-new-main-btn-base";
             const dot = document.createElement("span");
             dot.className = "iv-daemon-dot iv-checking";
             dot.setAttribute("aria-hidden", "true");
+            const icon = document.createElement("span");
+            icon.className = "iv-launcher-icon";
+            icon.setAttribute("aria-hidden", "true");
+            icon.innerHTML =
+              '<svg class="iv-launcher-mark" width="18" height="18" viewBox="54 54 404 404" aria-hidden="true"><path fill-rule="evenodd" fill="currentColor" d="M170 54 H342 A116 116 0 0 1 458 170 V342 A116 116 0 0 1 342 458 H170 A116 116 0 0 1 54 342 V170 A116 116 0 0 1 170 54 Z M154 256 a102 102 0 1 0 204 0 a102 102 0 1 0 -204 0 Z M196 256 a60 60 0 1 0 120 0 a60 60 0 1 0 -120 0 Z M249.24 281.16 L249.77 281.79 L250.36 282.36 L251.00 282.87 L251.69 283.33 L252.42 283.71 L253.18 284.02 L253.96 284.25 L254.77 284.41 L255.59 284.49 L256.41 284.49 L257.23 284.41 L258.04 284.25 L258.82 284.02 L259.58 283.71 L260.31 283.33 L261.00 282.87 L261.64 282.36 L262.23 281.79 L262.76 281.16 L291.76 243.16 L292.23 242.47 L292.63 241.74 L292.96 240.97 L293.22 240.18 L293.39 239.36 L293.48 238.53 L293.49 237.70 L293.42 236.87 L293.27 236.05 L293.04 235.25 L292.73 234.47 L292.35 233.73 L291.90 233.03 L291.38 232.38 L290.79 231.78 L290.16 231.24 L289.47 230.77 L288.74 230.37 L287.97 230.04 L287.18 229.78 L286.36 229.61 L285.53 229.52 L284.70 229.51 L283.87 229.58 L283.05 229.73 L282.25 229.96 L281.47 230.27 L280.73 230.65 L280.03 231.10 L279.38 231.62 L278.78 232.21 L278.24 232.84 L256.00 261.99 L233.76 232.84 L233.22 232.21 L232.62 231.62 L231.97 231.10 L231.27 230.65 L230.53 230.27 L229.75 229.96 L228.95 229.73 L228.13 229.58 L227.30 229.51 L226.47 229.52 L225.64 229.61 L224.82 229.78 L224.03 230.04 L223.26 230.37 L222.53 230.77 L221.84 231.24 L221.21 231.78 L220.62 232.38 L220.10 233.03 L219.65 233.73 L219.27 234.47 L218.96 235.25 L218.73 236.05 L218.58 236.87 L218.51 237.70 L218.52 238.53 L218.61 239.36 L218.78 240.18 L219.04 240.97 L219.37 241.74 L219.77 242.47 L220.24 243.16 L249.24 281.16 Z M349 140 a23 23 0 1 0 46 0 a23 23 0 1 0 -46 0 Z"/></svg>' +
+              '<svg class="iv-launcher-close-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/></svg>';
+            const labelEl = document.createElement("span");
+            labelEl.className = "iv-launcher-label";
+            labelEl.textContent = chrome.i18n.getMessage("mainBtnNewText") || "InstaVault";
             const badge = document.createElement("span");
             badge.id = "ivEdgeCount";
             badge.className = "iv-edge-badge";
             badge.setAttribute("aria-hidden", "true");
             badge.textContent = "0";
-            btn.appendChild(icon);
             btn.appendChild(dot);
+            btn.appendChild(icon);
+            btn.appendChild(labelEl);
             btn.appendChild(badge);
             dock.appendChild(btn);
+            E.syncLauncherTuckedState(dock);
             return dock;
           }
           function mountDock() {
@@ -2682,6 +2866,7 @@
             E.findInstTitle_interval = null;
           }
           mountDock();
+          E.syncLauncherTuckedState();
           E.refreshDaemonStatus();
           if (!E.sidebarObserver && typeof MutationObserver !== "undefined") {
             const target = document.body || document.documentElement;
@@ -3109,7 +3294,9 @@
           E.updateEdgeBadge();
         }
         static buildPowerSelectBar() {
-          return window.InstaVaultPowerSelect.buildPowerSelectBar((boxes, checked) => E.applyBulkCheckboxState(boxes, checked));
+          return window.InstaVaultPowerSelect.buildPowerSelectBar((boxes, checked, clearAll) =>
+            E.applyBulkCheckboxState(boxes, checked, clearAll),
+          );
         }
         static ei() {
           E.updateEdgeBadge();
@@ -4449,6 +4636,7 @@
       function H() {
         E.Ke();
         E.ii();
+        E.syncLauncherTuckedState();
         const route = getCurrentRoute();
         if (route.type === "highlight") {
           E.removePostBar();
@@ -4533,11 +4721,18 @@
           H();
           const openDrawer = document.querySelector(".iv-edge-drawer.iv-open");
           if (openDrawer) {
-            const curRoute = getCurrentRoute();
-            const curCaps = getCurrentCapabilities(curRoute);
-            const pill = openDrawer.querySelector(".iv-route-pill");
-            if (pill) pill.textContent = E.computeRouteLabel(curRoute, curCaps);
-            E.updateEdgeBadge();
+            if (typeof openDrawer._syncRouteContext === "function") {
+              const navTotal = getCurrentCapabilities().isSaved
+                ? null
+                : R.Ye() || m.Qt() || null;
+              openDrawer._syncRouteContext(navTotal);
+            } else {
+              const curRoute = getCurrentRoute();
+              const curCaps = getCurrentCapabilities(curRoute);
+              const pill = openDrawer.querySelector(".iv-route-pill");
+              if (pill) pill.textContent = E.computeRouteLabel(curRoute, curCaps);
+              E.updateEdgeBadge();
+            }
           }
         }
 
