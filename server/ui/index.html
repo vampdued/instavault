@@ -221,7 +221,7 @@ try {
             <span class="lh-size">Size</span>
             <span class="lh-status">Status</span>
           </div>
-          <div id="feed" aria-live="polite"></div>
+          <div id="feed" tabindex="-1" aria-live="polite"></div>
         </div>
 
         <!-- Right (4 col): Throughput (60s) & Event Inspector -->
@@ -269,56 +269,125 @@ try {
 
     <!-- SAVED LIBRARY -->
     <section id="view-downloads" data-view-panel="downloads" class="view">
-      <div class="pn" style="flex:1;min-height:0;position:relative">
-        <div class="ph" style="flex-wrap:wrap;gap:.5rem">
-          <div class="seg-track" role="tablist">
-            <button type="button" class="seg" role="tab" id="tab-d" aria-selected="true">Saved items</button>
-            <button type="button" class="seg" role="tab" id="tab-s" aria-selected="false">Skipped duplicates</button>
+      <!-- Top Filter & Action Bar -->
+      <div class="pn dl-toolbar-card">
+        <div class="dl-toolbar">
+          <div class="dl-toolbar-left">
+            <h2 class="dl-heading">Saved Library</h2>
+            <div class="seg-track" id="dl-tablist" role="tablist" aria-label="Library view">
+              <button type="button" class="seg on" role="tab" id="tab-d" aria-selected="true" aria-controls="panel-d" tabindex="0">
+                <span>Saved items</span>
+                <span class="dl-tab-cnt mono tabular" id="dl-tab-saved-n">0</span>
+              </button>
+              <button type="button" class="seg" role="tab" id="tab-s" aria-selected="false" aria-controls="panel-s" tabindex="-1">
+                <span class="dl-ring-wn" aria-hidden="true"></span>
+                <span>Skipped duplicates</span>
+                <span class="dl-tab-cnt mono tabular" id="dl-tab-skip-n">0</span>
+              </button>
+            </div>
           </div>
-          <div class="tool" style="margin-left:auto">
-            <input type="text" id="dl-search" placeholder="Search file or @user…" style="width:190px;height:28px" aria-label="Search saved table">
-            <button type="button" class="btn" id="dl-export-btn" title="Export current list to CSV file"><i data-i="dl" data-s="14"></i>Export CSV</button>
-            <button type="button" class="btn dng" id="clear-d">Clear history</button>
-            <button type="button" class="btn dng" id="clear-s" hidden>Clear skipped log</button>
+
+          <div class="dl-toolbar-right">
+            <div class="search-wrap dl-search-wrap">
+              <i data-i="search" data-s="14" class="search-ic"></i>
+              <input type="search" id="dl-search" placeholder="Search file or @user…" aria-label="Search saved table">
+            </div>
+            <div class="seg-track" id="dl-type-filters" role="group" aria-label="Filter by media type">
+              <button type="button" class="seg on" data-dt="all" aria-pressed="true">All</button>
+              <button type="button" class="seg" data-dt="photo" aria-pressed="false">Photos</button>
+              <button type="button" class="seg" data-dt="video" aria-pressed="false">Videos</button>
+              <button type="button" class="seg" data-dt="carousel" aria-pressed="false">Carousels</button>
+            </div>
+            <button type="button" class="btn" id="dl-export-btn" title="Export current list to CSV file"><i data-i="sheet" data-s="14"></i>Export CSV</button>
+            <button type="button" class="btn dng" id="clear-d"><i data-i="trash" data-s="14"></i>Clear history</button>
+            <button type="button" class="btn dng" id="clear-s" hidden><i data-i="trash" data-s="14"></i>Clear skipped log</button>
           </div>
         </div>
-        <div class="tw" id="panel-d">
-          <table>
-            <thead>
-              <tr>
-                <th style="width:36px;text-align:center"><input type="checkbox" id="dl-select-all" aria-label="Select all saved items" class="cb"></th>
-                <th data-sort="date" class="sorted">Saved <span class="s-arr">↓</span></th>
-                <th data-sort="user">Profile <span class="s-arr">↕</span></th>
-                <th data-sort="file">File <span class="s-arr">↕</span></th>
-                <th data-sort="size">Size <span class="s-arr">↕</span></th>
-                <th>Local path</th>
-              </tr>
-            </thead>
-            <tbody id="tbody-d"></tbody>
-          </table>
-          <div class="load-more-wrap" id="dl-more-wrap" hidden><button type="button" class="btn" id="dl-more-btn">Load more</button></div>
+      </div>
+
+      <!-- Inline Bulk Action Bar (visible when rows selected) -->
+      <div id="dl-bulk-bar" class="pn bulk-bar" role="region" aria-label="Bulk selection actions" hidden>
+        <div class="bulk-left">
+          <span class="bulk-dot" aria-hidden="true"></span>
+          <span class="bulk-count mono tabular"><b id="dl-selected-count">0</b> selected</span>
+          <span class="bulk-sep" aria-hidden="true"></span>
+          <div class="bulk-actions">
+            <button type="button" class="btn" id="dl-bulk-copy"><i data-i="copy" data-s="14"></i>Copy paths</button>
+            <button type="button" class="btn" id="dl-bulk-csv"><i data-i="sheet" data-s="14"></i>Export CSV</button>
+            <button type="button" class="btn dng" id="dl-bulk-del"><i data-i="trash" data-s="14"></i>Remove selected</button>
+          </div>
         </div>
-        <div class="tw" id="panel-s" hidden>
-          <table>
-            <thead>
-              <tr>
-                <th>Skipped</th>
-                <th>Profile</th>
-                <th>File</th>
-                <th>Reason</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody id="tbody-s"></tbody>
-          </table>
+        <button type="button" class="btn bulk-dismiss" id="dl-bulk-close" aria-label="Clear selection"><i data-i="x" data-s="14"></i>Dismiss</button>
+      </div>
+
+      <!-- Main Ledger Card -->
+      <div class="pn dl-ledger-card">
+        <div id="panel-d" class="dl-panel" role="tabpanel" aria-labelledby="tab-d">
+          <div class="tw">
+            <table class="dl-table">
+              <thead>
+                <tr>
+                  <th class="col-cb"><input type="checkbox" id="dl-select-all" aria-label="Select all saved items" class="iv-checkbox"></th>
+                  <th class="col-media">Media</th>
+                  <th data-sort="file" class="col-file" aria-sort="none"><button type="button" class="th-sort-btn"><span>File &amp; Local Path</span><span class="s-arr" aria-hidden="true">↕</span></button></th>
+                  <th data-sort="user" class="col-user" aria-sort="none"><button type="button" class="th-sort-btn"><span>Profile</span><span class="s-arr" aria-hidden="true">↕</span></button></th>
+                  <th class="col-type">Type</th>
+                  <th data-sort="size" class="col-size num" aria-sort="none"><button type="button" class="th-sort-btn"><span>Size</span><span class="s-arr" aria-hidden="true">↕</span></button></th>
+                  <th data-sort="date" class="col-date num sorted" aria-sort="descending"><button type="button" class="th-sort-btn"><span>Saved at</span><span class="s-arr" aria-hidden="true">↓</span></button></th>
+                  <th class="col-act num">Action</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-d"></tbody>
+            </table>
+          </div>
+
+          <!-- Compact Skipped Duplicates Preview Strip -->
+          <div id="dl-skipped-preview" class="dl-skip-strip" hidden>
+            <div class="dl-skip-head">
+              <div class="dl-skip-title">
+                <span class="dl-ring-wn" aria-hidden="true"></span>
+                <span>Skipped duplicates preview</span>
+                <span class="mono tabular" id="dl-skip-preview-n">(0)</span>
+              </div>
+              <div class="dl-skip-actions">
+                <button type="button" class="btn dng dl-btn-xs" id="clear-s-preview">Clear skipped log</button>
+                <button type="button" class="dl-link-btn" id="open-skipped-tab-btn">Open Skipped tab →</button>
+              </div>
+            </div>
+            <div id="dl-skip-preview-rows" class="dl-skip-rows"></div>
+          </div>
+
+          <!-- Footer Pagination Bar -->
+          <div class="dl-foot">
+            <span class="mono tabular dl-foot-meta" id="dl-showing">Showing 0 saved items</span>
+            <div id="dl-more-wrap" hidden>
+              <button type="button" class="btn" id="dl-more-btn">Load more</button>
+            </div>
+          </div>
         </div>
-        <!-- Contextual Bulk Action Bar -->
-        <div id="dl-bulk-bar" class="bulk-bar" hidden>
-          <span class="bulk-count"><b id="dl-selected-count">0</b> selected</span>
-          <button type="button" class="btn" id="dl-bulk-copy"><i data-i="copy" data-s="14"></i>Copy paths</button>
-          <button type="button" class="btn" id="dl-bulk-csv"><i data-i="dl" data-s="14"></i>Export CSV</button>
-          <button type="button" class="btn dng" id="dl-bulk-del"><i data-i="x" data-s="14"></i>Remove selected</button>
-          <button type="button" class="ib" id="dl-bulk-close" aria-label="Dismiss bulk selection" title="Clear selection"><i data-i="x" data-s="14"></i></button>
+
+        <div id="panel-s" class="dl-panel" role="tabpanel" aria-labelledby="tab-s" hidden>
+          <div class="dl-skip-full-head">
+            <div class="dl-skip-full-title">
+              <span class="dl-ring-wn" aria-hidden="true"></span>
+              <h3>Skipped Duplicates Log</h3>
+              <span class="chip-mono tabular" id="dl-skip-total-chip">0 entries</span>
+            </div>
+          </div>
+          <div class="tw">
+            <table class="dl-skip-table">
+              <thead>
+                <tr>
+                  <th class="col-skip-date">Skipped</th>
+                  <th class="col-user">Profile</th>
+                  <th>File</th>
+                  <th class="col-reason">Reason</th>
+                  <th class="col-act num">Action</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-s"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>

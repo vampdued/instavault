@@ -123,3 +123,28 @@ test('Phase 2 Overview and Live activity have zero fake labels, real 60s trace, 
   assert.match(css, /\.act-side \{[^}]*min-height:\s*0;/s, '.act-side must allow shrinking on 1280x720 viewports');
   assert.match(css, /#ld-status-chip \.s \{ background: var\(--s1\); \}/, 'Inspector status chip must stand out against .ld-meta-card well');
 });
+
+test('Phase 3 Saved library & Skipped duplicates use real fields, unified Save copy, and inline Bulk Bar', () => {
+  const html = read('index.html');
+  const dlJs = read('js/views/downloads.js');
+  const css = read('styles.css');
+
+  assert.doesNotMatch(dlJs, /No downloads recorded|download history|download records|instavault_downloads_|Downloaded_At/i, 'downloads.js must unify on Saved copy with zero Download leaks');
+  assert.doesNotMatch(html, /<th>Dimensions<\/th>|Open folder/, 'Saved library must not invent fake Dimensions column or unbacked Open folder button');
+  assert.match(html, /id="dl-skipped-preview"/, 'Saved library must include compact Skipped duplicates preview strip');
+  assert.match(html, /id="dl-type-filters" role="group"/, 'Saved library media type filter must use role=group');
+  assert.match(html, /id="dl-more-btn"/, 'Saved library must preserve Load more pagination');
+  assert.match(html, /id="tab-d"[^>]*aria-controls="panel-d"/, 'Saved tabs must expose aria-controls');
+  assert.match(html, /id="feed" tabindex="-1"/, 'Phase 2 P2 nit: #feed focus target must accept programmatic focus');
+  assert.match(css, /\.ld-json-wrap \{[^}]*min-height:\s*0;/s, 'Phase 2 P2 nit: .ld-json-wrap must allow inner scrolling');
+  assert.match(css, /\.iv-checkbox:checked/, 'Option A checkbox styling must be defined');
+  assert.match(dlJs, /CAROUSEL \$\{c\.pos\}\/\$\{c\.total\}/, 'downloads.js must derive real carousel badge counts from loaded shortcode groups');
+  assert.match(dlJs, /client\.thumbUrl\(i\)/, 'downloads.js must render Media thumbnails via client.thumbUrl');
+  assert.match(dlJs, /addEventListener\('error'/, 'downloads.js must handle broken thumbnails without inline onerror');
+  assert.match(css, /--cb-border:\s*light-dark\(#6E7A8D,\s*rgba\(226,\s*232,\s*240,\s*0\.45\)\);/, 'unchecked checkbox border must pass WCAG 1.4.11 >= 3:1');
+  assert.match(html, /th data-sort="date"[^>]*aria-sort="descending"/, 'default sorted header must expose initial aria-sort');
+  assert.match(html, /class="th-sort-btn"/, 'table sort headers must use keyboard-focusable buttons');
+  assert.match(dlJs, /ArrowLeft/, 'library tablist must support arrow-key navigation');
+  assert.match(css, /\.iv-checkbox:checked::after \{ border-color: HighlightText; \}/, 'forced-colors checked checkbox tick must use HighlightText');
+  assert.match(dlJs, /if \(\/\^\[=\+\\-@\\t\\r\]\/\.test\(s\)\)/, 'CSV export must guard against formula injection');
+});
