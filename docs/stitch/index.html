@@ -7,22 +7,24 @@
   <style>
     :root { color-scheme: dark; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; padding: 32px; background: #0c1014; color: #f5f7fa; }
-    main { max-width: 820px; margin: 0 auto; }
+    main { max-width: 860px; margin: 0 auto; }
     h1 { font-size: 20px; margin: 0 0 6px; letter-spacing: -0.02em; }
-    p { margin: 0 0 20px; color: #9ea7b5; font-size: 13px; }
+    h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: #9ea7b5; margin: 24px 0 8px; }
+    p { margin: 0 0 16px; color: #9ea7b5; font-size: 13px; }
     ul { list-style: none; padding: 0; margin: 0; border: 1px solid rgba(226,232,240,.12); border-radius: 4px; background: #161a1f; }
     li + li { border-top: 1px solid rgba(226,232,240,.12); }
-    a { display: grid; grid-template-columns: 32px 1fr auto; gap: 12px; align-items: center; padding: 11px 14px; color: inherit; text-decoration: none; font-size: 13px; }
+    a { display: grid; grid-template-columns: 32px 1fr auto; gap: 12px; align-items: center; padding: 10px 14px; color: inherit; text-decoration: none; font-size: 13px; }
     a:hover { background: #2c313a; }
     .idx, .dim { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: #9ea7b5; }
-    .meta { margin-top: 16px; display: flex; gap: 16px; font-size: 12px; }
+    .meta { margin-top: 18px; display: flex; gap: 16px; font-size: 12px; flex-wrap: wrap; }
     .meta a { display: inline; padding: 0; color: #3b82f6; }
   </style>
 </head>
 <body>
   <main>
-    <h1>InstaVault — Stitch UI Reference (19 Screens)</h1>
-    <p>Option A — Sharp Flat. Assets deduplicated in <code>assets/</code>. See <code>../stitch-ui-spec.md</code> for finalized implementation spec.</p>
+    <h1>InstaVault — Stitch UI Reference (31 Screens)</h1>
+    <p>Option A — Sharp Flat. Shared assets deduplicated in <code>assets/</code>.</p>
+    <h2>Extension &amp; Toolbar Popup (01–19)</h2>
     <ul>
       <li><a href="screens/01-profile-grid-drawer-option-a-sharp-flat.html"><span class="idx">01</span><span class="title">Profile Grid &amp; Drawer — Option A (Sharp Flat)</span><span class="dim">1440×900</span></a></li>
       <li><a href="screens/02-profile-grid-collapsed-launcher-studio-noir.html"><span class="idx">02</span><span class="title">Profile Grid — Collapsed Launcher (@studio.noir)</span><span class="dim">1440×900</span></a></li>
@@ -35,16 +37,33 @@
       <li><a href="screens/09-ui-state-board-checking-offline-error-saving-saved.html"><span class="idx">09</span><span class="title">UI State Board — Checking, Offline, Error, Saving &amp; Saved</span><span class="dim">1440×900</span></a></li>
       <li><a href="screens/10-toolbar-popup-360px-online-banners-offline.html"><span class="idx">10</span><span class="title">Toolbar Popup (360px) — Online, Banners &amp; Offline</span><span class="dim">1440×900</span></a></li>
       <li><a href="screens/11-responsive-breakpoints-1920-1280-1024-390.html"><span class="idx">11</span><span class="title">Responsive Breakpoints — 1920, 1280, 1024 &amp; 390</span><span class="dim">1440×1070</span></a></li>
-      <li><a href="screens/12-profile-grid-launcher-light-mode.html"><span class="idx">12</span><span class="title">Profile Grid &amp; Launcher — Light Mode (@studio.noir)</span><span class="dim">1440×900</span></a></li>
+      <li><a href="screens/12-profile-grid-launcher-light-mode.html"><span class="idx">12</span><span class="title">Profile Grid &amp; Launcher — Light Mode</span><span class="dim">1440×900</span></a></li>
       <li><a href="screens/13-instavault-drawer-select-range-date-showcase-light.html"><span class="idx">13</span><span class="title">InstaVault Drawer — Select / Range / Date Showcase (Light)</span><span class="dim">1100×410</span></a></li>
       <li><a href="screens/14-post-modal-p-carousel-inline-save-light.html"><span class="idx">14</span><span class="title">Post Modal (/p/) — Carousel &amp; Inline Save (Light)</span><span class="dim">1440×900</span></a></li>
       <li><a href="screens/15-stories-highlights-wide-collapsed-docks-light.html"><span class="idx">15</span><span class="title">Stories &amp; Highlights — Wide &amp; Collapsed Docks (Light)</span><span class="dim">1440×900</span></a></li>
       <li><a href="screens/16-settings-modal-naming-media-preferences-light.html"><span class="idx">16</span><span class="title">Settings Modal — Naming &amp; Media Preferences (Light)</span><span class="dim">1440×900</span></a></li>
       <li><a href="screens/17-ui-state-board-checking-offline-error-saving-saved-l.html"><span class="idx">17</span><span class="title">UI State Board — Checking, Offline, Error, Saving &amp; Saved (Light)</span><span class="dim">1440×900</span></a></li>
       <li><a href="screens/18-toolbar-popup-360px-online-banners-offline-light.html"><span class="idx">18</span><span class="title">Toolbar Popup (360px) — Online, Banners &amp; Offline (Light)</span><span class="dim">1440×900</span></a></li>
-      <li><a href="screens/19-settings-modal-light-stress-test-6-worst-case-scenar.html"><span class="idx">19</span><span class="title">Settings Modal (Light) — Stress Test (6 Worst-Case Scenarios)</span><span class="dim">1440×1185</span></a></li>
+      <li><a href="screens/19-settings-modal-light-stress-test-6-worst-case-scenar.html"><span class="idx">19</span><span class="title">Settings Modal (Light) — Stress Test (6 Worst-Case Scenarios)</span><span class="dim">1440×1207</span></a></li>
+    </ul>
+    <h2>Control Center — Dashboard &amp; Gallery (20–31)</h2>
+    <ul>
+      <li><a href="screens/20-control-center-overview.html"><span class="idx">20</span><span class="title">Control Center — Overview</span><span class="dim">1440×900</span></a></li>
+      <li><a href="screens/21-control-center-overview-collapsed-sidebar.html"><span class="idx">21</span><span class="title">Control Center — Overview (Collapsed Sidebar)</span><span class="dim">1440×900</span></a></li>
+      <li><a href="screens/22-control-center-live-activity.html"><span class="idx">22</span><span class="title">Control Center — Live Activity</span><span class="dim">1440×1024</span></a></li>
+      <li><a href="screens/23-control-center-saved.html"><span class="idx">23</span><span class="title">Control Center — Saved</span><span class="dim">1440×1024</span></a></li>
+      <li><a href="screens/24-control-center-gallery.html"><span class="idx">24</span><span class="title">Control Center — Gallery</span><span class="dim">1440×1024</span></a></li>
+      <li><a href="screens/25-control-center-settings.html"><span class="idx">25</span><span class="title">Control Center — Settings</span><span class="dim">1440×1024</span></a></li>
+      <li><a href="screens/26-control-center-states-alerts-modals.html"><span class="idx">26</span><span class="title">Control Center — States, Alerts &amp; Modals</span><span class="dim">1440×1024</span></a></li>
+      <li><a href="screens/27-control-center-overview-light.html"><span class="idx">27</span><span class="title">Control Center — Overview (Light)</span><span class="dim">1440×1024</span></a></li>
+      <li><a href="screens/28-control-center-live-activity-light.html"><span class="idx">28</span><span class="title">Control Center — Live Activity (Light)</span><span class="dim">1440×1024</span></a></li>
+      <li><a href="screens/29-control-center-saved-light.html"><span class="idx">29</span><span class="title">Control Center — Saved (Light)</span><span class="dim">1440×1024</span></a></li>
+      <li><a href="screens/30-control-center-gallery-light.html"><span class="idx">30</span><span class="title">Control Center — Gallery (Light)</span><span class="dim">1440×1024</span></a></li>
+      <li><a href="screens/31-control-center-settings-light.html"><span class="idx">31</span><span class="title">Control Center — Settings (Light)</span><span class="dim">1440×1024</span></a></li>
     </ul>
     <div class="meta">
+      <a href="../stitch-ui-spec.md">stitch-ui-spec.md</a>
+      <a href="../stitch-dashboard-spec.md">stitch-dashboard-spec.md</a>
       <a href="DESIGN.md">DESIGN.md</a>
       <a href="tailwind.config.js">tailwind.config.js</a>
       <a href="manifest.json">manifest.json</a>

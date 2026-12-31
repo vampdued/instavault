@@ -1,0 +1,610 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InstaVault Control Center — Live Activity (Light)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&amp;family=Geist:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script data-stitch-original-src="d135f6ca651b9adf===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563eb',
+        'on-primary': '#ffffff',
+        'primary-hover': '#1d4ed8',
+        'secondary': '#2c313a',
+        'accent': '#3b82f6',
+        'neutral': '#161a1f',
+        'surface': '#161a1f',
+        'on-surface': '#f5f7fa',
+        'on-surface-variant': '#9ea7b5',
+        'surface-dim': '#1e2228',
+        'surface-container': '#23272d',
+        'surface-hover': '#2c313a',
+        'background': '#0c1014',
+        'text-primary': '#f5f7fa',
+        'text-secondary': '#9ea7b5',
+        'text-muted': '#9ea7b5',
+        'border': 'rgba(226, 232, 240, 0.12)',
+        'outline': 'rgba(226, 232, 240, 0.18)',
+        'border-subtle': 'rgba(226, 232, 240, 0.08)',
+        'error': '#f87171',
+        'success': '#34d399',
+        'warning': '#fbbf24',
+        'light-bg': '#ffffff',
+        'light-surface': '#ffffff',
+        'light-well': '#f3f5f8',
+        'light-hover': '#e8ecf2',
+        'light-border': '#e1e5ec',
+        'light-input': '#cfd6e1',
+        'light-text': '#0f141a',
+        'light-muted': '#596373',
+        'light-primary': '#1d4ed8',
+        'light-primary-hover': '#1e40af',
+        'light-success': '#047857',
+        'light-error': '#dc2626',
+        'light-warning': '#b45309',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'unit': '4px',
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+      },
+      fontFamily: {
+        'display': ['"Geist"', 'sans-serif'],
+        'headline': ['"Geist"', 'sans-serif'],
+        'title': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['28px', { lineHeight: '1.25', fontWeight: '600' }],
+        'headline-lg': ['20px', { lineHeight: '1.3', fontWeight: '600' }],
+        'headline-md': ['16px', { lineHeight: '1.3', fontWeight: '600' }],
+        'headline-sm': ['15.5px', { lineHeight: '1.3', fontWeight: '600' }],
+        'title-lg': ['14px', { lineHeight: '1.35', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '1.45', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '1.45', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '1.35', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '1.4', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'fast': '150ms',
+        'standard': '220ms',
+      },
+      transitionTimingFunction: {
+        'fast': 'ease-out',
+        'standard': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif; background-color: #ffffff; color: #0f141a; }
+    .font-mono { font-family: 'Geist Mono', monospace; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="h-screen w-full overflow-hidden bg-light-bg text-light-text flex antialiased selection:bg-light-primary/30 selection:text-light-text">
+
+  <!-- ===================================================================== -->
+  <!-- PRECISION LEDGER RAIL (228px open / 72px collapsed)                   -->
+  <!-- ===================================================================== -->
+  <aside id="sidebar" class="w-[228px] shrink-0 h-full bg-light-surface border-r border-light-border flex flex-col justify-between transition-all duration-150">
+    <!-- Brand Header + Ledger Nav -->
+    <div>
+      <div id="sidebar-header" class="h-12 px-3 bg-light-well border-b border-light-border flex items-center justify-between gap-2">
+        <div id="brand-group" class="flex items-center gap-2 min-w-0">
+          <span class="w-6 h-6 rounded-sm bg-light-primary/15 border border-light-primary/40 flex items-center justify-center shrink-0">
+            <i data-lucide="bookmark-check" class="w-3.5 h-3.5 text-light-primary" stroke-width="1.75" aria-hidden="true"></i>
+          </span>
+          <span id="brand-label" class="text-headline-sm font-semibold tracking-tight text-light-text truncate">InstaVault</span>
+        </div>
+        <button id="sidebar-toggle" type="button" title="Toggle sidebar (Ctrl+B)" aria-label="Toggle sidebar" class="w-7 h-7 rounded-sm hover:bg-light-hover text-light-muted hover:text-light-text inline-flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <i id="sidebar-toggle-icon" data-lucide="panel-left-close" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <!-- Full-Bleed Hairline Ledger Rows -->
+      <nav aria-label="Primary navigation" class="divide-y divide-light-border border-b border-light-border">
+        <a href="#overview" title="Overview (1)" class="ledger-row h-10 px-3 text-light-muted hover:bg-light-hover/50 hover:text-light-text flex items-center justify-between gap-2 text-body-md font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span class="nav-text truncate">Overview</span>
+          </span>
+          <span class="nav-meta-open font-mono text-mono-sm text-light-muted shrink-0">1</span>
+          <span class="nav-meta-collapsed hidden font-mono text-mono-sm text-light-muted shrink-0">1</span>
+        </a>
+
+        <a href="#live-activity" aria-current="page" title="Live activity — Syncing (2)" class="ledger-row relative h-10 px-3 bg-light-hover text-light-text flex items-center justify-between gap-2 text-body-md font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="absolute left-0 top-0 bottom-0 w-1 bg-light-primary" aria-hidden="true"></span>
+          <span class="flex items-center gap-2.5 min-w-0">
+            <i data-lucide="activity" class="w-4 h-4 text-light-primary shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span class="nav-text truncate">Live activity</span>
+          </span>
+          <span class="nav-meta-open font-mono text-mono-sm text-light-text flex items-center gap-1.5 shrink-0">
+            <span class="w-1.5 h-1.5 rounded-full bg-light-primary animate-pulse" aria-hidden="true"></span>SYNC
+          </span>
+          <span class="nav-meta-collapsed hidden font-mono text-mono-sm text-light-text flex items-center gap-1 shrink-0">
+            <span class="w-1.5 h-1.5 rounded-full bg-light-primary animate-pulse" aria-hidden="true"></span>2
+          </span>
+        </a>
+
+        <a href="#saved" title="Saved — 4,820 (3)" class="ledger-row h-10 px-3 text-light-muted hover:bg-light-hover/50 hover:text-light-text flex items-center justify-between gap-2 text-body-md font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <i data-lucide="folder-check" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span class="nav-text truncate">Saved</span>
+          </span>
+          <span class="nav-meta-open font-mono text-mono-sm tabular-nums text-light-text shrink-0">4,820</span>
+          <span class="nav-meta-collapsed hidden font-mono text-mono-sm tabular-nums text-light-text shrink-0">4.8k</span>
+        </a>
+
+        <a href="#gallery" title="Gallery — 38 profiles (4)" class="ledger-row h-10 px-3 text-light-muted hover:bg-light-hover/50 hover:text-light-text flex items-center justify-between gap-2 text-body-md font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <i data-lucide="grid-2x2" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span class="nav-text truncate">Gallery</span>
+          </span>
+          <span class="nav-meta-open font-mono text-mono-sm tabular-nums text-light-text shrink-0">38</span>
+          <span class="nav-meta-collapsed hidden font-mono text-mono-sm tabular-nums text-light-text shrink-0">38</span>
+        </a>
+
+        <a href="#settings" title="Settings (5)" class="ledger-row h-10 px-3 text-light-muted hover:bg-light-hover/50 hover:text-light-text flex items-center justify-between gap-2 text-body-md font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <i data-lucide="settings" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span class="nav-text truncate">Settings</span>
+          </span>
+          <span class="nav-meta-open font-mono text-mono-sm text-light-muted shrink-0">5</span>
+          <span class="nav-meta-collapsed hidden font-mono text-mono-sm text-light-muted shrink-0">5</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Ledger Footer -->
+    <div id="sidebar-footer-open" class="border-t border-light-border bg-light-well font-mono text-mono-sm tabular-nums text-light-muted shrink-0">
+      <div class="px-3 py-1.5 flex items-center justify-between">
+        <span>v5.0.1</span>
+        <span>:19201</span>
+      </div>
+    </div>
+    <div id="sidebar-footer-collapsed" class="hidden border-t border-light-border bg-light-well py-1.5 flex-col items-center font-mono text-mono-sm tabular-nums text-light-muted shrink-0">
+      <span>v5.0.1</span>
+      <span>:19201</span>
+    </div>
+  </aside>
+
+  <!-- RIGHT WORKSPACE COLUMN -->
+  <div class="flex-1 min-w-0 h-full flex flex-col">
+    <!-- Topbar -->
+    <header class="h-12 px-4 bg-light-surface border-b border-light-border flex items-center justify-between gap-4 shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <button type="button" class="h-7 px-2.5 rounded-sm bg-light-well hover:bg-light-hover border border-light-input inline-flex items-center gap-2 text-label-sm text-light-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="w-2 h-2 rounded-full bg-light-primary animate-pulse shrink-0" aria-hidden="true"></span>
+          <span>Syncing <span class="font-medium">@studio.noir</span></span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="px-2 text-mono-sm font-mono tabular-nums text-light-muted">20:42:18</span>
+        <button type="button" aria-label="Toggle theme" title="Toggle theme" class="w-8 h-8 rounded-sm bg-light-well hover:bg-light-hover border border-light-border text-light-muted hover:text-light-text inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <i data-lucide="sun" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 min-h-0 overflow-y-auto p-3 bg-light-bg">
+      <div class="grid grid-cols-12 gap-3">
+
+        <!-- ACTIVE SYNC BANNER (col-span-12) -->
+        <section aria-labelledby="active-job-heading" class="col-span-12 bg-light-surface border border-light-border rounded-sm p-3.5 flex items-center justify-between gap-6">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-9 h-9 rounded-sm bg-light-well border border-light-input font-mono text-label-sm font-semibold text-light-text flex items-center justify-center shrink-0">SN</span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <h1 id="active-job-heading" class="text-headline-sm font-semibold tracking-tight text-light-text">Saving 12 posts from @studio.noir</h1>
+                <span class="px-2 py-0.5 rounded-sm bg-light-primary/15 border border-light-primary/40 text-[11px] font-mono font-medium text-light-text inline-flex items-center gap-1.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-light-primary animate-pulse" aria-hidden="true"></span>ACTIVE
+                </span>
+              </div>
+              <p class="text-body-sm text-light-muted font-mono tabular-nums mt-0.5">Active stream · 7 saved · 1 skipped · 5 pending · 4.8 MB/s</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-4 shrink-0">
+            <div class="w-56 flex flex-col gap-1">
+              <div class="flex items-center justify-between text-mono-sm font-mono tabular-nums">
+                <span class="text-light-muted">Progress</span>
+                <span class="text-light-text font-medium">58%</span>
+              </div>
+              <div class="h-2 bg-light-well rounded-full overflow-hidden border border-light-border" role="progressbar" aria-valuenow="58" aria-valuemin="0" aria-valuemax="100">
+                <div class="h-full bg-light-primary rounded-full" style="width: 58%;"></div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="stream-live-btn" type="button" aria-pressed="true" class="h-8 px-2.5 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm font-medium text-light-text inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                <span id="stream-live-dot" class="w-2 h-2 rounded-full bg-light-success shrink-0" aria-hidden="true"></span>
+                <span id="stream-live-label">Live</span>
+              </button>
+              <button id="stream-follow-btn" type="button" aria-pressed="true" class="h-8 px-2.5 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm font-mono text-light-text inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                Follow: <span id="stream-follow-state" class="text-light-success font-medium">on</span>
+              </button>
+              <button id="stream-copy-btn" type="button" class="h-8 px-2.5 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm font-medium text-light-text inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                <i data-lucide="copy" class="w-3.5 h-3.5 text-light-muted" stroke-width="1.75" aria-hidden="true"></i>Copy
+              </button>
+              <button id="stream-clear-btn" type="button" class="h-8 px-2.5 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm font-medium text-light-muted hover:text-light-text inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>Clear
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- LEFT (col-span-8): REAL-TIME EVENT STREAM -->
+        <section aria-labelledby="stream-heading" class="col-span-8 bg-light-surface border border-light-border rounded-sm flex flex-col">
+          <div class="px-3.5 py-2 border-b border-light-border flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2.5">
+              <h2 id="stream-heading" class="text-headline-sm font-semibold tracking-tight text-light-text">Event Stream</h2>
+              <span class="px-2 py-0.5 rounded-sm bg-light-well border border-light-border text-mono-sm font-mono tabular-nums text-light-muted">9 events</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="relative">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-light-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" stroke-width="1.75" aria-hidden="true"></i>
+                <input id="stream-search" type="search" placeholder="Filter events…" aria-label="Filter events" class="h-8 w-44 pl-8 pr-2.5 rounded-sm bg-light-well border border-light-input text-body-sm text-light-text placeholder:text-light-muted focus:outline-none focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary">
+              </div>
+              <div role="tablist" aria-label="Filter stream by status" class="h-8 bg-light-well border border-light-border rounded-sm p-0.5 inline-flex items-center gap-0.5 text-label-sm">
+                <button type="button" role="tab" aria-selected="true" data-filter="all" class="stream-tab h-full px-2.5 rounded-sm bg-light-surface text-light-text border border-light-border font-medium">All</button>
+                <button type="button" role="tab" aria-selected="false" data-filter="saved" class="stream-tab h-full px-2.5 rounded-sm text-light-muted hover:text-light-text font-medium">Saved</button>
+                <button type="button" role="tab" aria-selected="false" data-filter="skipped" class="stream-tab h-full px-2.5 rounded-sm text-light-muted hover:text-light-text font-medium">Skipped</button>
+                <button type="button" role="tab" aria-selected="false" data-filter="failed" class="stream-tab h-full px-2.5 rounded-sm text-light-muted hover:text-light-text font-medium">Failed</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Table Header -->
+          <div class="px-3.5 py-2 bg-light-well border-b border-light-border flex items-center gap-2.5 text-[11px] font-medium uppercase tracking-wider text-light-muted">
+            <span class="w-16 shrink-0">Time</span>
+            <span class="w-24 shrink-0">Profile</span>
+            <span class="flex-1 min-w-0">Filename</span>
+            <span class="w-16 shrink-0 text-right">Duration</span>
+            <span class="w-14 shrink-0 text-right">Size</span>
+            <span class="w-20 shrink-0 text-right">Status</span>
+          </div>
+
+          <div id="stream-rows" class="divide-y divide-light-border">
+            <button type="button" data-status="saved" data-account="@studio.noir" data-file="studio.noir_2026-12-30_DC9xK2p_07.jpg" data-time="2026-12-30 20:42:17.418" data-size="2.4 MB" data-duration="142 ms" class="stream-row w-full text-left px-3.5 py-2.5 flex items-center gap-2.5 text-body-sm bg-light-primary/10 border-l-2 border-l-accent hover:bg-light-primary/15 cursor-pointer">
+              <span class="w-16 shrink-0 font-mono tabular-nums text-light-muted">20:42:17</span>
+              <span class="w-24 shrink-0 font-medium text-light-text truncate">@studio.noir</span>
+              <span class="flex-1 min-w-0 font-mono text-light-text truncate">studio.noir_2026-12-30_DC9xK2p_07.jpg</span>
+              <span class="w-16 shrink-0 text-right font-mono tabular-nums text-light-muted">142 ms</span>
+              <span class="w-14 shrink-0 text-right font-mono tabular-nums text-light-muted">2.4 MB</span>
+              <span class="w-20 shrink-0 flex justify-end"><span class="px-1.5 py-0.5 rounded-sm bg-light-well border border-light-border inline-flex items-center gap-1.5 text-[11px] font-mono font-medium text-light-success"><span class="w-1.5 h-1.5 rounded-full bg-light-success" aria-hidden="true"></span>SAVED</span></span>
+            </button>
+            <button type="button" data-status="saved" data-account="@studio.noir" data-file="studio.noir_2026-12-30_DC9xK2p_06.jpg" data-time="2026-12-30 20:42:16.104" data-size="1.8 MB" data-duration="128 ms" class="stream-row w-full text-left px-3.5 py-2.5 flex items-center gap-2.5 text-body-sm hover:bg-light-hover/40 cursor-pointer">
+              <span class="w-16 shrink-0 font-mono tabular-nums text-light-muted">20:42:16</span>
+              <span class="w-24 shrink-0 font-medium text-light-text truncate">@studio.noir</span>
+              <span class="flex-1 min-w-0 font-mono text-light-muted truncate">studio.noir_2026-12-30_DC9xK2p_06.jpg</span>
+              <span class="w-16 shrink-0 text-right font-mono tabular-nums text-light-muted">128 ms</span>
+              <span class="w-14 shrink-0 text-right font-mono tabular-nums text-light-muted">1.8 MB</span>
+              <span class="w-20 shrink-0 flex justify-end"><span class="px-1.5 py-0.5 rounded-sm bg-light-well border border-light-border inline-flex items-center gap-1.5 text-[11px] font-mono font-medium text-light-success"><span class="w-1.5 h-1.5 rounded-full bg-light-success" aria-hidden="true"></span>SAVED</span></span>
+            </button>
+            <button type="button" data-status="skipped" data-account="@studio.noir" data-file="studio.noir_2026-12-30_DC9xK2p_05.jpg" data-time="2026-12-30 20:42:15.890" data-size="2.1 MB" data-duration="8 ms" class="stream-row w-full text-left px-3.5 py-2.5 flex items-center gap-2.5 text-body-sm hover:bg-light-hover/40 cursor-pointer">
+              <span class="w-16 shrink-0 font-mono tabular-nums text-light-muted">20:42:15</span>
+              <span class="w-24 shrink-0 font-medium text-light-text truncate">@studio.noir</span>
+              <span class="flex-1 min-w-0 font-mono text-light-muted truncate">studio.noir_2026-12-30_DC9xK2p_05.jpg</span>
+              <span class="w-16 shrink-0 text-right font-mono tabular-nums text-light-muted">8 ms</span>
+              <span class="w-14 shrink-0 text-right font-mono tabular-nums text-light-muted">2.1 MB</span>
+              <span class="w-20 shrink-0 flex justify-end"><span class="px-1.5 py-0.5 rounded-sm bg-light-well border border-light-border inline-flex items-center gap-1.5 text-[11px] font-mono font-medium text-light-warning"><span class="w-2 h-2 rounded-full border-[1.5px] border-light-warning" aria-hidden="true"></span>SKIPPED</span></span>
+            </button>
+            <button type="button" data-status="saved" data-account="@studio.noir" data-file="studio.noir_2026-12-30_DC9xK2p_04.mp4" data-time="2026-12-30 20:42:14.320" data-size="11.4 MB" data-duration="412 ms" class="stream-row w-full text-left px-3.5 py-2.5 flex items-center gap-2.5 text-body-sm hover:bg-light-hover/40 cursor-pointer">
+              <span class="w-16 shrink-0 font-mono tabular-nums text-light-muted">20:42:14</span>
+              <span class="w-24 shrink-0 font-medium text-light-text truncate">@studio.noir</span>
+              <span class="flex-1 min-w-0 font-mono text-light-muted truncate">studio.noir_2026-12-30_DC9xK2p_04.mp4</span>
+              <span class="w-16 shrink-0 text-right font-mono tabular-nums text-light-muted">412 ms</span>
+              <span class="w-14 shrink-0 text-right font-mono tabular-nums text-light-muted">11.4 MB</span>
+              <span class="w-20 shrink-0 flex justify-end"><span class="px-1.5 py-0.5 rounded-sm bg-light-well border border-light-border inline-flex items-center gap-1.5 text-[11px] font-mono font-medium text-light-success"><span class="w-1.5 h-1.5 rounded-full bg-light-success" aria-hidden="true"></span>SAVED</span></span>
+            </button>
+            <button type="button" data-status="saved" data-account="@studio.noir" data-file="studio.noir_2026-12-30_DC9xK2p_04_thumb.jpg" data-time="2026-12-30 20:42:13.715" data-size="290 KB" data-duration="44 ms" class="stream-row w-full text-left px-3.5 py-2.5 flex items-center gap-2.5 text-body-sm hover:bg-light-hover/40 cursor-pointer">
+              <span class="w-16 shrink-0 font-mono tabular-nums text-light-muted">20:42:13</span>
+              <span class="w-24 shrink-0 font-medium text-light-text truncate">@studio.noir</span>
+              <span class="flex-1 min-w-0 font-mono text-light-muted truncate">studio.noir_2026-12-30_DC9xK2p_04_thumb.jpg</span>
+              <span class="w-16 shrink-0 text-right font-mono tabular-nums text-light-muted">44 ms</span>
+              <span class="w-14 shrink-0 text-right font-mono tabular-nums text-light-muted">290 KB</span>
+              <span class="w-20 shrink-0 flex justify-end"><span class="px-1.5 py-0.5 rounded-sm bg-light-well border border-light-border inline-flex items-center gap-1.5 text-[11px] font-mono font-medium text-light-success"><span class="w-1.5 h-1.5 rounded-full bg-light-success" aria-hidden="true"></span>SAVED</span></span>
+            </button>
+            <button type="button" data-status="saved" data-account="@studio.noir" data-file="studio.noir_2026-12-30_DC9xK2p_03.jpg" data-time="2026-12-30 20:42:11.512" data-size="2.2 MB" data-duration="164 ms" class="stream-row w-full text-left px-3.5 py-2.5 flex items-center gap-2.5 text-body-sm hover:bg-light-hover/40 cursor-pointer">
+              <span class="w-16 shrink-0 font-mono tabular-nums text-light-muted">20:42:11</span>
+              <span class="w-24 shrink-0 font-medium text-light-text truncate">@studio.noir</span>
+              <span class="flex-1 min-w-0 font-mono text-light-muted truncate">studio.noir_2026-12-30_DC9xK2p_03.jpg</span>
+              <span class="w-16 shrink-0 text-right font-mono tabular-nums text-light-muted">164 ms</span>
+              <span class="w-14 shrink-0 text-right font-mono tabular-nums text-light-muted">2.2 MB</span>
+              <span class="w-20 shrink-0 flex justify-end"><span class="px-1.5 py-0.5 rounded-sm bg-light-well border border-light-border inline-flex items-center gap-1.5 text-[11px] font-mono font-medium text-light-success"><span class="w-1.5 h-1.5 rounded-full bg-light-success" aria-hidden="true"></span>SAVED</span></span>
+            </button>
+            <button type="button" data-status="saved" data-account="@studio.noir" data-file="studio.noir_2026-12-30_DC9xK2p_02.jpg" data-time="2026-12-30 20:42:10.220" data-size="1.9 MB" data-duration="119 ms" class="stream-row w-full text-left px-3.5 py-2.5 flex items-center gap-2.5 text-body-sm hover:bg-light-hover/40 cursor-pointer">
+              <span class="w-16 shrink-0 font-mono tabular-nums text-light-muted">20:42:10</span>
+              <span class="w-24 shrink-0 font-medium text-light-text truncate">@studio.noir</span>
+              <span class="flex-1 min-w-0 font-mono text-light-muted truncate">studio.noir_2026-12-30_DC9xK2p_02.jpg</span>
+              <span class="w-16 shrink-0 text-right font-mono tabular-nums text-light-muted">119 ms</span>
+              <span class="w-14 shrink-0 text-right font-mono tabular-nums text-light-muted">1.9 MB</span>
+              <span class="w-20 shrink-0 flex justify-end"><span class="px-1.5 py-0.5 rounded-sm bg-light-well border border-light-border inline-flex items-center gap-1.5 text-[11px] font-mono font-medium text-light-success"><span class="w-1.5 h-1.5 rounded-full bg-light-success" aria-hidden="true"></span>SAVED</span></span>
+            </button>
+            <button type="button" data-status="saved" data-account="@studio.noir" data-file="studio.noir_2026-12-30_DC9xK2p_01.jpg" data-time="2026-12-30 20:42:09.005" data-size="2.4 MB" data-duration="156 ms" class="stream-row w-full text-left px-3.5 py-2.5 flex items-center gap-2.5 text-body-sm hover:bg-light-hover/40 cursor-pointer">
+              <span class="w-16 shrink-0 font-mono tabular-nums text-light-muted">20:42:09</span>
+              <span class="w-24 shrink-0 font-medium text-light-text truncate">@studio.noir</span>
+              <span class="flex-1 min-w-0 font-mono text-light-muted truncate">studio.noir_2026-12-30_DC9xK2p_01.jpg</span>
+              <span class="w-16 shrink-0 text-right font-mono tabular-nums text-light-muted">156 ms</span>
+              <span class="w-14 shrink-0 text-right font-mono tabular-nums text-light-muted">2.4 MB</span>
+              <span class="w-20 shrink-0 flex justify-end"><span class="px-1.5 py-0.5 rounded-sm bg-light-well border border-light-border inline-flex items-center gap-1.5 text-[11px] font-mono font-medium text-light-success"><span class="w-1.5 h-1.5 rounded-full bg-light-success" aria-hidden="true"></span>SAVED</span></span>
+            </button>
+            <button type="button" data-status="failed" data-account="@minimal.arch" data-file="minimal.arch_2026-12-26_CZ2kP4x_04.jpg" data-time="2026-12-30 20:39:05.910" data-size="—" data-duration="5.0 s" class="stream-row w-full text-left px-3.5 py-2.5 flex items-center gap-2.5 text-body-sm hover:bg-light-hover/40 cursor-pointer">
+              <span class="w-16 shrink-0 font-mono tabular-nums text-light-muted">20:39:05</span>
+              <span class="w-24 shrink-0 font-medium text-light-text truncate">@minimal.arch</span>
+              <span class="flex-1 min-w-0 font-mono text-light-muted truncate">minimal.arch_2026-12-26_CZ2kP4x_04.jpg</span>
+              <span class="w-16 shrink-0 text-right font-mono tabular-nums text-light-muted">5.0 s</span>
+              <span class="w-14 shrink-0 text-right font-mono tabular-nums text-light-muted">—</span>
+              <span class="w-20 shrink-0 flex justify-end"><span class="px-1.5 py-0.5 rounded-sm bg-light-surface border border-light-border inline-flex items-center gap-1.5 text-[11px] font-mono font-medium text-light-error"><span class="w-1.5 h-1.5 rounded-none bg-light-error" aria-hidden="true"></span>FAILED</span></span>
+            </button>
+          </div>
+        </section>
+
+        <!-- RIGHT (col-span-4): THROUGHPUT & EVENT INSPECTOR -->
+        <section aria-labelledby="throughput-heading" class="col-span-4 flex flex-col gap-3">
+          <!-- Live Trace Card -->
+          <div class="bg-light-surface border border-light-border rounded-sm flex flex-col">
+            <div class="px-3.5 py-2 border-b border-light-border flex items-center justify-between">
+              <h2 id="throughput-heading" class="text-headline-sm font-semibold tracking-tight text-light-text">Throughput (60s)</h2>
+              <span class="font-mono tabular-nums text-mono-sm text-light-primary">1.8 req/s</span>
+            </div>
+            <div class="p-3 flex flex-col gap-1.5">
+              <div class="bg-light-well border border-light-border rounded-sm px-2.5 py-1.5">
+                <svg id="live-trace" viewBox="0 0 360 56" class="w-full h-14 block" role="img" aria-label="Active events per second bar chart"></svg>
+              </div>
+              <div class="flex items-center justify-between text-mono-sm font-mono tabular-nums text-light-muted">
+                <span>60s window</span>
+                <span>24 events</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Event Inspector Card (Open for Selected Row) -->
+          <div class="bg-light-surface border border-light-border rounded-sm flex flex-col flex-1">
+            <div class="px-3.5 py-2 border-b border-light-border flex items-center justify-between">
+              <h2 class="text-headline-sm font-semibold tracking-tight text-light-text">Event Inspector</h2>
+              <button id="copy-json-btn" type="button" class="h-7 px-2.5 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm font-medium text-light-text inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                <i data-lucide="braces" class="w-3.5 h-3.5 text-light-muted" stroke-width="1.75" aria-hidden="true"></i>Copy JSON
+              </button>
+            </div>
+            <div class="p-3 flex flex-col gap-2.5 flex-1">
+              <div class="bg-light-well border border-light-border rounded-sm p-2.5 flex flex-col gap-1.5 text-body-sm">
+                <div class="flex items-center justify-between">
+                  <span class="text-light-muted">Status</span>
+                  <span id="insp-status" class="px-1.5 py-0.5 rounded-sm bg-light-surface border border-light-border inline-flex items-center gap-1.5 text-[11px] font-mono font-medium text-light-success">
+                    <span class="w-1.5 h-1.5 rounded-full bg-light-success" aria-hidden="true"></span>SAVED
+                  </span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-light-muted">Account</span>
+                  <span id="insp-account" class="font-mono font-medium text-light-text">@studio.noir</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-light-muted shrink-0">Filename</span>
+                  <span id="insp-file" class="font-mono text-light-text truncate">studio.noir_2026-12-30_DC9xK2p_07.jpg</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-light-muted">Timestamp</span>
+                  <span id="insp-time" class="font-mono tabular-nums text-light-text">2026-12-30 20:42:17.418</span>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-1 flex-1">
+                <span class="text-[11px] font-medium uppercase tracking-wider text-light-muted">Raw JSON Payload</span>
+                <pre id="insp-json" class="flex-1 bg-light-bg border border-light-border rounded-sm p-2.5 font-mono text-[11px] leading-relaxed text-light-text overflow-x-auto">{
+  &#34;event&#34;: &#34;media.saved&#34;,
+  &#34;account&#34;: &#34;@studio.noir&#34;,
+  &#34;shortcode&#34;: &#34;DC9xK2p&#34;,
+  &#34;filename&#34;: &#34;studio.noir_2026-12-30_DC9xK2p_07.jpg&#34;,
+  &#34;sizeBytes&#34;: 2516582,
+  &#34;durationMs&#34;: 142,
+  &#34;status&#34;: &#34;saved&#34;,
+  &#34;timestamp&#34;: &#34;2026-12-30T20:42:17.418Z&#34;
+}</pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- BOTTOM STATUS BAR -->
+    <footer class="h-7 px-3.5 bg-light-well border-t border-light-border flex items-center justify-between gap-4 text-body-sm text-light-muted shrink-0">
+      <span class="font-mono truncate">Live stream active</span>
+      <span class="font-mono shrink-0">1–5: Views · Ctrl+B: Sidebar</span>
+    </footer>
+  </div>
+
+  <script>
+    lucide.createIcons();
+    (function renderLiveTrace() {
+      const svg = document.getElementById('live-trace');
+      if (!svg) return;
+      const ns = 'http://www.w3.org/2000/svg';
+      const vals = [0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,1,3,2,4,3,2,5,4,3,2,4,5,6,4,3,5,4];
+      for (let i = 0; i < 60; i++) {
+        const x = i * 6 + 1;
+        const v = vals[i];
+        const h = Math.max(4, v * 7);
+        const rect = document.createElementNS(ns, 'rect');
+        rect.setAttribute('x', x);
+        rect.setAttribute('y', 54 - h);
+        rect.setAttribute('width', 4);
+        rect.setAttribute('height', h);
+        rect.setAttribute('rx', 1);
+        rect.setAttribute('fill', v > 0 ? '#1d4ed8' : '#e8ecf2');
+        svg.appendChild(rect);
+      }
+    })();
+
+    // Stream controls: Live / Pause & Follow: on / off
+    const liveBtn = document.getElementById('stream-live-btn');
+    const liveDot = document.getElementById('stream-live-dot');
+    const liveLabel = document.getElementById('stream-live-label');
+    let isLive = true;
+    if (liveBtn) {
+      liveBtn.addEventListener('click', () => {
+        isLive = !isLive;
+        liveBtn.setAttribute('aria-pressed', String(isLive));
+        liveLabel.textContent = isLive ? 'Live' : 'Paused';
+        liveDot.classList.toggle('bg-light-success', isLive);
+        liveDot.classList.toggle('bg-light-warning', !isLive);
+      });
+    }
+
+    const followBtn = document.getElementById('stream-follow-btn');
+    const followState = document.getElementById('stream-follow-state');
+    let isFollowing = true;
+    if (followBtn) {
+      followBtn.addEventListener('click', () => {
+        isFollowing = !isFollowing;
+        followBtn.setAttribute('aria-pressed', String(isFollowing));
+        followState.textContent = isFollowing ? 'on' : 'off';
+        followState.classList.toggle('text-light-success', isFollowing);
+        followState.classList.toggle('text-light-muted', !isFollowing);
+      });
+    }
+
+    // Event Inspector selection
+    const inspStatus = document.getElementById('insp-status');
+    const inspAccount = document.getElementById('insp-account');
+    const inspFile = document.getElementById('insp-file');
+    const inspTime = document.getElementById('insp-time');
+    const inspJson = document.getElementById('insp-json');
+    const streamRows = document.querySelectorAll('.stream-row');
+
+    streamRows.forEach((row) => {
+      row.addEventListener('click', () => {
+        streamRows.forEach((r) => {
+          r.classList.remove('bg-light-primary/10', 'border-l-2', 'border-l-accent', 'hover:bg-light-primary/15');
+          r.classList.add('hover:bg-light-hover/40');
+        });
+        row.classList.add('bg-light-primary/10', 'border-l-2', 'border-l-accent', 'hover:bg-light-primary/15');
+        row.classList.remove('hover:bg-light-hover/40');
+
+        const status = row.dataset.status || 'saved';
+        const account = row.dataset.account || '@studio.noir';
+        const file = row.dataset.file || '';
+        const time = row.dataset.time || '';
+        const duration = row.dataset.duration || '—';
+
+        if (inspAccount) inspAccount.textContent = account;
+        if (inspFile) inspFile.textContent = file;
+        if (inspTime) inspTime.textContent = time;
+        if (inspStatus) {
+          if (status === 'saved') {
+            inspStatus.className = 'px-1.5 py-0.5 rounded-sm bg-light-surface border border-light-border inline-flex items-center gap-1.5 text-[11px] font-mono font-medium text-light-success';
+            inspStatus.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-light-success" aria-hidden="true"></span>SAVED';
+          } else if (status === 'skipped') {
+            inspStatus.className = 'px-1.5 py-0.5 rounded-sm bg-light-surface border border-light-border inline-flex items-center gap-1.5 text-[11px] font-mono font-medium text-light-warning';
+            inspStatus.innerHTML = '<span class="w-2 h-2 rounded-full border-[1.5px] border-light-warning" aria-hidden="true"></span>SKIPPED';
+          } else {
+            inspStatus.className = 'px-1.5 py-0.5 rounded-sm bg-light-surface border border-light-border inline-flex items-center gap-1.5 text-[11px] font-mono font-medium text-light-error';
+            inspStatus.innerHTML = '<span class="w-1.5 h-1.5 rounded-none bg-light-error" aria-hidden="true"></span>FAILED';
+          }
+        }
+        if (inspJson) {
+          inspJson.textContent = JSON.stringify({
+            event: `media.${status}`,
+            account,
+            filename: file,
+            duration,
+            status,
+            timestamp: time.replace(' ', 'T') + 'Z'
+          }, null, 2);
+        }
+      });
+    });
+
+    document.querySelectorAll('.stream-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const f = btn.dataset.filter;
+        document.querySelectorAll('.stream-tab').forEach((t) => {
+          const active = t === btn;
+          t.setAttribute('aria-selected', String(active));
+          t.className = active
+            ? 'stream-tab h-full px-2.5 rounded-sm bg-light-surface text-light-text border border-light-border font-medium'
+            : 'stream-tab h-full px-2.5 rounded-sm text-light-muted hover:text-light-text font-medium';
+        });
+        streamRows.forEach((row) => {
+          row.style.display = (f === 'all' || row.dataset.status === f) ? 'flex' : 'none';
+        });
+      });
+    });
+
+    const streamSearch = document.getElementById('stream-search');
+    if (streamSearch) {
+      streamSearch.addEventListener('input', (e) => {
+        const q = e.target.value.trim().toLowerCase();
+        streamRows.forEach((row) => {
+          row.style.display = row.textContent.toLowerCase().includes(q) ? 'flex' : 'none';
+        });
+      });
+    }
+
+    // Sidebar collapse toggle (228px <-> 72px) + Ctrl+B
+    const sidebar = document.getElementById('sidebar');
+    const toggleBtn = document.getElementById('sidebar-toggle');
+    const headerEl = document.getElementById('sidebar-header');
+    const brandGroup = document.getElementById('brand-group');
+    const footerOpen = document.getElementById('sidebar-footer-open');
+    const footerCollapsed = document.getElementById('sidebar-footer-collapsed');
+    let collapsed = false;
+
+    function toggleSidebar() {
+      collapsed = !collapsed;
+      sidebar.classList.toggle('w-[228px]', !collapsed);
+      sidebar.classList.toggle('w-[72px]', collapsed);
+      headerEl.classList.toggle('justify-between', !collapsed);
+      headerEl.classList.toggle('justify-center', collapsed);
+      brandGroup.classList.toggle('hidden', collapsed);
+      footerOpen.classList.toggle('hidden', collapsed);
+      footerCollapsed.classList.toggle('hidden', !collapsed);
+      footerCollapsed.classList.toggle('flex', collapsed);
+
+      document.querySelectorAll('.nav-text').forEach((el) => el.classList.toggle('hidden', collapsed));
+      document.querySelectorAll('.nav-meta-open').forEach((el) => el.classList.toggle('hidden', collapsed));
+      document.querySelectorAll('.nav-meta-collapsed').forEach((el) => el.classList.toggle('hidden', !collapsed));
+      document.querySelectorAll('.ledger-row').forEach((el) => {
+        el.classList.toggle('px-3', !collapsed);
+        el.classList.toggle('px-2', collapsed);
+      });
+    }
+
+    if (toggleBtn) toggleBtn.addEventListener('click', toggleSidebar);
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        toggleSidebar();
+      }
+    });
+  </script>
+
+
+</body></html>

@@ -4,17 +4,25 @@ export const VIEWS = ['dashboard', 'activity', 'downloads', 'gallery', 'settings
 export const NAMES = {
   dashboard: 'Overview',
   activity: 'Live activity',
-  downloads: 'Downloads',
+  downloads: 'Saved',
   gallery: 'Gallery',
   settings: 'Settings',
+};
+
+export const VIEW_STATUS = {
+  dashboard: 'Local vault ready',
+  activity: 'Live stream active',
+  downloads: 'Saved library',
+  gallery: 'Gallery ready',
+  settings: 'Local vault configuration',
 };
 
 export const TAG = {
   downloading: ['dl', 'SAVING'],
   completed: ['ok', 'SAVED'],
   skipped: ['sk', 'SKIPPED'],
-  failed: ['bad', 'ERROR'],
-  error: ['bad', 'ERROR'],
+  failed: ['bad', 'FAILED'],
+  error: ['bad', 'FAILED'],
 };
 
 function computeDisk(stats) {

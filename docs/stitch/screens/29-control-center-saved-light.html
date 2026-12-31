@@ -1,0 +1,763 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InstaVault Control Center — Saved (Light)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&amp;family=Geist:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script data-stitch-original-src="d135f6ca651b9adf===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563eb',
+        'on-primary': '#ffffff',
+        'primary-hover': '#1d4ed8',
+        'secondary': '#2c313a',
+        'accent': '#3b82f6',
+        'neutral': '#161a1f',
+        'surface': '#161a1f',
+        'on-surface': '#f5f7fa',
+        'on-surface-variant': '#9ea7b5',
+        'surface-dim': '#1e2228',
+        'surface-container': '#23272d',
+        'surface-hover': '#2c313a',
+        'background': '#0c1014',
+        'text-primary': '#f5f7fa',
+        'text-secondary': '#9ea7b5',
+        'text-muted': '#9ea7b5',
+        'border': 'rgba(226, 232, 240, 0.12)',
+        'outline': 'rgba(226, 232, 240, 0.18)',
+        'border-subtle': 'rgba(226, 232, 240, 0.08)',
+        'error': '#f87171',
+        'success': '#34d399',
+        'warning': '#fbbf24',
+        'light-bg': '#ffffff',
+        'light-surface': '#ffffff',
+        'light-well': '#f3f5f8',
+        'light-hover': '#e8ecf2',
+        'light-border': '#e1e5ec',
+        'light-input': '#cfd6e1',
+        'light-text': '#0f141a',
+        'light-muted': '#596373',
+        'light-primary': '#1d4ed8',
+        'light-primary-hover': '#1e40af',
+        'light-success': '#047857',
+        'light-error': '#dc2626',
+        'light-warning': '#b45309',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'unit': '4px',
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+      },
+      fontFamily: {
+        'display': ['"Geist"', 'sans-serif'],
+        'headline': ['"Geist"', 'sans-serif'],
+        'title': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['28px', { lineHeight: '1.25', fontWeight: '600' }],
+        'headline-lg': ['20px', { lineHeight: '1.3', fontWeight: '600' }],
+        'headline-md': ['16px', { lineHeight: '1.3', fontWeight: '600' }],
+        'headline-sm': ['15.5px', { lineHeight: '1.3', fontWeight: '600' }],
+        'title-lg': ['14px', { lineHeight: '1.35', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '1.45', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '1.45', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '1.35', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '1.4', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'fast': '150ms',
+        'standard': '220ms',
+      },
+      transitionTimingFunction: {
+        'fast': 'ease-out',
+        'standard': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif; background-color: #ffffff; color: #0f141a; }
+    .font-mono { font-family: 'Geist Mono', monospace; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .iv-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 3px;
+      background-color: #ffffff;
+      border: 1px solid rgba(226, 232, 240, 0.24);
+      display: inline-grid;
+      place-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .iv-checkbox:hover {
+      border-color: rgba(226, 232, 240, 0.45);
+      background-color: #f3f5f8;
+    }
+    .iv-checkbox:checked {
+      background-color: #1d4ed8;
+      border-color: #1d4ed8;
+    }
+    .iv-checkbox:checked::after {
+      content: "";
+      width: 8px;
+      height: 5px;
+      border-left: 1.75px solid #ffffff;
+      border-bottom: 1.75px solid #ffffff;
+      transform: rotate(-45deg) translate(0.5px, -0.5px);
+    }
+    .iv-checkbox:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px #1d4ed8;
+    }
+  </style>
+</head>
+<body class="h-screen w-full overflow-hidden bg-light-bg text-light-text flex antialiased selection:bg-light-primary/30 selection:text-light-text">
+
+  <!-- ===================================================================== -->
+  <!-- PRECISION LEDGER RAIL (228px open / 72px collapsed)                   -->
+  <!-- ===================================================================== -->
+  <aside id="sidebar" class="w-[228px] shrink-0 h-full bg-light-surface border-r border-light-border flex flex-col justify-between transition-all duration-150">
+    <!-- Brand Header + Ledger Nav -->
+    <div>
+      <div id="sidebar-header" class="h-12 px-3 bg-light-well border-b border-light-border flex items-center justify-between gap-2">
+        <div id="brand-group" class="flex items-center gap-2 min-w-0">
+          <span class="w-6 h-6 rounded-sm bg-light-primary/15 border border-light-primary/40 flex items-center justify-center shrink-0">
+            <i data-lucide="bookmark-check" class="w-3.5 h-3.5 text-light-primary" stroke-width="1.75" aria-hidden="true"></i>
+          </span>
+          <span id="brand-label" class="text-headline-sm font-semibold tracking-tight text-light-text truncate">InstaVault</span>
+        </div>
+        <button id="sidebar-toggle" type="button" title="Toggle sidebar (Ctrl+B)" aria-label="Toggle sidebar" class="w-7 h-7 rounded-sm hover:bg-light-hover text-light-muted hover:text-light-text inline-flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <i id="sidebar-toggle-icon" data-lucide="panel-left-close" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <!-- Full-Bleed Hairline Ledger Rows -->
+      <nav aria-label="Primary navigation" class="divide-y divide-light-border border-b border-light-border">
+        <a href="#overview" title="Overview (1)" class="ledger-row h-10 px-3 text-light-muted hover:bg-light-hover/50 hover:text-light-text flex items-center justify-between gap-2 text-body-md font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span class="nav-text truncate">Overview</span>
+          </span>
+          <span class="nav-meta-open font-mono text-mono-sm text-light-muted shrink-0">1</span>
+          <span class="nav-meta-collapsed hidden font-mono text-mono-sm text-light-muted shrink-0">1</span>
+        </a>
+
+        <a href="#live-activity" title="Live activity (2)" class="ledger-row h-10 px-3 text-light-muted hover:bg-light-hover/50 hover:text-light-text flex items-center justify-between gap-2 text-body-md font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <i data-lucide="activity" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span class="nav-text truncate">Live activity</span>
+          </span>
+          <span class="nav-meta-open font-mono text-mono-sm text-light-muted shrink-0">2</span>
+          <span class="nav-meta-collapsed hidden font-mono text-mono-sm text-light-muted shrink-0">2</span>
+        </a>
+
+        <a href="#saved" aria-current="page" title="Saved — 4,820 (3)" class="ledger-row relative h-10 px-3 bg-light-hover text-light-text flex items-center justify-between gap-2 text-body-md font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="absolute left-0 top-0 bottom-0 w-1 bg-light-primary" aria-hidden="true"></span>
+          <span class="flex items-center gap-2.5 min-w-0">
+            <i data-lucide="folder-check" class="w-4 h-4 text-light-primary shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span class="nav-text truncate">Saved</span>
+          </span>
+          <span class="nav-meta-open font-mono text-mono-sm tabular-nums text-light-text shrink-0">4,820</span>
+          <span class="nav-meta-collapsed hidden font-mono text-mono-sm tabular-nums text-light-text shrink-0">4.8k</span>
+        </a>
+
+        <a href="#gallery" title="Gallery — 38 profiles (4)" class="ledger-row h-10 px-3 text-light-muted hover:bg-light-hover/50 hover:text-light-text flex items-center justify-between gap-2 text-body-md font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <i data-lucide="grid-2x2" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span class="nav-text truncate">Gallery</span>
+          </span>
+          <span class="nav-meta-open font-mono text-mono-sm tabular-nums text-light-text shrink-0">38</span>
+          <span class="nav-meta-collapsed hidden font-mono text-mono-sm tabular-nums text-light-text shrink-0">38</span>
+        </a>
+
+        <a href="#settings" title="Settings (5)" class="ledger-row h-10 px-3 text-light-muted hover:bg-light-hover/50 hover:text-light-text flex items-center justify-between gap-2 text-body-md font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <i data-lucide="settings" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span class="nav-text truncate">Settings</span>
+          </span>
+          <span class="nav-meta-open font-mono text-mono-sm text-light-muted shrink-0">5</span>
+          <span class="nav-meta-collapsed hidden font-mono text-mono-sm text-light-muted shrink-0">5</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Ledger Footer -->
+    <div id="sidebar-footer-open" class="border-t border-light-border bg-light-well font-mono text-mono-sm tabular-nums text-light-muted shrink-0">
+      <div class="px-3 py-1.5 flex items-center justify-between">
+        <span>v5.0.1</span>
+        <span>:19201</span>
+      </div>
+    </div>
+    <div id="sidebar-footer-collapsed" class="hidden border-t border-light-border bg-light-well py-1.5 flex-col items-center font-mono text-mono-sm tabular-nums text-light-muted shrink-0">
+      <span>v5.0.1</span>
+      <span>:19201</span>
+    </div>
+  </aside>
+
+  <!-- RIGHT WORKSPACE COLUMN -->
+  <div class="flex-1 min-w-0 h-full flex flex-col">
+    <!-- Topbar -->
+    <header class="h-12 px-4 bg-light-surface border-b border-light-border flex items-center justify-between gap-4 shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <button type="button" class="h-7 px-2.5 rounded-sm bg-light-well hover:bg-light-hover border border-light-input inline-flex items-center gap-2 text-label-sm text-light-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="w-2 h-2 rounded-full bg-light-success shrink-0" aria-hidden="true"></span>
+          <span>Online · Idle</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="px-2 text-mono-sm font-mono tabular-nums text-light-muted">20:42:18</span>
+        <button type="button" aria-label="Toggle theme" title="Toggle theme" class="w-8 h-8 rounded-sm bg-light-well hover:bg-light-hover border border-light-border text-light-muted hover:text-light-text inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <i data-lucide="sun" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 min-h-0 overflow-hidden p-3 bg-light-bg flex flex-col gap-2.5">
+      <!-- Top Filter & Action Bar -->
+      <section class="bg-light-surface border border-light-border rounded-sm px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <h1 class="text-headline-sm font-semibold tracking-tight text-light-text">Saved Library</h1>
+          <span class="px-2 py-0.5 rounded-sm bg-light-well border border-light-border text-mono-sm font-mono tabular-nums text-light-muted">18.4 GB total</span>
+
+          <!-- Primary View Switcher: Saved Items vs Skipped Duplicates -->
+          <div role="tablist" aria-label="Library view" class="h-8 bg-light-well border border-light-border rounded-sm p-0.5 inline-flex items-center gap-0.5 text-label-sm">
+            <button id="view-tab-saved" type="button" role="tab" aria-selected="true" class="library-view-tab h-full px-2.5 rounded-sm bg-light-surface text-light-text border border-light-border font-medium inline-flex items-center gap-1.5">
+              <span>Saved items</span>
+              <span class="font-mono text-[11px] tabular-nums text-light-muted">4,820</span>
+            </button>
+            <button id="view-tab-skipped" type="button" role="tab" aria-selected="false" class="library-view-tab h-full px-2.5 rounded-sm text-light-muted hover:text-light-text font-medium inline-flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full border-[1.5px] border-light-warning shrink-0" aria-hidden="true"></span>
+              <span>Skipped duplicates</span>
+              <span class="font-mono text-[11px] tabular-nums text-light-muted">614</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="relative">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-light-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" stroke-width="1.75" aria-hidden="true"></i>
+            <input id="saved-search" type="search" placeholder="Search file or @user…" aria-label="Search saved media" class="h-8 w-52 pl-8 pr-2.5 rounded-sm bg-light-well border border-light-input text-body-sm text-light-text placeholder:text-light-muted focus:outline-none focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary">
+          </div>
+
+          <div id="media-type-tabs" role="tablist" aria-label="Filter by media type" class="h-8 bg-light-well border border-light-border rounded-sm p-0.5 inline-flex items-center gap-0.5 text-label-sm">
+            <button type="button" role="tab" aria-selected="true" data-type="all" class="type-filter-btn h-full px-2.5 rounded-sm bg-light-surface text-light-text border border-light-border font-medium">All</button>
+            <button type="button" role="tab" aria-selected="false" data-type="photo" class="type-filter-btn h-full px-2.5 rounded-sm text-light-muted hover:text-light-text font-medium">Photos</button>
+            <button type="button" role="tab" aria-selected="false" data-type="reel" class="type-filter-btn h-full px-2.5 rounded-sm text-light-muted hover:text-light-text font-medium">Reels</button>
+            <button type="button" role="tab" aria-selected="false" data-type="carousel" class="type-filter-btn h-full px-2.5 rounded-sm text-light-muted hover:text-light-text font-medium">Carousels</button>
+          </div>
+
+          <button type="button" class="h-8 px-2.5 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm font-medium text-light-text inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-light-muted" stroke-width="1.75" aria-hidden="true"></i>Export CSV
+          </button>
+
+          <button type="button" class="h-8 px-2.5 rounded-sm bg-light-surface hover:bg-light-error/10 border border-light-error/40 text-label-sm font-medium text-light-error inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>Clear history
+          </button>
+        </div>
+      </section>
+
+      <!-- Bulk Action Bar (visible when rows selected) -->
+      <section id="bulk-action-bar" aria-label="Bulk selection actions" class="bg-light-well border border-light-primary/40 rounded-sm px-3.5 py-2 flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2 h-2 rounded-full bg-light-primary shrink-0" aria-hidden="true"></span>
+          <span id="bulk-selected-count" class="font-mono text-mono-sm tabular-nums font-medium text-light-text">3 selected</span>
+          <span class="w-px h-3.5 bg-border" aria-hidden="true"></span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" class="h-7 px-2.5 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm font-medium text-light-text inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <i data-lucide="copy" class="w-3 h-3 text-light-muted" stroke-width="1.75" aria-hidden="true"></i>Copy paths
+            </button>
+            <button type="button" class="h-7 px-2.5 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm font-medium text-light-text inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <i data-lucide="file-spreadsheet" class="w-3 h-3 text-light-muted" stroke-width="1.75" aria-hidden="true"></i>Export CSV
+            </button>
+            <button type="button" class="h-7 px-2.5 rounded-sm bg-light-surface hover:bg-light-error/10 border border-light-error/40 text-label-sm font-medium text-light-error inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <i data-lucide="trash-2" class="w-3 h-3" stroke-width="1.75" aria-hidden="true"></i>Remove selected
+            </button>
+          </div>
+        </div>
+        <button id="bulk-dismiss-btn" type="button" aria-label="Clear selection" class="h-7 px-2 rounded-sm hover:bg-light-hover text-label-sm text-light-muted hover:text-light-text inline-flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <i data-lucide="x" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>Dismiss
+        </button>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- SAVED MEDIA LEDGER TABLE (#saved-view)                              -->
+      <!-- =================================================================== -->
+      <section id="saved-view" class="flex-1 min-h-0 bg-light-surface border border-light-border rounded-sm flex flex-col overflow-hidden">
+        <!-- Table Header -->
+        <div class="px-3.5 py-2 bg-light-well border-b border-light-border flex items-center gap-3 text-[11px] font-medium uppercase tracking-wider text-light-muted shrink-0">
+          <span class="w-5 shrink-0 flex items-center"><input id="select-all-cb" type="checkbox" aria-label="Select all" class="iv-checkbox"></span>
+          <span class="w-11 shrink-0 whitespace-nowrap">Media</span>
+          <button type="button" data-sort="file" class="sort-btn flex-1 min-w-0 text-left inline-flex items-center gap-1 hover:text-light-text focus-visible:outline-none focus-visible:text-light-text">
+            <span>File &amp; Local Path</span><span class="font-mono text-[11px]">↕</span>
+          </button>
+          <button type="button" data-sort="profile" class="sort-btn w-28 shrink-0 text-left inline-flex items-center gap-1 hover:text-light-text focus-visible:outline-none focus-visible:text-light-text">
+            <span>Profile</span><span class="font-mono text-[11px]">↕</span>
+          </button>
+          <span class="w-28 shrink-0">Type</span>
+          <span class="w-24 shrink-0 text-right">Dimensions</span>
+          <button type="button" data-sort="size" class="sort-btn w-16 shrink-0 text-right inline-flex items-center justify-end gap-1 hover:text-light-text focus-visible:outline-none focus-visible:text-light-text">
+            <span>Size</span><span class="font-mono text-[11px]">↕</span>
+          </button>
+          <button type="button" data-sort="saved" class="sort-btn w-32 shrink-0 text-right inline-flex items-center justify-end gap-1 text-light-text focus-visible:outline-none">
+            <span>Saved at</span><span class="font-mono text-[11px] text-light-text">↓</span>
+          </button>
+          <span class="w-32 shrink-0 text-right">Action</span>
+        </div>
+
+        <!-- Rows -->
+        <div class="flex-1 overflow-y-auto divide-y divide-light-border">
+          <!-- Row 1 (Checked) -->
+          <div data-type="carousel" class="saved-row px-3.5 py-2 flex items-center gap-3 text-body-sm bg-light-primary/10 hover:bg-light-primary/15">
+            <span class="w-5 shrink-0 flex items-center"><input type="checkbox" checked aria-label="Select studio.noir_2026-12-30_DC9xK2p_01.jpg" class="row-cb iv-checkbox"></span>
+            <div class="w-11 shrink-0 flex items-center"><img src="../assets/asset-48883a3ef281.jpg" alt="Brutalist architecture" class="w-8 h-8 rounded-sm object-cover border border-light-border" data-stitch-original-src="342e7dd3321c69ce===../../images/grid_brutalist_arch.jpg"></div>
+            <div class="flex-1 min-w-0">
+              <span class="font-mono text-light-text truncate block">studio.noir_2026-12-30_DC9xK2p_01.jpg</span>
+              <span class="font-mono text-[11px] text-light-muted truncate block">~/InstaVault/studio.noir/2026-12/studio.noir_2026-12-30_DC9xK2p_01.jpg</span>
+            </div>
+            <span class="w-28 shrink-0 font-medium text-light-text truncate">@studio.noir</span>
+            <span class="w-28 shrink-0"><span class="px-1.5 py-0.5 whitespace-nowrap rounded-sm bg-light-well border border-light-border text-[11px] font-mono text-light-muted">CAROUSEL 1/4</span></span>
+            <span class="w-24 shrink-0 text-right font-mono tabular-nums text-light-muted">1080×1350</span>
+            <span class="w-16 shrink-0 text-right font-mono tabular-nums text-light-muted">2.4 MB</span>
+            <span class="w-32 shrink-0 text-right font-mono tabular-nums text-light-muted">2026-12-30 20:41</span>
+            <span class="w-32 shrink-0 flex items-center justify-end gap-1">
+              <button type="button" title="Copy local path" aria-label="Copy local path" class="h-7 w-7 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-light-muted hover:text-light-text inline-flex items-center justify-center"><i data-lucide="copy" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i></button>
+              <button type="button" class="h-7 px-2 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm text-light-text">Open folder</button>
+            </span>
+          </div>
+
+          <!-- Row 2 (Checked) -->
+          <div data-type="carousel" class="saved-row px-3.5 py-2 flex items-center gap-3 text-body-sm bg-light-primary/10 hover:bg-light-primary/15">
+            <span class="w-5 shrink-0 flex items-center"><input type="checkbox" checked aria-label="Select studio.noir_2026-12-30_DC9xK2p_02.jpg" class="row-cb iv-checkbox"></span>
+            <div class="w-11 shrink-0 flex items-center"><img src="../assets/asset-21ae3425e7cf.jpg" alt="Tokyo rain street" class="w-8 h-8 rounded-sm object-cover border border-light-border" data-stitch-original-src="a6b8306468f7a843===../../images/grid_tokyo_rain.jpg"></div>
+            <div class="flex-1 min-w-0">
+              <span class="font-mono text-light-text truncate block">studio.noir_2026-12-30_DC9xK2p_02.jpg</span>
+              <span class="font-mono text-[11px] text-light-muted truncate block">~/InstaVault/studio.noir/2026-12/studio.noir_2026-12-30_DC9xK2p_02.jpg</span>
+            </div>
+            <span class="w-28 shrink-0 font-medium text-light-text truncate">@studio.noir</span>
+            <span class="w-28 shrink-0"><span class="px-1.5 py-0.5 whitespace-nowrap rounded-sm bg-light-well border border-light-border text-[11px] font-mono text-light-muted">CAROUSEL 2/4</span></span>
+            <span class="w-24 shrink-0 text-right font-mono tabular-nums text-light-muted">1080×1350</span>
+            <span class="w-16 shrink-0 text-right font-mono tabular-nums text-light-muted">1.9 MB</span>
+            <span class="w-32 shrink-0 text-right font-mono tabular-nums text-light-muted">2026-12-30 20:41</span>
+            <span class="w-32 shrink-0 flex items-center justify-end gap-1">
+              <button type="button" title="Copy local path" aria-label="Copy local path" class="h-7 w-7 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-light-muted hover:text-light-text inline-flex items-center justify-center"><i data-lucide="copy" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i></button>
+              <button type="button" class="h-7 px-2 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm text-light-text">Open folder</button>
+            </span>
+          </div>
+
+          <!-- Row 3 (Checked) -->
+          <div data-type="reel" class="saved-row px-3.5 py-2 flex items-center gap-3 text-body-sm bg-light-primary/10 hover:bg-light-primary/15">
+            <span class="w-5 shrink-0 flex items-center"><input type="checkbox" checked aria-label="Select kuro.frames_2026-12-27_DA4mN9r_reel.mp4" class="row-cb iv-checkbox"></span>
+            <div class="w-11 shrink-0 flex items-center"><img src="../assets/asset-8e12ef746a37.jpg" alt="Night subway reel" class="w-8 h-8 rounded-sm object-cover border border-light-border" data-stitch-original-src="0ba77863bd3eb62a===../../images/reel_night_subway.jpg"></div>
+            <div class="flex-1 min-w-0">
+              <span class="font-mono text-light-text truncate block">kuro.frames_2026-12-27_DA4mN9r_reel.mp4</span>
+              <span class="font-mono text-[11px] text-light-muted truncate block">~/InstaVault/kuro.frames/2026-12/kuro.frames_2026-12-27_DA4mN9r_reel.mp4</span>
+            </div>
+            <span class="w-28 shrink-0 font-medium text-light-text truncate">@kuro.frames</span>
+            <span class="w-28 shrink-0"><span class="px-1.5 py-0.5 whitespace-nowrap rounded-sm bg-light-primary/15 border border-light-primary/40 text-[11px] font-mono text-light-text">REEL</span></span>
+            <span class="w-24 shrink-0 text-right font-mono tabular-nums text-light-muted">1080×1920</span>
+            <span class="w-16 shrink-0 text-right font-mono tabular-nums text-light-muted">22.8 MB</span>
+            <span class="w-32 shrink-0 text-right font-mono tabular-nums text-light-muted">2026-12-30 20:40</span>
+            <span class="w-32 shrink-0 flex items-center justify-end gap-1">
+              <button type="button" title="Copy local path" aria-label="Copy local path" class="h-7 w-7 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-light-muted hover:text-light-text inline-flex items-center justify-center"><i data-lucide="copy" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i></button>
+              <button type="button" class="h-7 px-2 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm text-light-text">Open folder</button>
+            </span>
+          </div>
+
+          <!-- Row 4 -->
+          <div data-type="photo" class="saved-row px-3.5 py-2 flex items-center gap-3 text-body-sm hover:bg-light-hover/40">
+            <span class="w-5 shrink-0 flex items-center"><input type="checkbox" aria-label="Select alexphoto_2026-12-28_DB8vL1q_01.jpg" class="row-cb iv-checkbox"></span>
+            <div class="w-11 shrink-0 flex items-center"><img src="../assets/asset-0baffd2ae647.jpg" alt="Desert dunes" class="w-8 h-8 rounded-sm object-cover border border-light-border" data-stitch-original-src="1b6376fd41367fdd===../../images/feed_desert_dunes.jpg"></div>
+            <div class="flex-1 min-w-0">
+              <span class="font-mono text-light-text truncate block">alexphoto_2026-12-28_DB8vL1q_01.jpg</span>
+              <span class="font-mono text-[11px] text-light-muted truncate block">~/InstaVault/alexphoto/2026-12/alexphoto_2026-12-28_DB8vL1q_01.jpg</span>
+            </div>
+            <span class="w-28 shrink-0 font-medium text-light-text truncate">@alexphoto</span>
+            <span class="w-28 shrink-0"><span class="px-1.5 py-0.5 whitespace-nowrap rounded-sm bg-light-well border border-light-border text-[11px] font-mono text-light-muted">PHOTO</span></span>
+            <span class="w-24 shrink-0 text-right font-mono tabular-nums text-light-muted">1440×1800</span>
+            <span class="w-16 shrink-0 text-right font-mono tabular-nums text-light-muted">3.1 MB</span>
+            <span class="w-32 shrink-0 text-right font-mono tabular-nums text-light-muted">2026-12-30 19:54</span>
+            <span class="w-32 shrink-0 flex items-center justify-end gap-1">
+              <button type="button" title="Copy local path" aria-label="Copy local path" class="h-7 w-7 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-light-muted hover:text-light-text inline-flex items-center justify-center"><i data-lucide="copy" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i></button>
+              <button type="button" class="h-7 px-2 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm text-light-text">Open folder</button>
+            </span>
+          </div>
+
+          <!-- Row 5 -->
+          <div data-type="photo" class="saved-row px-3.5 py-2 flex items-center gap-3 text-body-sm hover:bg-light-hover/40">
+            <span class="w-5 shrink-0 flex items-center"><input type="checkbox" aria-label="Select minimal.arch_2026-12-26_CZ2kP4x_01.jpg" class="row-cb iv-checkbox"></span>
+            <div class="w-11 shrink-0 flex items-center"><img src="../assets/asset-0f598ae8cb69.jpg" alt="Coastal cliff" class="w-8 h-8 rounded-sm object-cover border border-light-border" data-stitch-original-src="bc4e40e42c96bd53===../../images/grid_coastal_cliff.jpg"></div>
+            <div class="flex-1 min-w-0">
+              <span class="font-mono text-light-text truncate block">minimal.arch_2026-12-26_CZ2kP4x_01.jpg</span>
+              <span class="font-mono text-[11px] text-light-muted truncate block">~/InstaVault/minimal.arch/2026-12/minimal.arch_2026-12-26_CZ2kP4x_01.jpg</span>
+            </div>
+            <span class="w-28 shrink-0 font-medium text-light-text truncate">@minimal.arch</span>
+            <span class="w-28 shrink-0"><span class="px-1.5 py-0.5 whitespace-nowrap rounded-sm bg-light-well border border-light-border text-[11px] font-mono text-light-muted">PHOTO</span></span>
+            <span class="w-24 shrink-0 text-right font-mono tabular-nums text-light-muted">1080×1080</span>
+            <span class="w-16 shrink-0 text-right font-mono tabular-nums text-light-muted">1.6 MB</span>
+            <span class="w-32 shrink-0 text-right font-mono tabular-nums text-light-muted">2026-12-30 19:12</span>
+            <span class="w-32 shrink-0 flex items-center justify-end gap-1">
+              <button type="button" title="Copy local path" aria-label="Copy local path" class="h-7 w-7 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-light-muted hover:text-light-text inline-flex items-center justify-center"><i data-lucide="copy" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i></button>
+              <button type="button" class="h-7 px-2 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm text-light-text">Open folder</button>
+            </span>
+          </div>
+
+          <!-- Row 6 -->
+          <div data-type="photo" class="saved-row px-3.5 py-2 flex items-center gap-3 text-body-sm hover:bg-light-hover/40">
+            <span class="w-5 shrink-0 flex items-center"><input type="checkbox" aria-label="Select alexphoto_2026-12-25_CY5nM3k_01.jpg" class="row-cb iv-checkbox"></span>
+            <div class="w-11 shrink-0 flex items-center"><img src="../assets/asset-69b0b30eebfd.jpg" alt="Camera flatlay" class="w-8 h-8 rounded-sm object-cover border border-light-border" data-stitch-original-src="d04581a62d653a3d===../../images/grid_camera_flatlay.jpg"></div>
+            <div class="flex-1 min-w-0">
+              <span class="font-mono text-light-text truncate block">alexphoto_2026-12-25_CY5nM3k_01.jpg</span>
+              <span class="font-mono text-[11px] text-light-muted truncate block">~/InstaVault/alexphoto/2026-12/alexphoto_2026-12-25_CY5nM3k_01.jpg</span>
+            </div>
+            <span class="w-28 shrink-0 font-medium text-light-text truncate">@alexphoto</span>
+            <span class="w-28 shrink-0"><span class="px-1.5 py-0.5 whitespace-nowrap rounded-sm bg-light-well border border-light-border text-[11px] font-mono text-light-muted">PHOTO</span></span>
+            <span class="w-24 shrink-0 text-right font-mono tabular-nums text-light-muted">1080×1350</span>
+            <span class="w-16 shrink-0 text-right font-mono tabular-nums text-light-muted">2.0 MB</span>
+            <span class="w-32 shrink-0 text-right font-mono tabular-nums text-light-muted">2026-12-29 22:08</span>
+            <span class="w-32 shrink-0 flex items-center justify-end gap-1">
+              <button type="button" title="Copy local path" aria-label="Copy local path" class="h-7 w-7 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-light-muted hover:text-light-text inline-flex items-center justify-center"><i data-lucide="copy" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i></button>
+              <button type="button" class="h-7 px-2 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm text-light-text">Open folder</button>
+            </span>
+          </div>
+
+          <!-- Row 7 -->
+          <div data-type="photo" class="saved-row px-3.5 py-2 flex items-center gap-3 text-body-sm hover:bg-light-hover/40">
+            <span class="w-5 shrink-0 flex items-center"><input type="checkbox" aria-label="Select studio.noir_2026-12-24_CX9pR2v_01.jpg" class="row-cb iv-checkbox"></span>
+            <div class="w-11 shrink-0 flex items-center"><img src="../assets/asset-8791555ea02a.jpg" alt="Espresso studio" class="w-8 h-8 rounded-sm object-cover border border-light-border" data-stitch-original-src="7c2d7d4a0c062946===../../images/grid_espresso_studio.jpg"></div>
+            <div class="flex-1 min-w-0">
+              <span class="font-mono text-light-text truncate block">studio.noir_2026-12-24_CX9pR2v_01.jpg</span>
+              <span class="font-mono text-[11px] text-light-muted truncate block">~/InstaVault/studio.noir/2026-12/studio.noir_2026-12-24_CX9pR2v_01.jpg</span>
+            </div>
+            <span class="w-28 shrink-0 font-medium text-light-text truncate">@studio.noir</span>
+            <span class="w-28 shrink-0"><span class="px-1.5 py-0.5 whitespace-nowrap rounded-sm bg-light-well border border-light-border text-[11px] font-mono text-light-muted">PHOTO</span></span>
+            <span class="w-24 shrink-0 text-right font-mono tabular-nums text-light-muted">1080×1350</span>
+            <span class="w-16 shrink-0 text-right font-mono tabular-nums text-light-muted">1.7 MB</span>
+            <span class="w-32 shrink-0 text-right font-mono tabular-nums text-light-muted">2026-12-29 18:30</span>
+            <span class="w-32 shrink-0 flex items-center justify-end gap-1">
+              <button type="button" title="Copy local path" aria-label="Copy local path" class="h-7 w-7 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-light-muted hover:text-light-text inline-flex items-center justify-center"><i data-lucide="copy" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i></button>
+              <button type="button" class="h-7 px-2 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm text-light-text">Open folder</button>
+            </span>
+          </div>
+
+          <!-- Row 8 -->
+          <div data-type="reel" class="saved-row px-3.5 py-2 flex items-center gap-3 text-body-sm hover:bg-light-hover/40">
+            <span class="w-5 shrink-0 flex items-center"><input type="checkbox" aria-label="Select minimal.arch_2026-12-23_CW1qL8m_reel.mp4" class="row-cb iv-checkbox"></span>
+            <div class="w-11 shrink-0 flex items-center"><img src="../assets/asset-bc48307d13aa.jpg" alt="Snow arch reel" class="w-8 h-8 rounded-sm object-cover border border-light-border" data-stitch-original-src="c718e1c43f2d71c1===../../images/reel_bright_snow_arch.jpg"></div>
+            <div class="flex-1 min-w-0">
+              <span class="font-mono text-light-text truncate block">minimal.arch_2026-12-23_CW1qL8m_reel.mp4</span>
+              <span class="font-mono text-[11px] text-light-muted truncate block">~/InstaVault/minimal.arch/2026-12/minimal.arch_2026-12-23_CW1qL8m_reel.mp4</span>
+            </div>
+            <span class="w-28 shrink-0 font-medium text-light-text truncate">@minimal.arch</span>
+            <span class="w-28 shrink-0"><span class="px-1.5 py-0.5 whitespace-nowrap rounded-sm bg-light-primary/15 border border-light-primary/40 text-[11px] font-mono text-light-text">REEL</span></span>
+            <span class="w-24 shrink-0 text-right font-mono tabular-nums text-light-muted">1080×1920</span>
+            <span class="w-16 shrink-0 text-right font-mono tabular-nums text-light-muted">18.5 MB</span>
+            <span class="w-32 shrink-0 text-right font-mono tabular-nums text-light-muted">2026-12-29 14:15</span>
+            <span class="w-32 shrink-0 flex items-center justify-end gap-1">
+              <button type="button" title="Copy local path" aria-label="Copy local path" class="h-7 w-7 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-light-muted hover:text-light-text inline-flex items-center justify-center"><i data-lucide="copy" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i></button>
+              <button type="button" class="h-7 px-2 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm text-light-text">Open folder</button>
+            </span>
+          </div>
+        </div>
+
+        <!-- Compact Skipped Duplicates Preview Strip -->
+        <div class="border-t border-light-border bg-light-well/70 shrink-0">
+          <div class="px-3.5 py-1.5 border-b border-light-border flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-[11px] font-medium uppercase tracking-wider text-light-muted">
+              <span class="w-2 h-2 rounded-full border-[1.5px] border-light-warning shrink-0" aria-hidden="true"></span>
+              <span>Skipped duplicates preview</span>
+              <span class="font-mono text-light-muted tabular-nums">(614)</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" class="h-6 px-2 rounded-sm bg-light-surface hover:bg-light-error/10 border border-light-error/40 text-[11px] font-medium text-light-error">Clear skipped log</button>
+              <button id="open-skipped-tab-btn" type="button" class="text-[11px] font-medium text-light-text hover:underline">Open Skipped tab →</button>
+            </div>
+          </div>
+          <div class="divide-y divide-light-border text-body-sm">
+            <div class="px-3.5 py-1.5 flex items-center gap-3">
+              <span class="w-32 shrink-0 font-mono tabular-nums text-light-muted">2026-12-30 20:41</span>
+              <span class="w-28 shrink-0 font-medium text-light-text truncate">@studio.noir</span>
+              <span class="flex-1 min-w-0 font-mono text-light-text truncate">studio.noir_2026-12-30_DC9xK2p_03.jpg</span>
+              <span class="w-40 shrink-0 font-mono text-[11px] text-light-warning">Reason: Already exists</span>
+              <button type="button" class="h-6 px-2 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-[11px] text-light-muted hover:text-light-text shrink-0">Remove</button>
+            </div>
+            <div class="px-3.5 py-1.5 flex items-center gap-3">
+              <span class="w-32 shrink-0 font-mono tabular-nums text-light-muted">2026-12-30 19:52</span>
+              <span class="w-28 shrink-0 font-medium text-light-text truncate">@alexphoto</span>
+              <span class="flex-1 min-w-0 font-mono text-light-text truncate">alexphoto_2026-12-28_DB8vL1q_01.jpg</span>
+              <span class="w-40 shrink-0 font-mono text-[11px] text-light-warning">Reason: Already exists</span>
+              <button type="button" class="h-6 px-2 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-[11px] text-light-muted hover:text-light-text shrink-0">Remove</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pagination Footer -->
+        <div class="px-3.5 py-2 border-t border-light-border bg-light-well flex items-center justify-between text-body-sm text-light-muted shrink-0">
+          <span class="font-mono tabular-nums">Showing 1–8 of 4,820 saved items</span>
+          <div class="flex items-center gap-1 font-mono tabular-nums">
+            <button type="button" disabled class="h-7 px-2.5 rounded-sm bg-light-well border border-light-border text-light-muted/50 cursor-not-allowed">Prev</button>
+            <button type="button" class="h-7 w-7 rounded-sm bg-light-primary text-white font-medium">1</button>
+            <button type="button" class="h-7 w-7 rounded-sm bg-light-well hover:bg-light-hover border border-light-border text-light-text">2</button>
+            <button type="button" class="h-7 w-7 rounded-sm bg-light-well hover:bg-light-hover border border-light-border text-light-text">3</button>
+            <span class="px-1.5">…</span>
+            <button type="button" class="h-7 px-2 rounded-sm bg-light-well hover:bg-light-hover border border-light-border text-light-text">603</button>
+            <button type="button" class="h-7 px-2.5 rounded-sm bg-light-well hover:bg-light-hover border border-light-border text-light-text">Next</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- SKIPPED DUPLICATES FULL LEDGER (#skipped-view, switchable)          -->
+      <!-- =================================================================== -->
+      <section id="skipped-view" class="hidden flex-1 min-h-0 bg-light-surface border border-light-border rounded-sm flex flex-col overflow-hidden">
+        <div class="px-3.5 py-2 bg-light-well border-b border-light-border flex items-center justify-between gap-3 shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full border-[1.5px] border-light-warning shrink-0" aria-hidden="true"></span>
+            <h2 class="text-body-md font-semibold text-light-text">Skipped Duplicates Log</h2>
+            <span class="font-mono text-mono-sm text-light-muted tabular-nums">614 entries</span>
+          </div>
+          <button type="button" class="h-7 px-2.5 rounded-sm bg-light-surface hover:bg-light-error/10 border border-light-error/40 text-label-sm font-medium text-light-error inline-flex items-center gap-1.5">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>Clear skipped log
+          </button>
+        </div>
+
+        <div class="px-3.5 py-2 bg-light-well border-b border-light-border flex items-center gap-3 text-[11px] font-medium uppercase tracking-wider text-light-muted shrink-0">
+          <span class="w-36 shrink-0">Skipped</span>
+          <span class="w-32 shrink-0">Profile</span>
+          <span class="flex-1 min-w-0">File</span>
+          <span class="w-44 shrink-0">Reason</span>
+          <span class="w-24 shrink-0 text-right">Action</span>
+        </div>
+
+        <div class="flex-1 overflow-y-auto divide-y divide-light-border text-body-sm">
+          <div class="px-3.5 py-2.5 flex items-center gap-3 hover:bg-light-hover/40">
+            <span class="w-36 shrink-0 font-mono tabular-nums text-light-muted">2026-12-30 20:41</span>
+            <span class="w-32 shrink-0 font-medium text-light-text truncate">@studio.noir</span>
+            <span class="flex-1 min-w-0 font-mono text-light-text truncate">studio.noir_2026-12-30_DC9xK2p_03.jpg</span>
+            <span class="w-44 shrink-0 font-mono text-[11px] text-light-warning">Reason: Already exists</span>
+            <span class="w-24 shrink-0 flex justify-end"><button type="button" class="h-7 px-2.5 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm text-light-text">Remove</button></span>
+          </div>
+          <div class="px-3.5 py-2.5 flex items-center gap-3 hover:bg-light-hover/40">
+            <span class="w-36 shrink-0 font-mono tabular-nums text-light-muted">2026-12-30 19:52</span>
+            <span class="w-32 shrink-0 font-medium text-light-text truncate">@alexphoto</span>
+            <span class="flex-1 min-w-0 font-mono text-light-text truncate">alexphoto_2026-12-28_DB8vL1q_01.jpg</span>
+            <span class="w-44 shrink-0 font-mono text-[11px] text-light-warning">Reason: Already exists</span>
+            <span class="w-24 shrink-0 flex justify-end"><button type="button" class="h-7 px-2.5 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm text-light-text">Remove</button></span>
+          </div>
+          <div class="px-3.5 py-2.5 flex items-center gap-3 hover:bg-light-hover/40">
+            <span class="w-36 shrink-0 font-mono tabular-nums text-light-muted">2026-12-30 19:10</span>
+            <span class="w-32 shrink-0 font-medium text-light-text truncate">@minimal.arch</span>
+            <span class="flex-1 min-w-0 font-mono text-light-text truncate">minimal.arch_2026-12-26_CZ2kP4x_01.jpg</span>
+            <span class="w-44 shrink-0 font-mono text-[11px] text-light-warning">Reason: Already exists</span>
+            <span class="w-24 shrink-0 flex justify-end"><button type="button" class="h-7 px-2.5 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm text-light-text">Remove</button></span>
+          </div>
+          <div class="px-3.5 py-2.5 flex items-center gap-3 hover:bg-light-hover/40">
+            <span class="w-36 shrink-0 font-mono tabular-nums text-light-muted">2026-12-29 22:07</span>
+            <span class="w-32 shrink-0 font-medium text-light-text truncate">@kuro.frames</span>
+            <span class="flex-1 min-w-0 font-mono text-light-text truncate">kuro.frames_2026-12-27_DA4mN9r_reel.mp4</span>
+            <span class="w-44 shrink-0 font-mono text-[11px] text-light-warning">Reason: Already exists</span>
+            <span class="w-24 shrink-0 flex justify-end"><button type="button" class="h-7 px-2.5 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm text-light-text">Remove</button></span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM STATUS BAR -->
+    <footer class="h-7 px-3.5 bg-light-well border-t border-light-border flex items-center justify-between gap-4 text-body-sm text-light-muted shrink-0">
+      <span class="font-mono truncate">Page 1 of 603 · Sort: Saved at ↓</span>
+      <span class="font-mono shrink-0">1–5: Views · Ctrl+B: Sidebar</span>
+    </footer>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    const search = document.getElementById('saved-search');
+    const typeBtns = document.querySelectorAll('.type-filter-btn');
+    const savedRows = Array.from(document.querySelectorAll('.saved-row'));
+    let activeType = 'all';
+
+    function applySavedFilters() {
+      const q = (search ? search.value : '').trim().toLowerCase();
+      savedRows.forEach((r) => {
+        const matchType = activeType === 'all' || r.dataset.type === activeType;
+        const matchText = !q || r.textContent.toLowerCase().includes(q);
+        r.style.display = matchType && matchText ? 'flex' : 'none';
+      });
+    }
+
+    if (search) search.addEventListener('input', applySavedFilters);
+    typeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeType = btn.dataset.type;
+        typeBtns.forEach((b) => {
+          const active = b === btn;
+          b.setAttribute('aria-selected', String(active));
+          b.classList.toggle('bg-light-surface', active);
+          b.classList.toggle('text-light-text', active);
+          b.classList.toggle('border', active);
+          b.classList.toggle('border-light-border', active);
+          b.classList.toggle('text-light-muted', !active);
+        });
+        applySavedFilters();
+      });
+    });
+
+    // Switch between Saved items and Skipped duplicates
+    const tabSaved = document.getElementById('view-tab-saved');
+    const tabSkipped = document.getElementById('view-tab-skipped');
+    const openSkippedBtn = document.getElementById('open-skipped-tab-btn');
+    const savedView = document.getElementById('saved-view');
+    const skippedView = document.getElementById('skipped-view');
+    const bulkBar = document.getElementById('bulk-action-bar');
+    const mediaTypeTabs = document.getElementById('media-type-tabs');
+
+    function setLibraryView(view) {
+      const isSaved = view === 'saved';
+      if (savedView) savedView.classList.toggle('hidden', !isSaved);
+      if (skippedView) skippedView.classList.toggle('hidden', isSaved);
+      if (mediaTypeTabs) mediaTypeTabs.classList.toggle('hidden', !isSaved);
+      if (tabSaved && tabSkipped) {
+        [
+          [tabSaved, isSaved],
+          [tabSkipped, !isSaved]
+        ].forEach(([el, active]) => {
+          el.setAttribute('aria-selected', String(active));
+          el.classList.toggle('bg-light-surface', active);
+          el.classList.toggle('text-light-text', active);
+          el.classList.toggle('border', active);
+          el.classList.toggle('border-light-border', active);
+          el.classList.toggle('text-light-muted', !active);
+        });
+      }
+      updateBulkBar(isSaved);
+    }
+
+    if (tabSaved) tabSaved.addEventListener('click', () => setLibraryView('saved'));
+    if (tabSkipped) tabSkipped.addEventListener('click', () => setLibraryView('skipped'));
+    if (openSkippedBtn) openSkippedBtn.addEventListener('click', () => setLibraryView('skipped'));
+
+    // Row Checkboxes & Bulk Action Bar
+    const rowCbs = Array.from(document.querySelectorAll('.row-cb'));
+    const selectAllCb = document.getElementById('select-all-cb');
+    const bulkCountEl = document.getElementById('bulk-selected-count');
+    const bulkDismissBtn = document.getElementById('bulk-dismiss-btn');
+
+    function updateBulkBar(isSavedVisible = true) {
+      const checkedCount = rowCbs.filter((cb) => cb.checked).length;
+      if (bulkCountEl) bulkCountEl.textContent = `${checkedCount} selected`;
+      if (bulkBar) {
+        const show = isSavedVisible && checkedCount > 0;
+        bulkBar.classList.toggle('hidden', !show);
+      }
+      if (selectAllCb) {
+        selectAllCb.checked = checkedCount > 0 && checkedCount === rowCbs.length;
+        selectAllCb.indeterminate = checkedCount > 0 && checkedCount < rowCbs.length;
+      }
+      rowCbs.forEach((cb) => {
+        const row = cb.closest('.saved-row');
+        if (!row) return;
+        row.classList.toggle('bg-light-primary/10', cb.checked);
+        row.classList.toggle('hover:bg-light-primary/15', cb.checked);
+        row.classList.toggle('hover:bg-light-hover/40', !cb.checked);
+      });
+    }
+
+    rowCbs.forEach((cb) => cb.addEventListener('change', () => updateBulkBar(true)));
+    if (selectAllCb) {
+      selectAllCb.addEventListener('change', () => {
+        rowCbs.forEach((cb) => { cb.checked = selectAllCb.checked; });
+        updateBulkBar(true);
+      });
+    }
+    if (bulkDismissBtn) {
+      bulkDismissBtn.addEventListener('click', () => {
+        rowCbs.forEach((cb) => { cb.checked = false; });
+        updateBulkBar(true);
+      });
+    }
+
+    // Sort indicator toggle
+    const sortBtns = document.querySelectorAll('.sort-btn');
+    sortBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        sortBtns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('text-light-text', active);
+          const arrow = b.querySelector('span:last-child');
+          if (arrow) {
+            arrow.textContent = active ? (arrow.textContent === '↓' ? '↑' : '↓') : '↕';
+            arrow.classList.toggle('text-light-text', active);
+          }
+        });
+      });
+    });
+
+    // Sidebar collapse toggle (228px <-> 72px) + Ctrl+B
+    const sidebar = document.getElementById('sidebar');
+    const toggleBtn = document.getElementById('sidebar-toggle');
+    const headerEl = document.getElementById('sidebar-header');
+    const brandGroup = document.getElementById('brand-group');
+    const footerOpen = document.getElementById('sidebar-footer-open');
+    const footerCollapsed = document.getElementById('sidebar-footer-collapsed');
+    let collapsed = false;
+
+    function toggleSidebar() {
+      collapsed = !collapsed;
+      sidebar.classList.toggle('w-[228px]', !collapsed);
+      sidebar.classList.toggle('w-[72px]', collapsed);
+      headerEl.classList.toggle('justify-between', !collapsed);
+      headerEl.classList.toggle('justify-center', collapsed);
+      brandGroup.classList.toggle('hidden', collapsed);
+      footerOpen.classList.toggle('hidden', collapsed);
+      footerCollapsed.classList.toggle('hidden', !collapsed);
+      footerCollapsed.classList.toggle('flex', collapsed);
+
+      document.querySelectorAll('.nav-text').forEach((el) => el.classList.toggle('hidden', collapsed));
+      document.querySelectorAll('.nav-meta-open').forEach((el) => el.classList.toggle('hidden', collapsed));
+      document.querySelectorAll('.nav-meta-collapsed').forEach((el) => el.classList.toggle('hidden', !collapsed));
+      document.querySelectorAll('.ledger-row').forEach((el) => {
+        el.classList.toggle('px-3', !collapsed);
+        el.classList.toggle('px-2', collapsed);
+      });
+    }
+
+    if (toggleBtn) toggleBtn.addEventListener('click', toggleSidebar);
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        toggleSidebar();
+      }
+    });
+  </script>
+
+
+</body></html>

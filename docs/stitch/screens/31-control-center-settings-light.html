@@ -1,0 +1,514 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InstaVault Control Center — Settings (Light)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&amp;family=Geist:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script data-stitch-original-src="d135f6ca651b9adf===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563eb',
+        'on-primary': '#ffffff',
+        'primary-hover': '#1d4ed8',
+        'secondary': '#2c313a',
+        'accent': '#3b82f6',
+        'neutral': '#161a1f',
+        'surface': '#161a1f',
+        'on-surface': '#f5f7fa',
+        'on-surface-variant': '#9ea7b5',
+        'surface-dim': '#1e2228',
+        'surface-container': '#23272d',
+        'surface-hover': '#2c313a',
+        'background': '#0c1014',
+        'text-primary': '#f5f7fa',
+        'text-secondary': '#9ea7b5',
+        'text-muted': '#9ea7b5',
+        'border': 'rgba(226, 232, 240, 0.12)',
+        'outline': 'rgba(226, 232, 240, 0.18)',
+        'border-subtle': 'rgba(226, 232, 240, 0.08)',
+        'error': '#f87171',
+        'success': '#34d399',
+        'warning': '#fbbf24',
+        'light-bg': '#ffffff',
+        'light-surface': '#ffffff',
+        'light-well': '#f3f5f8',
+        'light-hover': '#e8ecf2',
+        'light-border': '#e1e5ec',
+        'light-input': '#cfd6e1',
+        'light-text': '#0f141a',
+        'light-muted': '#596373',
+        'light-primary': '#1d4ed8',
+        'light-primary-hover': '#1e40af',
+        'light-success': '#047857',
+        'light-error': '#dc2626',
+        'light-warning': '#b45309',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'unit': '4px',
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+      },
+      fontFamily: {
+        'display': ['"Geist"', 'sans-serif'],
+        'headline': ['"Geist"', 'sans-serif'],
+        'title': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['28px', { lineHeight: '1.25', fontWeight: '600' }],
+        'headline-lg': ['20px', { lineHeight: '1.3', fontWeight: '600' }],
+        'headline-md': ['16px', { lineHeight: '1.3', fontWeight: '600' }],
+        'headline-sm': ['15.5px', { lineHeight: '1.3', fontWeight: '600' }],
+        'title-lg': ['14px', { lineHeight: '1.35', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '1.45', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '1.45', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '1.35', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '1.4', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'fast': '150ms',
+        'standard': '220ms',
+      },
+      transitionTimingFunction: {
+        'fast': 'ease-out',
+        'standard': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif; background-color: #ffffff; color: #0f141a; }
+    .font-mono { font-family: 'Geist Mono', monospace; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="h-screen w-full overflow-hidden bg-light-bg text-light-text flex antialiased selection:bg-light-primary/30 selection:text-light-text">
+
+  <!-- ===================================================================== -->
+  <!-- PRECISION LEDGER RAIL (228px open / 72px collapsed)                   -->
+  <!-- ===================================================================== -->
+  <aside id="sidebar" class="w-[228px] shrink-0 h-full bg-light-surface border-r border-light-border flex flex-col justify-between transition-all duration-150">
+    <!-- Brand Header + Ledger Nav -->
+    <div>
+      <div id="sidebar-header" class="h-12 px-3 bg-light-well border-b border-light-border flex items-center justify-between gap-2">
+        <div id="brand-group" class="flex items-center gap-2 min-w-0">
+          <span class="w-6 h-6 rounded-sm bg-light-primary/15 border border-light-primary/40 flex items-center justify-center shrink-0">
+            <i data-lucide="bookmark-check" class="w-3.5 h-3.5 text-light-primary" stroke-width="1.75" aria-hidden="true"></i>
+          </span>
+          <span id="brand-label" class="text-headline-sm font-semibold tracking-tight text-light-text truncate">InstaVault</span>
+        </div>
+        <button id="sidebar-toggle" type="button" title="Toggle sidebar (Ctrl+B)" aria-label="Toggle sidebar" class="w-7 h-7 rounded-sm hover:bg-light-hover text-light-muted hover:text-light-text inline-flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <i id="sidebar-toggle-icon" data-lucide="panel-left-close" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <!-- Full-Bleed Hairline Ledger Rows -->
+      <nav aria-label="Primary navigation" class="divide-y divide-light-border border-b border-light-border">
+        <a href="#overview" title="Overview (1)" class="ledger-row h-10 px-3 text-light-muted hover:bg-light-hover/50 hover:text-light-text flex items-center justify-between gap-2 text-body-md font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span class="nav-text truncate">Overview</span>
+          </span>
+          <span class="nav-meta-open font-mono text-mono-sm text-light-muted shrink-0">1</span>
+          <span class="nav-meta-collapsed hidden font-mono text-mono-sm text-light-muted shrink-0">1</span>
+        </a>
+
+        <a href="#live-activity" title="Live activity (2)" class="ledger-row h-10 px-3 text-light-muted hover:bg-light-hover/50 hover:text-light-text flex items-center justify-between gap-2 text-body-md font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <i data-lucide="activity" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span class="nav-text truncate">Live activity</span>
+          </span>
+          <span class="nav-meta-open font-mono text-mono-sm text-light-muted shrink-0">2</span>
+          <span class="nav-meta-collapsed hidden font-mono text-mono-sm text-light-muted shrink-0">2</span>
+        </a>
+
+        <a href="#saved" title="Saved — 4,820 (3)" class="ledger-row h-10 px-3 text-light-muted hover:bg-light-hover/50 hover:text-light-text flex items-center justify-between gap-2 text-body-md font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <i data-lucide="folder-check" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span class="nav-text truncate">Saved</span>
+          </span>
+          <span class="nav-meta-open font-mono text-mono-sm tabular-nums text-light-text shrink-0">4,820</span>
+          <span class="nav-meta-collapsed hidden font-mono text-mono-sm tabular-nums text-light-text shrink-0">4.8k</span>
+        </a>
+
+        <a href="#gallery" title="Gallery — 38 profiles (4)" class="ledger-row h-10 px-3 text-light-muted hover:bg-light-hover/50 hover:text-light-text flex items-center justify-between gap-2 text-body-md font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <i data-lucide="grid-2x2" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span class="nav-text truncate">Gallery</span>
+          </span>
+          <span class="nav-meta-open font-mono text-mono-sm tabular-nums text-light-text shrink-0">38</span>
+          <span class="nav-meta-collapsed hidden font-mono text-mono-sm tabular-nums text-light-text shrink-0">38</span>
+        </a>
+
+        <a href="#settings" aria-current="page" title="Settings (5)" class="ledger-row relative h-10 px-3 bg-light-hover text-light-text flex items-center justify-between gap-2 text-body-md font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="absolute left-0 top-0 bottom-0 w-1 bg-light-primary" aria-hidden="true"></span>
+          <span class="flex items-center gap-2.5 min-w-0">
+            <i data-lucide="settings" class="w-4 h-4 text-light-primary shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span class="nav-text truncate">Settings</span>
+          </span>
+          <span class="nav-meta-open font-mono text-mono-sm text-light-muted shrink-0">5</span>
+          <span class="nav-meta-collapsed hidden font-mono text-mono-sm text-light-muted shrink-0">5</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Ledger Footer -->
+    <div id="sidebar-footer-open" class="border-t border-light-border bg-light-well font-mono text-mono-sm tabular-nums text-light-muted shrink-0">
+      <div class="px-3 py-1.5 flex items-center justify-between">
+        <span>v5.0.1</span>
+        <span>:19201</span>
+      </div>
+    </div>
+    <div id="sidebar-footer-collapsed" class="hidden border-t border-light-border bg-light-well py-1.5 flex-col items-center font-mono text-mono-sm tabular-nums text-light-muted shrink-0">
+      <span>v5.0.1</span>
+      <span>:19201</span>
+    </div>
+  </aside>
+
+  <!-- RIGHT WORKSPACE COLUMN -->
+  <div class="flex-1 min-w-0 h-full flex flex-col">
+    <!-- Topbar -->
+    <header class="h-12 px-4 bg-light-surface border-b border-light-border flex items-center justify-between gap-4 shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <button type="button" class="h-7 px-2.5 rounded-sm bg-light-well hover:bg-light-hover border border-light-input inline-flex items-center gap-2 text-label-sm text-light-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="w-2 h-2 rounded-full bg-light-success shrink-0" aria-hidden="true"></span>
+          <span>Online · Idle</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="px-2 text-mono-sm font-mono tabular-nums text-light-muted">20:42:18</span>
+        <button type="button" aria-label="Toggle theme" title="Toggle theme" class="w-8 h-8 rounded-sm bg-light-well hover:bg-light-hover border border-light-border text-light-muted hover:text-light-text inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <i data-lucide="sun" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 min-h-0 overflow-y-auto p-3 bg-light-bg">
+      <div class="grid grid-cols-12 gap-3">
+
+        <!-- LEFT COLUMN (col-span-7): VAULT STORAGE CONFIGURATION -->
+        <section aria-labelledby="storage-config-heading" class="col-span-7 bg-light-surface border border-light-border rounded-sm flex flex-col justify-between">
+          <div>
+            <div class="px-3.5 py-2.5 border-b border-light-border flex items-center justify-between">
+              <h1 id="storage-config-heading" class="text-headline-sm font-semibold tracking-tight text-light-text">Vault Storage Configuration</h1>
+              <span class="text-mono-sm font-mono text-light-muted">Local filesystem</span>
+            </div>
+
+            <div class="p-3.5 flex flex-col gap-4">
+              <!-- Save Directory + Verify Path + Inline Status -->
+              <div class="flex flex-col gap-1.5">
+                <label for="save-dir-input" class="text-body-md font-medium text-light-text">Save directory</label>
+                <div class="flex items-center gap-2">
+                  <input id="save-dir-input" type="text" value="~/Pictures/InstaVault" class="h-9 flex-1 px-3 rounded-sm bg-light-well border border-light-input font-mono text-body-sm text-light-text focus:outline-none focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary">
+                  <button id="verify-path-btn" type="button" class="h-9 px-3 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm font-medium text-light-text shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                    Verify path
+                  </button>
+                </div>
+                <div id="path-status-strip" class="px-2.5 py-1.5 rounded-sm bg-light-well border border-light-border flex items-center justify-between text-body-sm">
+                  <span class="inline-flex items-center gap-2 text-light-success font-medium">
+                    <span class="w-2 h-2 rounded-full bg-light-success shrink-0" aria-hidden="true"></span>
+                    Directory writable
+                  </span>
+                  <span class="font-mono tabular-nums text-light-muted">481.6 GB available</span>
+                </div>
+              </div>
+
+              <!-- Folder Organization (3 options) -->
+              <div class="flex flex-col gap-2">
+                <span class="text-body-md font-medium text-light-text">Folder organization</span>
+                <div id="folder-org-group" role="radiogroup" aria-label="Folder organization" class="flex flex-col gap-2">
+                  <button type="button" role="radio" aria-checked="true" data-org="per-profile" class="org-opt w-full text-left px-3 py-2.5 rounded-sm bg-light-primary/15 border border-light-primary/40 flex items-center justify-between gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                    <div>
+                      <span class="text-body-md font-medium text-light-text block">One folder per profile</span>
+                      <span class="text-body-sm text-light-muted">Groups all saved posts and reels inside each @username directory</span>
+                    </div>
+                    <span class="w-4 h-4 rounded-full border-2 border-light-primary flex items-center justify-center shrink-0">
+                      <span class="org-dot w-2 h-2 rounded-full bg-light-primary"></span>
+                    </span>
+                  </button>
+
+                  <button type="button" role="radio" aria-checked="false" data-org="flat" class="org-opt w-full text-left px-3 py-2.5 rounded-sm bg-light-well hover:bg-light-hover border border-light-border flex items-center justify-between gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                    <div>
+                      <span class="text-body-md font-medium text-light-text block">Single flat folder</span>
+                      <span class="text-body-sm text-light-muted">Places every saved file directly in the root save directory</span>
+                    </div>
+                    <span class="w-4 h-4 rounded-full border-2 border-light-input flex items-center justify-center shrink-0">
+                      <span class="org-dot hidden w-2 h-2 rounded-full bg-light-primary"></span>
+                    </span>
+                  </button>
+
+                  <button type="button" role="radio" aria-checked="false" data-org="split-type" class="org-opt w-full text-left px-3 py-2.5 rounded-sm bg-light-well hover:bg-light-hover border border-light-border flex items-center justify-between gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                    <div>
+                      <span class="text-body-md font-medium text-light-text block">Profile, split by media type</span>
+                      <span class="text-body-sm text-light-muted">Separates photos, carousels, and reels under each @username folder</span>
+                    </div>
+                    <span class="w-4 h-4 rounded-full border-2 border-light-input flex items-center justify-center shrink-0">
+                      <span class="org-dot hidden w-2 h-2 rounded-full bg-light-primary"></span>
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Live Monospace Directory Structure Preview -->
+              <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-body-md font-medium text-light-text">Directory structure preview</span>
+                  <span class="text-[11px] font-mono text-light-muted">Live tree</span>
+                </div>
+                <pre id="dir-tree-preview" class="bg-light-bg border border-light-border rounded-sm p-3 font-mono text-mono-sm leading-relaxed text-light-text overflow-x-auto">~/Pictures/InstaVault/
+├── studio.noir/
+│   ├── studio.noir_2026-12-30_DC9xK2p_01.jpg
+│   └── studio.noir_2026-12-30_DC9xK2p_02.jpg
+└── kuro.frames/
+    └── kuro.frames_2026-12-27_DA4mN9r_reel.mp4</pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="px-3.5 py-3 border-t border-light-border bg-light-well flex items-center justify-between gap-3">
+            <span id="storage-save-msg" class="text-body-sm font-mono text-light-muted">Changes apply to subsequent saves</span>
+            <button id="save-config-btn" type="button" class="h-9 px-4 rounded-sm bg-light-primary hover:bg-light-primary-hover text-white text-label-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              Save configuration
+            </button>
+          </div>
+        </section>
+
+        <!-- RIGHT COLUMN (col-span-5): VAULT BACKUP & RESTORE (SQLite .db) -->
+        <section aria-labelledby="backup-restore-heading" class="col-span-5 bg-light-surface border border-light-border rounded-sm flex flex-col justify-between">
+          <div>
+            <div class="px-3.5 py-2.5 border-b border-light-border flex items-center justify-between">
+              <h2 id="backup-restore-heading" class="text-headline-sm font-semibold tracking-tight text-light-text">Vault Backup &amp; Restore</h2>
+              <span class="text-mono-sm font-mono text-light-muted">SQLite .db</span>
+            </div>
+
+            <div class="p-3.5 flex flex-col gap-4">
+              <!-- Export Vault Backup -->
+              <div class="bg-light-well border border-light-border rounded-sm p-3 flex flex-col gap-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-body-md font-medium text-light-text">Export Vault Backup</span>
+                  <span class="font-mono text-[11px] tabular-nums text-light-muted">14.2 MB · 4,820 rows</span>
+                </div>
+                <p class="text-body-sm text-light-muted">Downloads a portable <span class="font-mono text-light-text">instavault.db</span> snapshot containing your saved index, skipped log, and path configuration.</p>
+                <button id="export-backup-btn" type="button" class="h-8 px-3 rounded-sm bg-light-surface hover:bg-light-hover border border-light-input text-label-sm font-medium text-light-text inline-flex items-center justify-center gap-1.5 self-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                  <i data-lucide="database-backup" class="w-3.5 h-3.5 text-light-muted" stroke-width="1.75" aria-hidden="true"></i>Export Vault Backup
+                </button>
+              </div>
+
+              <!-- Import Vault Backup -->
+              <div class="flex flex-col gap-3">
+                <div class="flex flex-col gap-1.5">
+                  <label for="backup-file-input" class="text-body-md font-medium text-light-text">Import Vault Backup</label>
+                  <div class="flex items-center gap-2">
+                    <input id="backup-file-input" type="text" value="instavault_2026-12-30.db" readonly class="h-9 flex-1 px-3 rounded-sm bg-light-well border border-light-input font-mono text-body-sm text-light-text focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                    <button type="button" class="h-9 px-3 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm font-medium text-light-text shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                      Choose .db / .bak
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Replace vs Merge Mode -->
+                <div class="flex flex-col gap-1.5">
+                  <span class="text-label-sm text-light-muted">Restore mode</span>
+                  <div role="radiogroup" aria-label="Restore mode" class="grid grid-cols-2 gap-2">
+                    <button type="button" role="radio" aria-checked="true" data-mode="merge" class="restore-mode-btn px-3 py-2 rounded-sm bg-light-primary/15 border border-light-primary/40 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                      <span class="text-body-md font-medium text-light-text block">Merge</span>
+                      <span class="text-[11px] text-light-muted">Keep existing + add missing</span>
+                    </button>
+                    <button type="button" role="radio" aria-checked="false" data-mode="replace" class="restore-mode-btn px-3 py-2 rounded-sm bg-light-well hover:bg-light-hover border border-light-border text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                      <span class="text-body-md font-medium text-light-text block">Replace</span>
+                      <span class="text-[11px] text-light-muted">Overwrite current index</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Overwrite Save Directory Toggle -->
+                <div class="flex items-center justify-between gap-3 bg-light-well border border-light-border rounded-sm px-3 py-2.5">
+                  <div>
+                    <span class="text-body-md font-medium text-light-text block">Also overwrite save directory from backup</span>
+                    <span class="text-[11px] text-light-muted">Applies the path stored inside the backup file</span>
+                  </div>
+                  <button id="overwrite-dir-toggle" type="button" role="switch" aria-checked="false" aria-label="Also overwrite save directory from backup" class="w-9 h-5 rounded-sm bg-light-surface border border-light-input p-0.5 flex items-center justify-start shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                    <span class="w-3.5 h-3.5 rounded-sm bg-text-muted"></span>
+                  </button>
+                </div>
+
+                <!-- Safety Snapshot Note -->
+                <div class="px-3 py-2 rounded-sm bg-light-well border border-light-border flex items-start gap-2 text-body-sm text-light-muted">
+                  <i data-lucide="shield-check" class="w-4 h-4 text-light-primary shrink-0 mt-0.5" stroke-width="1.75" aria-hidden="true"></i>
+                  <span><strong class="text-light-text font-medium">Safety Snapshot:</strong> Automatically writes a local <span class="font-mono text-light-text">.bak</span> copy of your current SQLite database before importing.</span>
+                </div>
+
+                <!-- Inline Result Status -->
+                <div id="import-status-strip" class="px-2.5 py-1.5 rounded-sm bg-light-well border border-light-border flex items-center justify-between text-body-sm font-mono">
+                  <span class="text-light-muted">Ready to import</span>
+                  <span class="text-light-text">instavault_2026-12-30.db</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="px-3.5 py-3 border-t border-light-border bg-light-well flex items-center justify-end gap-2">
+            <button id="import-backup-btn" type="button" class="h-9 px-4 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm font-medium text-light-text inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <i data-lucide="upload" class="w-3.5 h-3.5 text-light-muted" stroke-width="1.75" aria-hidden="true"></i>Import Vault Backup
+            </button>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- BOTTOM STATUS BAR -->
+    <footer class="h-7 px-3.5 bg-light-well border-t border-light-border flex items-center justify-between gap-4 text-body-sm text-light-muted shrink-0">
+      <span class="font-mono truncate">Local vault configuration</span>
+      <span class="font-mono shrink-0">1–5: Views · Ctrl+B: Sidebar</span>
+    </footer>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    // Folder organization live preview tree
+    const treeEl = document.getElementById('dir-tree-preview');
+    const dirInput = document.getElementById('save-dir-input');
+    const orgBtns = document.querySelectorAll('.org-opt');
+    let currentOrg = 'per-profile';
+
+    function renderTree() {
+      if (!treeEl) return;
+      const base = (dirInput ? dirInput.value.trim() : '~/Pictures/InstaVault').replace(/\/+$/, '') || '~/Pictures/InstaVault';
+      if (currentOrg === 'per-profile') {
+        treeEl.textContent = `${base}/\n├── studio.noir/\n│   ├── studio.noir_2026-12-30_DC9xK2p_01.jpg\n│   └── studio.noir_2026-12-30_DC9xK2p_02.jpg\n└── kuro.frames/\n    └── kuro.frames_2026-12-27_DA4mN9r_reel.mp4`;
+      } else if (currentOrg === 'flat') {
+        treeEl.textContent = `${base}/\n├── studio.noir_2026-12-30_DC9xK2p_01.jpg\n├── studio.noir_2026-12-30_DC9xK2p_02.jpg\n└── kuro.frames_2026-12-27_DA4mN9r_reel.mp4`;
+      } else {
+        treeEl.textContent = `${base}/\n├── studio.noir/\n│   ├── photos/\n│   │   └── studio.noir_2026-12-30_DC9xK2p_01.jpg\n│   └── reels/\n└── kuro.frames/\n    └── reels/\n        └── kuro.frames_2026-12-27_DA4mN9r_reel.mp4`;
+      }
+    }
+
+    orgBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentOrg = btn.dataset.org;
+        orgBtns.forEach((b) => {
+          const active = b === btn;
+          b.setAttribute('aria-checked', String(active));
+          b.classList.toggle('bg-light-primary/15', active);
+          b.classList.toggle('border-light-primary/40', active);
+          b.classList.toggle('bg-light-well', !active);
+          b.classList.toggle('hover:bg-light-hover', !active);
+          b.classList.toggle('border-light-border', !active);
+          const dot = b.querySelector('.org-dot');
+          if (dot) dot.classList.toggle('hidden', !active);
+          const ring = dot ? dot.parentElement : null;
+          if (ring) {
+            ring.classList.toggle('border-light-primary', active);
+            ring.classList.toggle('border-light-input', !active);
+          }
+        });
+        renderTree();
+      });
+    });
+
+    if (dirInput) dirInput.addEventListener('input', renderTree);
+
+    // Restore mode radio (Merge / Replace)
+    const modeBtns = document.querySelectorAll('.restore-mode-btn');
+    modeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        modeBtns.forEach((b) => {
+          const active = b === btn;
+          b.setAttribute('aria-checked', String(active));
+          b.classList.toggle('bg-light-primary/15', active);
+          b.classList.toggle('border-light-primary/40', active);
+          b.classList.toggle('bg-light-well', !active);
+          b.classList.toggle('hover:bg-light-hover', !active);
+          b.classList.toggle('border-light-border', !active);
+        });
+      });
+    });
+
+    // Overwrite save directory switch
+    const overwriteBtn = document.getElementById('overwrite-dir-toggle');
+    if (overwriteBtn) {
+      overwriteBtn.addEventListener('click', () => {
+        const on = overwriteBtn.getAttribute('aria-checked') === 'true';
+        const next = !on;
+        overwriteBtn.setAttribute('aria-checked', String(next));
+        overwriteBtn.classList.toggle('bg-light-primary', next);
+        overwriteBtn.classList.toggle('border-primary-hover', next);
+        overwriteBtn.classList.toggle('justify-end', next);
+        overwriteBtn.classList.toggle('bg-light-surface', !next);
+        overwriteBtn.classList.toggle('border-light-input', !next);
+        overwriteBtn.classList.toggle('justify-start', !next);
+        const knob = overwriteBtn.querySelector('span');
+        if (knob) {
+          knob.classList.toggle('bg-on-primary', next);
+          knob.classList.toggle('bg-text-muted', !next);
+        }
+      });
+    }
+
+    // Sidebar collapse toggle (228px <-> 72px) + Ctrl+B
+    const sidebar = document.getElementById('sidebar');
+    const toggleBtn = document.getElementById('sidebar-toggle');
+    const headerEl = document.getElementById('sidebar-header');
+    const brandGroup = document.getElementById('brand-group');
+    const footerOpen = document.getElementById('sidebar-footer-open');
+    const footerCollapsed = document.getElementById('sidebar-footer-collapsed');
+    let collapsed = false;
+
+    function toggleSidebar() {
+      collapsed = !collapsed;
+      sidebar.classList.toggle('w-[228px]', !collapsed);
+      sidebar.classList.toggle('w-[72px]', collapsed);
+      headerEl.classList.toggle('justify-between', !collapsed);
+      headerEl.classList.toggle('justify-center', collapsed);
+      brandGroup.classList.toggle('hidden', collapsed);
+      footerOpen.classList.toggle('hidden', collapsed);
+      footerCollapsed.classList.toggle('hidden', !collapsed);
+      footerCollapsed.classList.toggle('flex', collapsed);
+
+      document.querySelectorAll('.nav-text').forEach((el) => el.classList.toggle('hidden', collapsed));
+      document.querySelectorAll('.nav-meta-open').forEach((el) => el.classList.toggle('hidden', collapsed));
+      document.querySelectorAll('.nav-meta-collapsed').forEach((el) => el.classList.toggle('hidden', !collapsed));
+      document.querySelectorAll('.ledger-row').forEach((el) => {
+        el.classList.toggle('px-3', !collapsed);
+        el.classList.toggle('px-2', collapsed);
+      });
+    }
+
+    if (toggleBtn) toggleBtn.addEventListener('click', toggleSidebar);
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        toggleSidebar();
+      }
+    });
+  </script>
+
+
+</body></html>

@@ -1,0 +1,456 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InstaVault Control Center — States, Alerts &amp; Modals</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&amp;family=Geist:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script data-stitch-original-src="d135f6ca651b9adf===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563eb',
+        'on-primary': '#ffffff',
+        'primary-hover': '#1d4ed8',
+        'secondary': '#2c313a',
+        'accent': '#3b82f6',
+        'neutral': '#161a1f',
+        'surface': '#161a1f',
+        'on-surface': '#f5f7fa',
+        'on-surface-variant': '#9ea7b5',
+        'surface-dim': '#1e2228',
+        'surface-container': '#23272d',
+        'surface-hover': '#2c313a',
+        'background': '#0c1014',
+        'text-primary': '#f5f7fa',
+        'text-secondary': '#9ea7b5',
+        'text-muted': '#9ea7b5',
+        'border': 'rgba(226, 232, 240, 0.12)',
+        'outline': 'rgba(226, 232, 240, 0.18)',
+        'border-subtle': 'rgba(226, 232, 240, 0.08)',
+        'error': '#f87171',
+        'success': '#34d399',
+        'warning': '#fbbf24',
+        'light-bg': '#ffffff',
+        'light-surface': '#ffffff',
+        'light-well': '#f3f5f8',
+        'light-hover': '#e8ecf2',
+        'light-border': '#e1e5ec',
+        'light-input': '#cfd6e1',
+        'light-text': '#0f141a',
+        'light-muted': '#596373',
+        'light-primary': '#1d4ed8',
+        'light-primary-hover': '#1e40af',
+        'light-success': '#047857',
+        'light-error': '#dc2626',
+        'light-warning': '#b45309',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'unit': '4px',
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+      },
+      fontFamily: {
+        'display': ['"Geist"', 'sans-serif'],
+        'headline': ['"Geist"', 'sans-serif'],
+        'title': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['28px', { lineHeight: '1.25', fontWeight: '600' }],
+        'headline-lg': ['20px', { lineHeight: '1.3', fontWeight: '600' }],
+        'headline-md': ['16px', { lineHeight: '1.3', fontWeight: '600' }],
+        'headline-sm': ['15.5px', { lineHeight: '1.3', fontWeight: '600' }],
+        'title-lg': ['14px', { lineHeight: '1.35', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '1.45', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '1.45', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '1.35', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '1.4', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'fast': '150ms',
+        'standard': '220ms',
+      },
+      transitionTimingFunction: {
+        'fast': 'ease-out',
+        'standard': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0c1014;
+      color: #f5f7fa;
+    }
+    .font-mono { font-family: 'Geist Mono', monospace; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="h-screen w-full overflow-hidden bg-background text-text-primary flex antialiased selection:bg-primary/30 selection:text-text-primary">
+
+  <!-- ===================================================================== -->
+  <!-- PRECISION LEDGER RAIL (228px open / 72px collapsed)                   -->
+  <!-- ===================================================================== -->
+  <aside id="sidebar" class="w-[228px] shrink-0 h-full bg-surface border-r border-border flex flex-col justify-between transition-all duration-150">
+    <div>
+      <div id="sidebar-header" class="h-12 px-3 bg-surface-dim border-b border-border flex items-center justify-between gap-2">
+        <div id="brand-group" class="flex items-center gap-2 min-w-0">
+          <span class="w-6 h-6 rounded-sm bg-primary/15 border border-accent/40 flex items-center justify-center shrink-0">
+            <i data-lucide="bookmark-check" class="w-3.5 h-3.5 text-accent" stroke-width="1.75" aria-hidden="true"></i>
+          </span>
+          <span id="brand-label" class="text-headline-sm font-semibold tracking-tight text-text-primary truncate">InstaVault</span>
+        </div>
+        <button id="sidebar-toggle" type="button" title="Toggle sidebar (Ctrl+B)" aria-label="Toggle sidebar" class="w-7 h-7 rounded-sm hover:bg-surface-hover text-text-muted hover:text-text-primary inline-flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+          <i id="sidebar-toggle-icon" data-lucide="panel-left-close" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <nav aria-label="Primary navigation" class="divide-y divide-border border-b border-border">
+        <a href="#overview" title="Overview (1)" class="ledger-row h-10 px-3 text-text-muted hover:bg-surface-hover/50 hover:text-text-primary flex items-center justify-between gap-2 text-body-md font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span class="nav-text truncate">Overview</span>
+          </span>
+          <span class="nav-meta-open font-mono text-mono-sm text-text-muted shrink-0">1</span>
+          <span class="nav-meta-collapsed hidden font-mono text-mono-sm text-text-muted shrink-0">1</span>
+        </a>
+
+        <a href="#live-activity" title="Live activity (2)" class="ledger-row h-10 px-3 text-text-muted hover:bg-surface-hover/50 hover:text-text-primary flex items-center justify-between gap-2 text-body-md font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <i data-lucide="activity" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span class="nav-text truncate">Live activity</span>
+          </span>
+          <span class="nav-meta-open font-mono text-mono-sm text-text-muted shrink-0">2</span>
+          <span class="nav-meta-collapsed hidden font-mono text-mono-sm text-text-muted shrink-0">2</span>
+        </a>
+
+        <a href="#saved" title="Saved — 4,820 (3)" class="ledger-row h-10 px-3 text-text-muted hover:bg-surface-hover/50 hover:text-text-primary flex items-center justify-between gap-2 text-body-md font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <i data-lucide="folder-check" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span class="nav-text truncate">Saved</span>
+          </span>
+          <span class="nav-meta-open font-mono text-mono-sm tabular-nums text-text-primary shrink-0">4,820</span>
+          <span class="nav-meta-collapsed hidden font-mono text-mono-sm tabular-nums text-text-primary shrink-0">4.8k</span>
+        </a>
+
+        <a href="#gallery" title="Gallery — 38 profiles (4)" class="ledger-row h-10 px-3 text-text-muted hover:bg-surface-hover/50 hover:text-text-primary flex items-center justify-between gap-2 text-body-md font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <i data-lucide="grid-2x2" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span class="nav-text truncate">Gallery</span>
+          </span>
+          <span class="nav-meta-open font-mono text-mono-sm tabular-nums text-text-primary shrink-0">38</span>
+          <span class="nav-meta-collapsed hidden font-mono text-mono-sm tabular-nums text-text-primary shrink-0">38</span>
+        </a>
+
+        <a href="#settings" title="Settings (5)" class="ledger-row h-10 px-3 text-text-muted hover:bg-surface-hover/50 hover:text-text-primary flex items-center justify-between gap-2 text-body-md font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <i data-lucide="settings" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span class="nav-text truncate">Settings</span>
+          </span>
+          <span class="nav-meta-open font-mono text-mono-sm text-text-muted shrink-0">5</span>
+          <span class="nav-meta-collapsed hidden font-mono text-mono-sm text-text-muted shrink-0">5</span>
+        </a>
+      </nav>
+    </div>
+
+    <div id="sidebar-footer-open" class="border-t border-border bg-surface-dim font-mono text-mono-sm tabular-nums text-text-muted shrink-0">
+      <div class="px-3 py-1.5 flex items-center justify-between">
+        <span>v5.0.1</span>
+        <span>:19201</span>
+      </div>
+    </div>
+    <div id="sidebar-footer-collapsed" class="hidden border-t border-border bg-surface-dim py-1.5 flex-col items-center font-mono text-mono-sm tabular-nums text-text-muted shrink-0">
+      <span>v5.0.1</span>
+      <span>:19201</span>
+    </div>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- RIGHT WORKSPACE COLUMN                                                -->
+  <!-- ===================================================================== -->
+  <div class="flex-1 min-w-0 h-full flex flex-col">
+
+    <!-- Topbar (48px) — Offline status pill demonstrated -->
+    <header class="h-12 px-4 bg-surface border-b border-border flex items-center justify-between gap-4 shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <button type="button" class="h-7 px-2.5 rounded-sm bg-error/10 hover:bg-error/15 border border-error/40 inline-flex items-center gap-2 text-label-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+          <span class="w-2 h-2 rounded-none bg-error shrink-0" aria-hidden="true"></span>
+          <span>Offline · localhost:19201</span>
+        </button>
+        <span class="text-body-sm text-text-muted">System States, Thresholds &amp; Dialog Reference</span>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="live-clock" class="px-2 text-mono-sm font-mono tabular-nums text-text-muted">20:42:18</span>
+        <button type="button" aria-label="Toggle theme" title="Toggle theme" class="w-8 h-8 rounded-sm bg-surface-container hover:bg-surface-hover border border-border text-text-muted hover:text-text-primary inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+          <i data-lucide="moon" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 min-h-0 overflow-y-auto p-4 bg-background">
+      <div class="grid grid-cols-12 gap-4">
+
+        <!-- =============================================================== -->
+        <!-- 1. OFFLINE CONNECTION STATE (col-span-12)                       -->
+        <!-- =============================================================== -->
+        <section aria-labelledby="offline-heading" class="col-span-12 bg-surface border border-error/40 rounded-sm">
+          <div class="px-4 py-2.5 border-b border-border bg-error/10 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-none bg-error shrink-0" aria-hidden="true"></span>
+              <h1 id="offline-heading" class="text-headline-sm font-semibold tracking-tight text-text-primary">App Offline · localhost:19201 Unreachable</h1>
+            </div>
+            <span class="font-mono text-mono-sm text-error">ERR_CONNECTION_REFUSED</span>
+          </div>
+          <div class="p-4 flex items-center justify-between gap-6">
+            <div class="flex items-start gap-3">
+              <div class="w-9 h-9 rounded-sm bg-surface-container border border-border flex items-center justify-center shrink-0">
+                <i data-lucide="wifi-off" class="w-4 h-4 text-error" stroke-width="1.75" aria-hidden="true"></i>
+              </div>
+              <div class="flex flex-col gap-1">
+                <p class="text-body-md font-medium text-text-primary">Local vault bridge is not responding on port 19201.</p>
+                <p class="text-body-sm text-text-muted">Existing saved records remain browsable in read-only mode. Start the InstaVault desktop daemon to resume saving and live activity streaming.</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" class="h-8 px-3 rounded-sm bg-surface-container hover:bg-surface-hover border border-outline text-label-sm font-medium text-text-primary inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                <i data-lucide="terminal" class="w-3.5 h-3.5 text-text-muted" stroke-width="1.75" aria-hidden="true"></i>
+                <span>Check daemon logs</span>
+              </button>
+              <button type="button" class="h-8 px-3.5 rounded-sm bg-primary hover:bg-primary-hover text-label-sm font-medium text-on-primary inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>
+                <span>Retry connection</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- 2. STORAGE WARNING STATES: >75% & >90% (col-span-6 each)        -->
+        <!-- =============================================================== -->
+        <section aria-labelledby="disk-warn-heading" class="col-span-6 bg-surface border border-border rounded-sm flex flex-col">
+          <div class="px-4 py-2.5 border-b border-border flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full border-[1.5px] border-warning shrink-0" aria-hidden="true"></span>
+              <h2 id="disk-warn-heading" class="text-headline-sm font-semibold tracking-tight text-text-primary">Vault Disk Usage — &gt;75% Warning</h2>
+            </div>
+            <span class="px-2 py-0.5 rounded-sm bg-warning/10 border border-warning/40 font-mono text-mono-sm tabular-nums text-warning">78.4% used</span>
+          </div>
+          <div class="p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <span class="text-display-lg font-semibold tracking-tight tabular-nums text-text-primary">1.57 TB <span class="text-body-md font-normal text-text-muted">/ 2.00 TB</span></span>
+              <span class="font-mono text-mono-sm tabular-nums text-text-muted">430 GB free</span>
+            </div>
+            <div class="w-full h-2.5 rounded-sm bg-surface-container border border-border overflow-hidden">
+              <div class="h-full bg-warning" style="width: 78.4%"></div>
+            </div>
+            <div class="p-2.5 rounded-sm bg-warning/10 border border-warning/30 flex items-start gap-2.5">
+              <i data-lucide="alert-triangle" class="w-4 h-4 text-warning shrink-0 mt-0.5" stroke-width="1.75" aria-hidden="true"></i>
+              <p class="text-body-sm text-text-primary">Vault disk usage is above 75%. Consider archiving older media or moving the save directory to a larger volume.</p>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="disk-crit-heading" class="col-span-6 bg-surface border border-error/40 rounded-sm flex flex-col">
+          <div class="px-4 py-2.5 border-b border-border flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-none bg-error shrink-0" aria-hidden="true"></span>
+              <h2 id="disk-crit-heading" class="text-headline-sm font-semibold tracking-tight text-text-primary">Vault Disk Usage — &gt;90% Critical</h2>
+            </div>
+            <span class="px-2 py-0.5 rounded-sm bg-error/10 border border-error/40 font-mono text-mono-sm tabular-nums text-error">93.2% used</span>
+          </div>
+          <div class="p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <span class="text-display-lg font-semibold tracking-tight tabular-nums text-text-primary">1.86 TB <span class="text-body-md font-normal text-text-muted">/ 2.00 TB</span></span>
+              <span class="font-mono text-mono-sm tabular-nums text-error">136 GB free</span>
+            </div>
+            <div class="w-full h-2.5 rounded-sm bg-surface-container border border-border overflow-hidden">
+              <div class="h-full bg-error" style="width: 93.2%"></div>
+            </div>
+            <div class="p-2.5 rounded-sm bg-error/10 border border-error/40 flex items-start justify-between gap-3">
+              <div class="flex items-start gap-2.5">
+                <i data-lucide="hard-drive" class="w-4 h-4 text-error shrink-0 mt-0.5" stroke-width="1.75" aria-hidden="true"></i>
+                <p class="text-body-sm text-text-primary">Critical disk space (&gt;90%). Free space or change save directory to avoid write failures.</p>
+              </div>
+              <button type="button" class="h-7 px-2.5 rounded-sm bg-surface-container hover:bg-surface-hover border border-outline text-label-sm text-text-primary shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                Open Settings
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- 3. DESTRUCTIVE CONFIRM MODAL (col-span-6)                       -->
+        <!-- =============================================================== -->
+        <section aria-labelledby="modal-preview-heading" class="col-span-6 bg-surface border border-border rounded-sm flex flex-col">
+          <div class="px-4 py-2.5 border-b border-border flex items-center justify-between gap-2">
+            <h2 id="modal-preview-heading" class="text-headline-sm font-semibold tracking-tight text-text-primary">Destructive Confirm Modal</h2>
+            <span class="font-mono text-mono-sm text-text-muted">Sharp Flat · 4px</span>
+          </div>
+          <div class="p-5 bg-surface-dim flex-1 flex items-center justify-center">
+            <div role="dialog" aria-modal="true" aria-labelledby="confirm-dialog-title" class="w-full max-w-[440px] bg-surface border border-outline rounded-sm shadow-sm">
+              <div class="px-4 py-3 border-b border-border flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-none bg-error shrink-0" aria-hidden="true"></span>
+                  <h3 id="confirm-dialog-title" class="text-headline-sm font-semibold text-text-primary">Clear saved history?</h3>
+                </div>
+                <button type="button" aria-label="Close modal" class="w-7 h-7 rounded-sm hover:bg-surface-hover text-text-muted hover:text-text-primary inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                  <i data-lucide="x" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div class="p-4 flex flex-col gap-2">
+                <p class="text-body-md text-text-primary">This removes all <span class="font-mono tabular-nums font-medium">4,820</span> rows from the local SQLite saved index.</p>
+                <p class="text-body-sm text-text-muted">Media files already written to your save directory will not be deleted from disk, but duplicate detection history will be reset.</p>
+              </div>
+              <div class="px-4 py-3 bg-surface-dim border-t border-border flex items-center justify-end gap-2">
+                <button type="button" class="h-8 px-3 rounded-sm bg-surface-container hover:bg-surface-hover border border-outline text-label-sm font-medium text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                  Cancel
+                </button>
+                <button type="button" class="h-8 px-3.5 rounded-sm bg-error hover:bg-error/90 text-label-sm font-medium text-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                  Clear history
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- 4. TOAST STACK (col-span-6)                                     -->
+        <!-- =============================================================== -->
+        <section aria-labelledby="toast-stack-heading" class="col-span-6 bg-surface border border-border rounded-sm flex flex-col">
+          <div class="px-4 py-2.5 border-b border-border flex items-center justify-between gap-2">
+            <h2 id="toast-stack-heading" class="text-headline-sm font-semibold tracking-tight text-text-primary">Toast Notification Stack</h2>
+            <span class="font-mono text-mono-sm text-text-muted">Color-blind safe shapes</span>
+          </div>
+          <div class="p-5 bg-surface-dim flex-1 flex flex-col justify-center gap-2.5">
+            <!-- Saved Toast -->
+            <div class="px-3.5 py-2.5 bg-surface border border-border rounded-sm flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+                <div class="min-w-0">
+                  <p class="text-body-md font-medium text-text-primary truncate">Saved @studio.noir · IMG_9482.jpg</p>
+                  <p class="text-mono-sm font-mono text-text-muted truncate">2.4 MB · /Vault/studio.noir/photos/</p>
+                </div>
+              </div>
+              <button type="button" aria-label="Dismiss notification" class="text-text-muted hover:text-text-primary p-1 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                <i data-lucide="x" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>
+              </button>
+            </div>
+
+            <!-- Skipped Duplicate Toast -->
+            <div class="px-3.5 py-2.5 bg-surface border border-warning/40 rounded-sm flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full border-[1.5px] border-warning shrink-0" aria-hidden="true"></span>
+                <div class="min-w-0">
+                  <p class="text-body-md font-medium text-text-primary truncate">Skipped duplicate · C9xK2mLpQ8v</p>
+                  <p class="text-mono-sm font-mono text-text-muted truncate">Already exists in vault index</p>
+                </div>
+              </div>
+              <button type="button" aria-label="Dismiss notification" class="text-text-muted hover:text-text-primary p-1 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                <i data-lucide="x" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>
+              </button>
+            </div>
+
+            <!-- Failed / Error Toast -->
+            <div class="px-3.5 py-2.5 bg-surface border border-error/40 rounded-sm flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-none bg-error shrink-0" aria-hidden="true"></span>
+                <div class="min-w-0">
+                  <p class="text-body-md font-medium text-text-primary truncate">Write failed · Permission denied</p>
+                  <p class="text-mono-sm font-mono text-error truncate">Check folder permissions on /Volumes/Vault</p>
+                </div>
+              </div>
+              <button type="button" aria-label="Dismiss notification" class="text-text-muted hover:text-text-primary p-1 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                <i data-lucide="x" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>
+              </button>
+            </div>
+
+            <!-- Backup Exported Toast -->
+            <div class="px-3.5 py-2.5 bg-surface border border-border rounded-sm flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+                <div class="min-w-0">
+                  <p class="text-body-md font-medium text-text-primary truncate">Vault backup exported</p>
+                  <p class="text-mono-sm font-mono text-text-muted truncate">instavault-backup-2026-12-30.db (14.2 MB)</p>
+                </div>
+              </div>
+              <button type="button" aria-label="Dismiss notification" class="text-text-muted hover:text-text-primary p-1 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                <i data-lucide="x" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Bottom Status Bar (28px) -->
+    <footer class="h-7 px-4 bg-surface-dim border-t border-border flex items-center justify-between text-mono-sm font-mono text-text-muted shrink-0">
+      <span>System states &amp; alerts reference</span>
+      <span>1–5: Views · Ctrl+B: Sidebar</span>
+    </footer>
+  </div>
+
+  <script>
+    lucide.createIcons();
+    const sidebar = document.getElementById('sidebar');
+    const toggleBtn = document.getElementById('sidebar-toggle');
+    const toggleIcon = document.getElementById('sidebar-toggle-icon');
+    const brandLabel = document.getElementById('brand-label');
+    const footerOpen = document.getElementById('sidebar-footer-open');
+    const footerCollapsed = document.getElementById('sidebar-footer-collapsed');
+    let collapsed = false;
+
+    function applySidebar() {
+      sidebar.classList.toggle('w-[228px]', !collapsed);
+      sidebar.classList.toggle('w-[72px]', collapsed);
+      brandLabel.classList.toggle('hidden', collapsed);
+      footerOpen.classList.toggle('hidden', collapsed);
+      footerCollapsed.classList.toggle('hidden', !collapsed);
+      footerCollapsed.classList.toggle('flex', collapsed);
+      document.querySelectorAll('.nav-text, .nav-meta-open').forEach(el => el.classList.toggle('hidden', collapsed));
+      document.querySelectorAll('.nav-meta-collapsed').forEach(el => el.classList.toggle('hidden', !collapsed));
+      document.querySelectorAll('.ledger-row').forEach(el => {
+        el.classList.toggle('px-3', !collapsed);
+        el.classList.toggle('px-2', collapsed);
+      });
+      toggleIcon.setAttribute('data-lucide', collapsed ? 'panel-left-open' : 'panel-left-close');
+      lucide.createIcons();
+    }
+
+    toggleBtn.addEventListener('click', () => { collapsed = !collapsed; applySidebar(); });
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        collapsed = !collapsed;
+        applySidebar();
+      }
+    });
+  </script>
+
+
+</body></html>

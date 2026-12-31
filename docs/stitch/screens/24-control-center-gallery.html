@@ -1,0 +1,934 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InstaVault Control Center — Gallery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&amp;family=Geist:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script data-stitch-original-src="d135f6ca651b9adf===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563eb',
+        'on-primary': '#ffffff',
+        'primary-hover': '#1d4ed8',
+        'secondary': '#2c313a',
+        'accent': '#3b82f6',
+        'neutral': '#161a1f',
+        'surface': '#161a1f',
+        'on-surface': '#f5f7fa',
+        'on-surface-variant': '#9ea7b5',
+        'surface-dim': '#1e2228',
+        'surface-container': '#23272d',
+        'surface-hover': '#2c313a',
+        'background': '#0c1014',
+        'text-primary': '#f5f7fa',
+        'text-secondary': '#9ea7b5',
+        'text-muted': '#9ea7b5',
+        'border': 'rgba(226, 232, 240, 0.12)',
+        'outline': 'rgba(226, 232, 240, 0.18)',
+        'border-subtle': 'rgba(226, 232, 240, 0.08)',
+        'error': '#f87171',
+        'success': '#34d399',
+        'warning': '#fbbf24',
+        'light-bg': '#ffffff',
+        'light-surface': '#ffffff',
+        'light-well': '#f3f5f8',
+        'light-hover': '#e8ecf2',
+        'light-border': '#e1e5ec',
+        'light-input': '#cfd6e1',
+        'light-text': '#0f141a',
+        'light-muted': '#596373',
+        'light-primary': '#1d4ed8',
+        'light-primary-hover': '#1e40af',
+        'light-success': '#047857',
+        'light-error': '#dc2626',
+        'light-warning': '#b45309',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'unit': '4px',
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+      },
+      fontFamily: {
+        'display': ['"Geist"', 'sans-serif'],
+        'headline': ['"Geist"', 'sans-serif'],
+        'title': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['28px', { lineHeight: '1.25', fontWeight: '600' }],
+        'headline-lg': ['20px', { lineHeight: '1.3', fontWeight: '600' }],
+        'headline-md': ['16px', { lineHeight: '1.3', fontWeight: '600' }],
+        'headline-sm': ['15.5px', { lineHeight: '1.3', fontWeight: '600' }],
+        'title-lg': ['14px', { lineHeight: '1.35', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '1.45', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '1.45', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '1.35', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '1.4', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'fast': '150ms',
+        'standard': '220ms',
+      },
+      transitionTimingFunction: {
+        'fast': 'ease-out',
+        'standard': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif; background-color: #0c1014; color: #f5f7fa; }
+    .font-mono { font-family: 'Geist Mono', monospace; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="h-screen w-full overflow-hidden bg-background text-text-primary flex antialiased selection:bg-primary/30 selection:text-text-primary">
+
+  <!-- ===================================================================== -->
+  <!-- PRECISION LEDGER RAIL (228px open / 72px collapsed)                   -->
+  <!-- ===================================================================== -->
+  <aside id="sidebar" class="w-[228px] shrink-0 h-full bg-surface border-r border-border flex flex-col justify-between transition-all duration-150">
+    <!-- Brand Header + Ledger Nav -->
+    <div>
+      <div id="sidebar-header" class="h-12 px-3 bg-surface-dim border-b border-border flex items-center justify-between gap-2">
+        <div id="brand-group" class="flex items-center gap-2 min-w-0">
+          <span class="w-6 h-6 rounded-sm bg-primary/15 border border-accent/40 flex items-center justify-center shrink-0">
+            <i data-lucide="bookmark-check" class="w-3.5 h-3.5 text-accent" stroke-width="1.75" aria-hidden="true"></i>
+          </span>
+          <span id="brand-label" class="text-headline-sm font-semibold tracking-tight text-text-primary truncate">InstaVault</span>
+        </div>
+        <button id="sidebar-toggle" type="button" title="Toggle sidebar (Ctrl+B)" aria-label="Toggle sidebar" class="w-7 h-7 rounded-sm hover:bg-surface-hover text-text-muted hover:text-text-primary inline-flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+          <i id="sidebar-toggle-icon" data-lucide="panel-left-close" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <!-- Full-Bleed Hairline Ledger Rows -->
+      <nav aria-label="Primary navigation" class="divide-y divide-border border-b border-border">
+        <a href="#overview" title="Overview (1)" class="ledger-row h-10 px-3 text-text-muted hover:bg-surface-hover/50 hover:text-text-primary flex items-center justify-between gap-2 text-body-md font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span class="nav-text truncate">Overview</span>
+          </span>
+          <span class="nav-meta-open font-mono text-mono-sm text-text-muted shrink-0">1</span>
+          <span class="nav-meta-collapsed hidden font-mono text-mono-sm text-text-muted shrink-0">1</span>
+        </a>
+
+        <a href="#live-activity" title="Live activity (2)" class="ledger-row h-10 px-3 text-text-muted hover:bg-surface-hover/50 hover:text-text-primary flex items-center justify-between gap-2 text-body-md font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <i data-lucide="activity" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span class="nav-text truncate">Live activity</span>
+          </span>
+          <span class="nav-meta-open font-mono text-mono-sm text-text-muted shrink-0">2</span>
+          <span class="nav-meta-collapsed hidden font-mono text-mono-sm text-text-muted shrink-0">2</span>
+        </a>
+
+        <a href="#saved" title="Saved — 4,820 (3)" class="ledger-row h-10 px-3 text-text-muted hover:bg-surface-hover/50 hover:text-text-primary flex items-center justify-between gap-2 text-body-md font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <i data-lucide="folder-check" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span class="nav-text truncate">Saved</span>
+          </span>
+          <span class="nav-meta-open font-mono text-mono-sm tabular-nums text-text-primary shrink-0">4,820</span>
+          <span class="nav-meta-collapsed hidden font-mono text-mono-sm tabular-nums text-text-primary shrink-0">4.8k</span>
+        </a>
+
+        <a href="#gallery" aria-current="page" title="Gallery — 38 profiles (4)" class="ledger-row relative h-10 px-3 bg-surface-hover text-text-primary flex items-center justify-between gap-2 text-body-md font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+          <span class="absolute left-0 top-0 bottom-0 w-1 bg-accent" aria-hidden="true"></span>
+          <span class="flex items-center gap-2.5 min-w-0">
+            <i data-lucide="grid-2x2" class="w-4 h-4 text-accent shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span class="nav-text truncate">Gallery</span>
+          </span>
+          <span class="nav-meta-open font-mono text-mono-sm tabular-nums text-text-primary shrink-0">38</span>
+          <span class="nav-meta-collapsed hidden font-mono text-mono-sm tabular-nums text-text-primary shrink-0">38</span>
+        </a>
+
+        <a href="#settings" title="Settings (5)" class="ledger-row h-10 px-3 text-text-muted hover:bg-surface-hover/50 hover:text-text-primary flex items-center justify-between gap-2 text-body-md font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <i data-lucide="settings" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span class="nav-text truncate">Settings</span>
+          </span>
+          <span class="nav-meta-open font-mono text-mono-sm text-text-muted shrink-0">5</span>
+          <span class="nav-meta-collapsed hidden font-mono text-mono-sm text-text-muted shrink-0">5</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Ledger Footer -->
+    <div id="sidebar-footer-open" class="border-t border-border bg-surface-dim font-mono text-mono-sm tabular-nums text-text-muted shrink-0">
+      <div class="px-3 py-1.5 flex items-center justify-between">
+        <span>v5.0.1</span>
+        <span>:19201</span>
+      </div>
+    </div>
+    <div id="sidebar-footer-collapsed" class="hidden border-t border-border bg-surface-dim py-1.5 flex-col items-center font-mono text-mono-sm tabular-nums text-text-muted shrink-0">
+      <span>v5.0.1</span>
+      <span>:19201</span>
+    </div>
+  </aside>
+
+  <!-- RIGHT WORKSPACE COLUMN -->
+  <div class="flex-1 min-w-0 h-full flex flex-col">
+    <!-- Topbar -->
+    <header class="h-12 px-4 bg-surface border-b border-border flex items-center justify-between gap-4 shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <button type="button" class="h-7 px-2.5 rounded-sm bg-surface-container hover:bg-surface-hover border border-outline inline-flex items-center gap-2 text-label-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+          <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+          <span>Online · Idle</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="px-2 text-mono-sm font-mono tabular-nums text-text-muted">20:42:18</span>
+        <button type="button" aria-label="Toggle theme" title="Toggle theme" class="w-8 h-8 rounded-sm bg-surface-container hover:bg-surface-hover border border-border text-text-muted hover:text-text-primary inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+          <i data-lucide="moon" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 min-h-0 overflow-hidden p-3 bg-background flex flex-col gap-3">
+
+      <!-- ================================================================= -->
+      <!-- TOP FILTER & VIEW CONTROL BAR (2-Row Sharp Flat Bar)              -->
+      <!-- ================================================================= -->
+      <section aria-label="Gallery filters and view controls" class="bg-surface border border-border rounded-sm shrink-0 divide-y divide-border">
+        <!-- Row A: Profile Picker, Search, Date Range, Clear Filters, Media Type -->
+        <div class="px-3.5 py-2 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2 min-w-0">
+            <h1 class="text-headline-sm font-semibold tracking-tight text-text-primary shrink-0">Gallery</h1>
+
+            <!-- Scalable 38+ Profile Picker Popover Trigger -->
+            <div class="relative shrink-0">
+              <button id="profile-picker-btn" type="button" aria-expanded="false" aria-haspopup="listbox" class="h-8 px-2.5 rounded-sm bg-surface-container hover:bg-surface-hover border border-outline inline-flex items-center gap-2 text-body-sm font-medium text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                <i data-lucide="users" class="w-3.5 h-3.5 text-accent shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+                <span id="active-profile-label" class="font-mono">@studio.noir</span>
+                <span id="active-profile-count" class="px-1.5 py-0.5 rounded-sm bg-surface border border-border text-[11px] font-mono tabular-nums text-text-muted">1,284</span>
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-text-muted shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+              </button>
+
+              <!-- Profile Picker Popover (38+ profiles with search) -->
+              <div id="profile-popover" class="hidden absolute left-0 top-9 z-30 w-72 bg-surface-dim border border-outline rounded-sm shadow-lg overflow-hidden">
+                <div class="p-2 border-b border-border bg-surface">
+                  <div class="relative">
+                    <i data-lucide="search" class="w-3.5 h-3.5 text-text-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" stroke-width="1.75" aria-hidden="true"></i>
+                    <input id="profile-search-input" type="search" placeholder="Filter 38 profiles…" aria-label="Filter 38 profiles" class="h-8 w-full pl-8 pr-2.5 rounded-sm bg-surface-container border border-outline text-body-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent focus-visible:ring-2 focus-visible:ring-accent">
+                  </div>
+                </div>
+                <div id="profile-options-list" role="listbox" aria-label="Saved profiles" class="max-h-60 overflow-y-auto divide-y divide-border">
+                  <button type="button" data-profile="all" data-count="4,820" class="profile-opt w-full px-3 py-2 flex items-center justify-between text-left text-body-sm hover:bg-surface-hover text-text-primary">
+                    <span class="font-medium">All profiles</span>
+                    <span class="font-mono text-mono-sm tabular-nums text-text-muted">4,820</span>
+                  </button>
+                  <button type="button" data-profile="@studio.noir" data-count="1,284" class="profile-opt w-full px-3 py-2 flex items-center justify-between text-left text-body-sm bg-surface-hover text-text-primary">
+                    <span class="font-mono font-medium">@studio.noir</span>
+                    <span class="font-mono text-mono-sm tabular-nums text-text-primary">1,284</span>
+                  </button>
+                  <button type="button" data-profile="@alexphoto" data-count="942" class="profile-opt w-full px-3 py-2 flex items-center justify-between text-left text-body-sm hover:bg-surface-hover text-text-muted hover:text-text-primary">
+                    <span class="font-mono">@alexphoto</span>
+                    <span class="font-mono text-mono-sm tabular-nums">942</span>
+                  </button>
+                  <button type="button" data-profile="@kuro.frames" data-count="618" class="profile-opt w-full px-3 py-2 flex items-center justify-between text-left text-body-sm hover:bg-surface-hover text-text-muted hover:text-text-primary">
+                    <span class="font-mono">@kuro.frames</span>
+                    <span class="font-mono text-mono-sm tabular-nums">618</span>
+                  </button>
+                  <button type="button" data-profile="@minimal.arch" data-count="412" class="profile-opt w-full px-3 py-2 flex items-center justify-between text-left text-body-sm hover:bg-surface-hover text-text-muted hover:text-text-primary">
+                    <span class="font-mono">@minimal.arch</span>
+                    <span class="font-mono text-mono-sm tabular-nums">412</span>
+                  </button>
+                  <button type="button" data-profile="@tokyo.streets" data-count="284" class="profile-opt w-full px-3 py-2 flex items-center justify-between text-left text-body-sm hover:bg-surface-hover text-text-muted hover:text-text-primary">
+                    <span class="font-mono">@tokyo.streets</span>
+                    <span class="font-mono text-mono-sm tabular-nums">284</span>
+                  </button>
+                  <button type="button" data-profile="@nordic.light" data-count="246" class="profile-opt w-full px-3 py-2 flex items-center justify-between text-left text-body-sm hover:bg-surface-hover text-text-muted hover:text-text-primary">
+                    <span class="font-mono">@nordic.light</span>
+                    <span class="font-mono text-mono-sm tabular-nums">246</span>
+                  </button>
+                  <button type="button" data-profile="@mono.film" data-count="198" class="profile-opt w-full px-3 py-2 flex items-center justify-between text-left text-body-sm hover:bg-surface-hover text-text-muted hover:text-text-primary">
+                    <span class="font-mono">@mono.film</span>
+                    <span class="font-mono text-mono-sm tabular-nums">198</span>
+                  </button>
+                </div>
+                <div class="px-3 py-1.5 bg-surface border-t border-border text-[11px] font-mono text-text-muted flex items-center justify-between">
+                  <span>38 indexed profiles</span>
+                  <span>Scroll for more</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Search Input (shortcode / filename / @user) -->
+            <div class="relative">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-text-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" stroke-width="1.75" aria-hidden="true"></i>
+              <input id="gallery-search" type="search" placeholder="Search shortcode, file, @user…" aria-label="Search gallery media" class="h-8 w-56 pl-8 pr-2.5 rounded-sm bg-surface-container border border-outline text-body-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent focus-visible:ring-2 focus-visible:ring-accent">
+            </div>
+
+            <!-- Date Range Filter -->
+            <div class="relative shrink-0">
+              <label for="date-filter" class="sr-only">Date range</label>
+              <select id="date-filter" class="h-8 px-2.5 rounded-sm bg-surface-container hover:bg-surface-hover border border-outline text-label-sm font-medium text-text-primary focus:outline-none focus:border-accent focus-visible:ring-2 focus-visible:ring-accent">
+                <option value="all">All dates</option>
+                <option value="24h">Last 24 hours</option>
+                <option value="7d">Last 7 days</option>
+                <option value="30d" selected>Last 30 days</option>
+              </select>
+            </div>
+
+            <!-- Active Filter Count + Clear -->
+            <div id="active-filters-badge" class="inline-flex items-center gap-1.5 shrink-0">
+              <span class="px-2 py-0.5 rounded-sm bg-primary/15 border border-accent/40 text-[11px] font-mono text-text-primary">2 filters</span>
+              <button id="clear-filters-btn" type="button" class="text-label-sm text-text-muted hover:text-text-primary underline underline-offset-2">Clear</button>
+            </div>
+          </div>
+
+          <!-- Media Type Filter Tabs -->
+          <div role="tablist" aria-label="Filter by media type" class="h-8 bg-surface-container border border-border rounded-sm p-0.5 inline-flex items-center gap-0.5 text-label-sm shrink-0">
+            <button type="button" role="tab" aria-selected="true" data-media-type="all" class="type-tab h-full px-2.5 rounded-sm bg-surface text-text-primary border border-border font-medium">All</button>
+            <button type="button" role="tab" aria-selected="false" data-media-type="photo" class="type-tab h-full px-2.5 rounded-sm text-text-muted hover:text-text-primary font-medium">Photos</button>
+            <button type="button" role="tab" aria-selected="false" data-media-type="video" class="type-tab h-full px-2.5 rounded-sm text-text-muted hover:text-text-primary font-medium">Videos</button>
+            <button type="button" role="tab" aria-selected="false" data-media-type="carousel" class="type-tab h-full px-2.5 rounded-sm text-text-muted hover:text-text-primary font-medium">Carousels</button>
+            <button type="button" role="tab" aria-selected="false" data-media-type="reel" class="type-tab h-full px-2.5 rounded-sm text-text-muted hover:text-text-primary font-medium">Reels</button>
+          </div>
+        </div>
+
+        <!-- Row B: Results Meta, Batch Selection Actions, Sort, View Mode & Density -->
+        <div class="px-3.5 py-1.5 bg-surface-dim flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <span id="results-meta" class="font-mono text-mono-sm tabular-nums text-text-muted shrink-0">Showing 8 of 1,284 saved</span>
+            <span class="w-px h-3.5 bg-border shrink-0" aria-hidden="true"></span>
+
+            <!-- Batch Selection Contextual Bar -->
+            <div id="batch-bar" class="flex items-center gap-1.5 shrink-0">
+              <span id="batch-count" class="px-1.5 py-0.5 rounded-sm bg-surface-container border border-border text-[11px] font-mono tabular-nums text-text-primary">2 selected</span>
+              <button type="button" class="h-7 px-2 rounded-sm bg-surface-container hover:bg-surface-hover border border-outline text-label-sm text-text-primary inline-flex items-center gap-1">
+                <i data-lucide="copy" class="w-3 h-3 text-text-muted" stroke-width="1.75" aria-hidden="true"></i>Copy paths
+              </button>
+              <button type="button" class="h-7 px-2 rounded-sm bg-surface-container hover:bg-surface-hover border border-outline text-label-sm text-text-primary inline-flex items-center gap-1">
+                <i data-lucide="download" class="w-3 h-3 text-text-muted" stroke-width="1.75" aria-hidden="true"></i>Export
+              </button>
+              <button type="button" class="h-7 px-2 rounded-sm bg-surface-container hover:bg-surface-hover border border-outline text-label-sm text-error inline-flex items-center gap-1">
+                <i data-lucide="trash-2" class="w-3 h-3" stroke-width="1.75" aria-hidden="true"></i>Remove
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <!-- Sort Menu -->
+            <label for="sort-select" class="sr-only">Sort media</label>
+            <select id="sort-select" class="h-7 px-2 rounded-sm bg-surface-container hover:bg-surface-hover border border-outline text-label-sm text-text-primary focus:outline-none focus:border-accent focus-visible:ring-2 focus-visible:ring-accent">
+              <option value="newest">Sort: Newest saved</option>
+              <option value="oldest">Sort: Oldest saved</option>
+              <option value="largest">Sort: Largest size</option>
+              <option value="smallest">Sort: Smallest size</option>
+            </select>
+
+            <!-- View Mode Toggle (Square 1:1 vs Masonry) -->
+            <div role="group" aria-label="View mode" class="h-7 bg-surface-container border border-border rounded-sm p-0.5 inline-flex items-center gap-0.5 text-label-sm">
+              <button type="button" data-view="square" aria-pressed="true" class="view-btn h-full px-2 rounded-sm bg-surface text-text-primary border border-border font-medium inline-flex items-center gap-1">
+                <i data-lucide="grid-2x2" class="w-3 h-3" stroke-width="1.75" aria-hidden="true"></i>Square
+              </button>
+              <button type="button" data-view="masonry" aria-pressed="false" class="view-btn h-full px-2 rounded-sm text-text-muted hover:text-text-primary font-medium inline-flex items-center gap-1">
+                <i data-lucide="columns-3" class="w-3 h-3" stroke-width="1.75" aria-hidden="true"></i>Masonry
+              </button>
+            </div>
+
+            <!-- Card Density Toggle (S / M / L) -->
+            <div role="group" aria-label="Card density" class="h-7 bg-surface-container border border-border rounded-sm p-0.5 inline-flex items-center gap-0.5 text-mono-sm font-mono">
+              <button type="button" data-density="s" aria-pressed="false" class="density-btn h-full px-2 rounded-sm text-text-muted hover:text-text-primary">S</button>
+              <button type="button" data-density="m" aria-pressed="true" class="density-btn h-full px-2 rounded-sm bg-surface text-text-primary border border-border font-medium">M</button>
+              <button type="button" data-density="l" aria-pressed="false" class="density-btn h-full px-2 rounded-sm text-text-muted hover:text-text-primary">L</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- CONTACT SHEET GRID (col-span-8) + INSPECTOR RAIL (col-span-4)     -->
+      <!-- ================================================================= -->
+      <div class="flex-1 min-h-0 grid grid-cols-12 gap-3">
+
+        <!-- Contact Sheet (col-span-8) -->
+        <section aria-label="Media contact sheet" class="col-span-8 bg-surface border border-border rounded-sm flex flex-col min-h-0 overflow-hidden">
+          <div class="flex-1 min-h-0 overflow-y-auto p-3">
+            <div id="gallery-grid" class="grid grid-cols-4 gap-3">
+
+              <!-- Card 1: Selected Carousel (1/4) + Batch Checked -->
+              <div data-type="carousel" data-handle="@studio.noir" data-code="DC9xK2p" data-size="2.4 MB" data-res="1080×1350" data-time="2026-12-30 20:41:52" data-img="../../images/grid_brutalist_arch.jpg" data-slides="4" class="media-card group relative bg-surface-container border-2 border-accent rounded-sm overflow-hidden flex flex-col cursor-pointer">
+                <div class="card-thumb relative aspect-square w-full overflow-hidden bg-background">
+                  <img src="../assets/asset-48883a3ef281.jpg" alt="Brutalist architecture" class="w-full h-full object-cover" data-stitch-original-src="342e7dd3321c69ce===../../images/grid_brutalist_arch.jpg">
+                  <span class="absolute top-2 left-2 px-1.5 py-0.5 rounded-sm bg-background/90 border border-border text-[10px] font-mono text-text-primary inline-flex items-center gap-1">
+                    <i data-lucide="layers" class="w-2.5 h-2.5" stroke-width="2" aria-hidden="true"></i>1/4
+                  </span>
+                  <input type="checkbox" checked aria-label="Select DC9xK2p_01" class="batch-cb absolute top-2 right-2 w-4 h-4 rounded-sm accent-primary cursor-pointer">
+                </div>
+                <div class="p-2 flex items-center justify-between text-mono-sm font-mono tabular-nums">
+                  <span class="text-text-primary truncate">DC9xK2p_01</span>
+                  <span class="text-text-muted">2.4 MB</span>
+                </div>
+              </div>
+
+              <!-- Card 2: Carousel (2/4) + Batch Checked -->
+              <div data-type="carousel" data-handle="@studio.noir" data-code="DC9xK2p" data-size="1.9 MB" data-res="1080×1350" data-time="2026-12-30 20:41:49" data-img="../../images/grid_tokyo_rain.jpg" data-slides="4" class="media-card group relative bg-surface-container border border-border hover:border-outline rounded-sm overflow-hidden flex flex-col cursor-pointer">
+                <div class="card-thumb relative aspect-square w-full overflow-hidden bg-background">
+                  <img src="../assets/asset-21ae3425e7cf.jpg" alt="Tokyo rain" class="w-full h-full object-cover" data-stitch-original-src="a6b8306468f7a843===../../images/grid_tokyo_rain.jpg">
+                  <span class="absolute top-2 left-2 px-1.5 py-0.5 rounded-sm bg-background/90 border border-border text-[10px] font-mono text-text-primary inline-flex items-center gap-1">
+                    <i data-lucide="layers" class="w-2.5 h-2.5" stroke-width="2" aria-hidden="true"></i>2/4
+                  </span>
+                  <input type="checkbox" checked aria-label="Select DC9xK2p_02" class="batch-cb absolute top-2 right-2 w-4 h-4 rounded-sm accent-primary cursor-pointer">
+                </div>
+                <div class="p-2 flex items-center justify-between text-mono-sm font-mono tabular-nums">
+                  <span class="text-text-primary truncate">DC9xK2p_02</span>
+                  <span class="text-text-muted">1.9 MB</span>
+                </div>
+              </div>
+
+              <!-- Card 3: Reel with Play + Duration Badge -->
+              <div data-type="reel" data-handle="@kuro.frames" data-code="DA4mN9r" data-size="22.8 MB" data-res="1080×1920" data-time="2026-12-30 20:40:18" data-img="../../images/reel_night_subway.jpg" data-slides="1" class="media-card group relative bg-surface-container border border-border hover:border-outline rounded-sm overflow-hidden flex flex-col cursor-pointer">
+                <div class="card-thumb relative aspect-square w-full overflow-hidden bg-background">
+                  <img src="../assets/asset-8e12ef746a37.jpg" alt="Night subway reel" class="w-full h-full object-cover" data-stitch-original-src="0ba77863bd3eb62a===../../images/reel_night_subway.jpg">
+                  <span class="absolute top-2 left-2 px-1.5 py-0.5 rounded-sm bg-background/90 border border-accent/50 text-text-primary text-[10px] font-mono inline-flex items-center gap-1">
+                    <i data-lucide="play" class="w-2.5 h-2.5 text-accent fill-current" aria-hidden="true"></i>REEL · 0:28
+                  </span>
+                  <input type="checkbox" aria-label="Select DA4mN9r" class="batch-cb opacity-0 group-hover:opacity-100 checked:opacity-100 absolute top-2 right-2 w-4 h-4 rounded-sm accent-primary cursor-pointer">
+                </div>
+                <div class="p-2 flex items-center justify-between text-mono-sm font-mono tabular-nums">
+                  <span class="text-text-primary truncate">DA4mN9r</span>
+                  <span class="text-text-muted">22.8 MB</span>
+                </div>
+              </div>
+
+              <!-- Card 4: Photo -->
+              <div data-type="photo" data-handle="@alexphoto" data-code="DB8vL1q" data-size="3.1 MB" data-res="1440×1800" data-time="2026-12-30 19:54:10" data-img="../../images/feed_desert_dunes.jpg" data-slides="1" class="media-card group relative bg-surface-container border border-border hover:border-outline rounded-sm overflow-hidden flex flex-col cursor-pointer">
+                <div class="card-thumb relative aspect-square w-full overflow-hidden bg-background">
+                  <img src="../assets/asset-0baffd2ae647.jpg" alt="Desert dunes" class="w-full h-full object-cover" data-stitch-original-src="1b6376fd41367fdd===../../images/feed_desert_dunes.jpg">
+                  <input type="checkbox" aria-label="Select DB8vL1q" class="batch-cb opacity-0 group-hover:opacity-100 checked:opacity-100 absolute top-2 right-2 w-4 h-4 rounded-sm accent-primary cursor-pointer">
+                </div>
+                <div class="p-2 flex items-center justify-between text-mono-sm font-mono tabular-nums">
+                  <span class="text-text-primary truncate">DB8vL1q</span>
+                  <span class="text-text-muted">3.1 MB</span>
+                </div>
+              </div>
+
+              <!-- Card 5: Photo -->
+              <div data-type="photo" data-handle="@minimal.arch" data-code="CZ2kP4x" data-size="1.6 MB" data-res="1080×1080" data-time="2026-12-30 19:12:04" data-img="../../images/grid_coastal_cliff.jpg" data-slides="1" class="media-card group relative bg-surface-container border border-border hover:border-outline rounded-sm overflow-hidden flex flex-col cursor-pointer">
+                <div class="card-thumb relative aspect-square w-full overflow-hidden bg-background">
+                  <img src="../assets/asset-0f598ae8cb69.jpg" alt="Coastal cliff" class="w-full h-full object-cover" data-stitch-original-src="bc4e40e42c96bd53===../../images/grid_coastal_cliff.jpg">
+                  <input type="checkbox" aria-label="Select CZ2kP4x" class="batch-cb opacity-0 group-hover:opacity-100 checked:opacity-100 absolute top-2 right-2 w-4 h-4 rounded-sm accent-primary cursor-pointer">
+                </div>
+                <div class="p-2 flex items-center justify-between text-mono-sm font-mono tabular-nums">
+                  <span class="text-text-primary truncate">CZ2kP4x</span>
+                  <span class="text-text-muted">1.6 MB</span>
+                </div>
+              </div>
+
+              <!-- Card 6: Photo -->
+              <div data-type="photo" data-handle="@alexphoto" data-code="CY5nM3k" data-size="2.0 MB" data-res="1080×1350" data-time="2026-12-29 22:08:33" data-img="../../images/grid_camera_flatlay.jpg" data-slides="1" class="media-card group relative bg-surface-container border border-border hover:border-outline rounded-sm overflow-hidden flex flex-col cursor-pointer">
+                <div class="card-thumb relative aspect-square w-full overflow-hidden bg-background">
+                  <img src="../assets/asset-69b0b30eebfd.jpg" alt="Camera flatlay" class="w-full h-full object-cover" data-stitch-original-src="d04581a62d653a3d===../../images/grid_camera_flatlay.jpg">
+                  <input type="checkbox" aria-label="Select CY5nM3k" class="batch-cb opacity-0 group-hover:opacity-100 checked:opacity-100 absolute top-2 right-2 w-4 h-4 rounded-sm accent-primary cursor-pointer">
+                </div>
+                <div class="p-2 flex items-center justify-between text-mono-sm font-mono tabular-nums">
+                  <span class="text-text-primary truncate">CY5nM3k</span>
+                  <span class="text-text-muted">2.0 MB</span>
+                </div>
+              </div>
+
+              <!-- Card 7: Photo -->
+              <div data-type="photo" data-handle="@studio.noir" data-code="CX9pR2v" data-size="1.7 MB" data-res="1080×1350" data-time="2026-12-29 18:30:11" data-img="../../images/grid_espresso_studio.jpg" data-slides="1" class="media-card group relative bg-surface-container border border-border hover:border-outline rounded-sm overflow-hidden flex flex-col cursor-pointer">
+                <div class="card-thumb relative aspect-square w-full overflow-hidden bg-background">
+                  <img src="../assets/asset-8791555ea02a.jpg" alt="Espresso studio" class="w-full h-full object-cover" data-stitch-original-src="7c2d7d4a0c062946===../../images/grid_espresso_studio.jpg">
+                  <input type="checkbox" aria-label="Select CX9pR2v" class="batch-cb opacity-0 group-hover:opacity-100 checked:opacity-100 absolute top-2 right-2 w-4 h-4 rounded-sm accent-primary cursor-pointer">
+                </div>
+                <div class="p-2 flex items-center justify-between text-mono-sm font-mono tabular-nums">
+                  <span class="text-text-primary truncate">CX9pR2v</span>
+                  <span class="text-text-muted">1.7 MB</span>
+                </div>
+              </div>
+
+              <!-- Card 8: Video with Play + Duration Badge -->
+              <div data-type="video" data-handle="@minimal.arch" data-code="CW1qL8m" data-size="18.5 MB" data-res="1080×1920" data-time="2026-12-29 14:15:02" data-img="../../images/reel_bright_snow_arch.jpg" data-slides="1" class="media-card group relative bg-surface-container border border-border hover:border-outline rounded-sm overflow-hidden flex flex-col cursor-pointer">
+                <div class="card-thumb relative aspect-square w-full overflow-hidden bg-background">
+                  <img src="../assets/asset-bc48307d13aa.jpg" alt="Snow arch video" class="w-full h-full object-cover" data-stitch-original-src="c718e1c43f2d71c1===../../images/reel_bright_snow_arch.jpg">
+                  <span class="absolute top-2 left-2 px-1.5 py-0.5 rounded-sm bg-background/90 border border-border text-[10px] font-mono text-text-primary inline-flex items-center gap-1">
+                    <i data-lucide="play" class="w-2.5 h-2.5 text-accent fill-current" aria-hidden="true"></i>VIDEO · 0:14
+                  </span>
+                  <input type="checkbox" aria-label="Select CW1qL8m" class="batch-cb opacity-0 group-hover:opacity-100 checked:opacity-100 absolute top-2 right-2 w-4 h-4 rounded-sm accent-primary cursor-pointer">
+                </div>
+                <div class="p-2 flex items-center justify-between text-mono-sm font-mono tabular-nums">
+                  <span class="text-text-primary truncate">CW1qL8m</span>
+                  <span class="text-text-muted">18.5 MB</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Load More Footer -->
+          <div class="px-3.5 py-2 border-t border-border bg-surface-dim flex items-center justify-between text-body-sm text-text-muted shrink-0">
+            <span class="font-mono tabular-nums">Loaded 8 of 1,284 saved items</span>
+            <button type="button" class="h-7 px-3 rounded-sm bg-surface-container hover:bg-surface-hover border border-outline text-label-sm font-medium text-text-primary inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+              <i data-lucide="plus" class="w-3.5 h-3.5 text-text-muted" stroke-width="1.75" aria-hidden="true"></i>Load more (24)
+            </button>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- INSPECTOR & FULL-SIZE PREVIEW RAIL (col-span-4)                 -->
+        <!-- =============================================================== -->
+        <aside aria-label="Selected media inspector" class="col-span-4 bg-surface border border-border rounded-sm flex flex-col justify-between min-h-0 overflow-hidden">
+          <div class="flex flex-col min-h-0 overflow-y-auto">
+            <!-- Inspector Header + Zen Toggle -->
+            <div class="px-3.5 py-2 border-b border-border flex items-center justify-between shrink-0">
+              <h2 class="text-headline-sm font-semibold tracking-tight text-text-primary">Inspector</h2>
+              <button id="zen-open-btn" type="button" title="Zen full-bleed preview" class="h-7 px-2 rounded-sm bg-surface-container hover:bg-surface-hover border border-outline text-label-sm font-medium text-text-primary inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                <i data-lucide="maximize-2" class="w-3 h-3 text-text-muted" stroke-width="1.75" aria-hidden="true"></i>Zen
+              </button>
+            </div>
+
+            <div class="p-3.5 flex flex-col gap-3">
+              <!-- Preview Stage + Carousel Slide Stepping -->
+              <div class="relative bg-background border border-border rounded-sm overflow-hidden">
+                <img id="inspector-img" src="../assets/asset-48883a3ef281.jpg" alt="Selected preview" class="w-full h-44 object-cover block" data-stitch-original-src="342e7dd3321c69ce===../../images/grid_brutalist_arch.jpg">
+                <div id="carousel-stepper" class="px-2.5 py-1.5 bg-surface-dim border-t border-border flex items-center justify-between">
+                  <button id="slide-prev" type="button" aria-label="Previous slide" class="h-6 w-6 rounded-sm bg-surface-container hover:bg-surface-hover border border-outline inline-flex items-center justify-center text-text-primary">
+                    <i data-lucide="chevron-left" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>
+                  </button>
+                  <span id="slide-counter" class="font-mono text-mono-sm tabular-nums text-text-primary">Slide 1 / 4</span>
+                  <button id="slide-next" type="button" aria-label="Next slide" class="h-6 w-6 rounded-sm bg-surface-container hover:bg-surface-hover border border-outline inline-flex items-center justify-center text-text-primary">
+                    <i data-lucide="chevron-right" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Profile & Saved Timestamp -->
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrCgp51DXrw6BL5LdttztVXDQ5zoEtl737T1P5GojQZokWVtwVMDmRyqKcRibtsdezHjozSEnO7vGZ55uafY7eoOVHHfgy0badpUVile5l4qvnfOGxDE89UnINC9fAPbXDfp0SlCnE7-YkAoeQ2-q_twoZGc6qQy33iIwXqpyjK9azYZJECbsF34K4Fu43-ZrQZg3GwmLCRsqzgerlXPItgfjP7OnidITsuyQpAuzhk1B0Hob7CwxLHWh4xz" alt="@studio.noir" class="w-7 h-7 rounded-sm object-cover border border-outline shrink-0" data-stitch-original-src="d2f6788274b2be0b===../../images/avatar_studionoir.jpg">
+                  <div class="min-w-0">
+                    <p id="inspector-handle" class="text-body-md font-semibold text-text-primary truncate">@studio.noir</p>
+                    <p id="inspector-time" class="text-body-sm text-text-muted font-mono tabular-nums">2026-12-30 20:41:52</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Metadata Ledger -->
+              <div class="bg-surface-container border border-border rounded-sm p-2.5 flex flex-col gap-1.5 text-mono-sm font-mono">
+                <div class="flex justify-between"><span class="text-text-muted">Shortcode</span><span id="inspector-code" class="text-text-primary">DC9xK2p</span></div>
+                <div class="flex justify-between"><span class="text-text-muted">Resolution</span><span id="inspector-res" class="text-text-primary tabular-nums">1080×1350</span></div>
+                <div class="flex justify-between"><span class="text-text-muted">File size</span><span id="inspector-size" class="text-text-primary tabular-nums">2.4 MB</span></div>
+                <div class="pt-1.5 border-t border-border">
+                  <span class="text-text-muted block text-[11px]">Local path</span>
+                  <span id="inspector-path" class="text-text-primary break-all text-[11px]">~/InstaVault/studio.noir/studio.noir_2026-12-30_DC9xK2p_01.jpg</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Inspector Action Footer (Save copy, Reveal, Copy path, Copy URL, Open tab) -->
+          <div class="p-3 border-t border-border bg-surface-dim flex flex-col gap-2 shrink-0">
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" class="h-8 px-2.5 rounded-sm bg-primary hover:bg-primary-hover text-on-primary text-label-sm font-medium inline-flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                <i data-lucide="save" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>Save copy
+              </button>
+              <button type="button" class="h-8 px-2.5 rounded-sm bg-surface-container hover:bg-surface-hover border border-outline text-label-sm font-medium text-text-primary inline-flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                <i data-lucide="folder-open" class="w-3.5 h-3.5 text-text-muted" stroke-width="1.75" aria-hidden="true"></i>Reveal
+              </button>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" class="h-7 px-2 rounded-sm bg-surface-container hover:bg-surface-hover border border-outline text-label-sm text-text-primary inline-flex items-center justify-center gap-1">
+                <i data-lucide="copy" class="w-3 h-3 text-text-muted" stroke-width="1.75" aria-hidden="true"></i>Path
+              </button>
+              <button type="button" class="h-7 px-2 rounded-sm bg-surface-container hover:bg-surface-hover border border-outline text-label-sm text-text-primary inline-flex items-center justify-center gap-1">
+                <i data-lucide="link" class="w-3 h-3 text-text-muted" stroke-width="1.75" aria-hidden="true"></i>URL
+              </button>
+              <button type="button" class="h-7 px-2 rounded-sm bg-surface-container hover:bg-surface-hover border border-outline text-label-sm text-text-primary inline-flex items-center justify-center gap-1">
+                <i data-lucide="external-link" class="w-3 h-3 text-text-muted" stroke-width="1.75" aria-hidden="true"></i>Open
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Zen Full-Bleed Preview Overlay (hidden by default) -->
+      <div id="zen-overlay" class="hidden fixed inset-0 z-50 bg-background/95 flex flex-col">
+        <div class="h-12 px-4 border-b border-border bg-surface flex items-center justify-between">
+          <span id="zen-title" class="font-mono text-body-md text-text-primary">@studio.noir · DC9xK2p · 1080×1350</span>
+          <button id="zen-close-btn" type="button" class="h-8 px-3 rounded-sm bg-surface-container hover:bg-surface-hover border border-outline text-label-sm font-medium text-text-primary inline-flex items-center gap-1.5">
+            <i data-lucide="x" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>Close (Esc)
+          </button>
+        </div>
+        <div class="flex-1 min-h-0 p-6 flex items-center justify-center">
+          <img id="zen-img" src="../assets/asset-48883a3ef281.jpg" alt="Zen full-bleed preview" class="max-h-full max-w-full object-contain border border-border rounded-sm" data-stitch-original-src="342e7dd3321c69ce===../../images/grid_brutalist_arch.jpg">
+        </div>
+      </div>
+    </main>
+
+    <!-- BOTTOM STATUS BAR -->
+    <footer class="h-7 px-3.5 bg-surface-dim border-t border-border flex items-center justify-between gap-4 text-body-sm text-text-muted shrink-0">
+      <span class="font-mono truncate">Gallery ready</span>
+      <span class="font-mono shrink-0">1–5: Views · Ctrl+B: Sidebar</span>
+    </footer>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    // Sidebar collapse toggle (228px <-> 72px) + Ctrl+B
+    const sidebar = document.getElementById('sidebar');
+    const toggleBtn = document.getElementById('sidebar-toggle');
+    const headerEl = document.getElementById('sidebar-header');
+    const brandGroup = document.getElementById('brand-group');
+    const footerOpen = document.getElementById('sidebar-footer-open');
+    const footerCollapsed = document.getElementById('sidebar-footer-collapsed');
+    let collapsed = false;
+
+    function toggleSidebar() {
+      collapsed = !collapsed;
+      sidebar.classList.toggle('w-[228px]', !collapsed);
+      sidebar.classList.toggle('w-[72px]', collapsed);
+      headerEl.classList.toggle('justify-between', !collapsed);
+      headerEl.classList.toggle('justify-center', collapsed);
+      brandGroup.classList.toggle('hidden', collapsed);
+      footerOpen.classList.toggle('hidden', collapsed);
+      footerCollapsed.classList.toggle('hidden', !collapsed);
+      footerCollapsed.classList.toggle('flex', collapsed);
+
+      document.querySelectorAll('.nav-text').forEach((el) => el.classList.toggle('hidden', collapsed));
+      document.querySelectorAll('.nav-meta-open').forEach((el) => el.classList.toggle('hidden', collapsed));
+      document.querySelectorAll('.nav-meta-collapsed').forEach((el) => el.classList.toggle('hidden', !collapsed));
+      document.querySelectorAll('.ledger-row').forEach((el) => {
+        el.classList.toggle('px-3', !collapsed);
+        el.classList.toggle('px-2', collapsed);
+      });
+    }
+
+    if (toggleBtn) toggleBtn.addEventListener('click', toggleSidebar);
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        toggleSidebar();
+      }
+      if (e.key === 'Escape') {
+        closeZen();
+        closeProfilePopover();
+      }
+    });
+
+    // Profile Picker Popover (38+ scalable profile search)
+    const profileBtn = document.getElementById('profile-picker-btn');
+    const profilePopover = document.getElementById('profile-popover');
+    const profileSearch = document.getElementById('profile-search-input');
+    const activeProfileLabel = document.getElementById('active-profile-label');
+    const activeProfileCount = document.getElementById('active-profile-count');
+    const profileOpts = document.querySelectorAll('.profile-opt');
+
+    function closeProfilePopover() {
+      if (!profilePopover) return;
+      profilePopover.classList.add('hidden');
+      if (profileBtn) profileBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    if (profileBtn && profilePopover) {
+      profileBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = !profilePopover.classList.contains('hidden');
+        profilePopover.classList.toggle('hidden', isOpen);
+        profileBtn.setAttribute('aria-expanded', String(!isOpen));
+        if (!isOpen && profileSearch) profileSearch.focus();
+      });
+      document.addEventListener('click', (e) => {
+        if (!profilePopover.contains(e.target) && !profileBtn.contains(e.target)) {
+          closeProfilePopover();
+        }
+      });
+    }
+
+    if (profileSearch) {
+      profileSearch.addEventListener('input', () => {
+        const q = profileSearch.value.trim().toLowerCase();
+        profileOpts.forEach((opt) => {
+          const name = opt.dataset.profile.toLowerCase();
+          opt.classList.toggle('hidden', q && !name.includes(q) && name !== 'all');
+        });
+      });
+    }
+
+    let selectedProfile = '@studio.noir';
+    let selectedProfileTotal = '1,284';
+    let selectedType = 'all';
+
+    profileOpts.forEach((opt) => {
+      opt.addEventListener('click', () => {
+        selectedProfile = opt.dataset.profile;
+        selectedProfileTotal = opt.dataset.count;
+        activeProfileLabel.textContent = selectedProfile === 'all' ? 'All profiles' : selectedProfile;
+        activeProfileCount.textContent = selectedProfileTotal;
+        profileOpts.forEach((o) => {
+          const active = o === opt;
+          o.classList.toggle('bg-surface-hover', active);
+          o.classList.toggle('text-text-primary', active);
+          o.classList.toggle('text-text-muted', !active);
+        });
+        closeProfilePopover();
+        applyFilters();
+      });
+    });
+
+    // Media Type Tabs, Search, Date Filter & Clear
+    const typeTabs = document.querySelectorAll('.type-tab');
+    const gallerySearch = document.getElementById('gallery-search');
+    const dateFilter = document.getElementById('date-filter');
+    const activeFiltersBadge = document.getElementById('active-filters-badge');
+    const clearFiltersBtn = document.getElementById('clear-filters-btn');
+    const resultsMeta = document.getElementById('results-meta');
+    const cards = Array.from(document.querySelectorAll('.media-card'));
+
+    function applyFilters() {
+      const q = (gallerySearch ? gallerySearch.value : '').trim().toLowerCase();
+      const dateVal = dateFilter ? dateFilter.value : 'all';
+      let visibleCount = 0;
+
+      cards.forEach((card) => {
+        const matchType = selectedType === 'all' || card.dataset.type === selectedType;
+        const matchProfile = selectedProfile === 'all' || card.dataset.handle === selectedProfile;
+        const matchSearch = !q ||
+          card.dataset.code.toLowerCase().includes(q) ||
+          card.dataset.handle.toLowerCase().includes(q);
+        const show = matchType && matchProfile && matchSearch;
+        card.classList.toggle('hidden', !show);
+        if (show) visibleCount += 1;
+      });
+
+      if (resultsMeta) {
+        resultsMeta.textContent = `Showing ${visibleCount} of ${selectedProfileTotal} saved`;
+      }
+
+      let filterCount = 0;
+      if (selectedProfile !== 'all') filterCount += 1;
+      if (selectedType !== 'all') filterCount += 1;
+      if (q) filterCount += 1;
+      if (dateVal !== 'all') filterCount += 1;
+
+      if (activeFiltersBadge) {
+        activeFiltersBadge.classList.toggle('hidden', filterCount === 0);
+        const pill = activeFiltersBadge.querySelector('span');
+        if (pill) pill.textContent = `${filterCount} ${filterCount === 1 ? 'filter' : 'filters'}`;
+      }
+    }
+
+    typeTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        selectedType = tab.dataset.mediaType;
+        typeTabs.forEach((t) => {
+          const active = t === tab;
+          t.setAttribute('aria-selected', String(active));
+          t.classList.toggle('bg-surface', active);
+          t.classList.toggle('text-text-primary', active);
+          t.classList.toggle('border', active);
+          t.classList.toggle('border-border', active);
+          t.classList.toggle('text-text-muted', !active);
+        });
+        applyFilters();
+      });
+    });
+
+    if (gallerySearch) gallerySearch.addEventListener('input', applyFilters);
+    if (dateFilter) dateFilter.addEventListener('change', applyFilters);
+
+    if (clearFiltersBtn) {
+      clearFiltersBtn.addEventListener('click', () => {
+        selectedProfile = 'all';
+        selectedProfileTotal = '4,820';
+        selectedType = 'all';
+        if (activeProfileLabel) activeProfileLabel.textContent = 'All profiles';
+        if (activeProfileCount) activeProfileCount.textContent = '4,820';
+        if (gallerySearch) gallerySearch.value = '';
+        if (dateFilter) dateFilter.value = 'all';
+        typeTabs.forEach((t, i) => {
+          const active = i === 0;
+          t.setAttribute('aria-selected', String(active));
+          t.classList.toggle('bg-surface', active);
+          t.classList.toggle('text-text-primary', active);
+          t.classList.toggle('border', active);
+          t.classList.toggle('border-border', active);
+          t.classList.toggle('text-text-muted', !active);
+        });
+        applyFilters();
+      });
+    }
+
+    // View Mode (Square vs Masonry) & Density (S / M / L)
+    const galleryGrid = document.getElementById('gallery-grid');
+    const viewBtns = document.querySelectorAll('.view-btn');
+    const densityBtns = document.querySelectorAll('.density-btn');
+    let currentView = 'square';
+    let currentDensity = 'm';
+
+    function updateGridLayout() {
+      if (!galleryGrid) return;
+      const colsMap = { s: 'grid-cols-5', m: 'grid-cols-4', l: 'grid-cols-3' };
+      galleryGrid.classList.remove('grid-cols-3', 'grid-cols-4', 'grid-cols-5');
+      galleryGrid.classList.add(colsMap[currentDensity]);
+
+      cards.forEach((card, idx) => {
+        const thumb = card.querySelector('.card-thumb');
+        if (!thumb) return;
+        thumb.classList.remove('aspect-square', 'aspect-[4/5]', 'aspect-[9/16]');
+        if (currentView === 'square') {
+          thumb.classList.add('aspect-square');
+        } else {
+          const res = card.dataset.res || '';
+          if (res.includes('1920')) thumb.classList.add('aspect-[9/16]');
+          else if (idx % 2 === 0) thumb.classList.add('aspect-[4/5]');
+          else thumb.classList.add('aspect-square');
+        }
+      });
+    }
+
+    viewBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentView = btn.dataset.view;
+        viewBtns.forEach((b) => {
+          const active = b === btn;
+          b.setAttribute('aria-pressed', String(active));
+          b.classList.toggle('bg-surface', active);
+          b.classList.toggle('text-text-primary', active);
+          b.classList.toggle('border', active);
+          b.classList.toggle('border-border', active);
+          b.classList.toggle('text-text-muted', !active);
+        });
+        updateGridLayout();
+      });
+    });
+
+    densityBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentDensity = btn.dataset.density;
+        densityBtns.forEach((b) => {
+          const active = b === btn;
+          b.setAttribute('aria-pressed', String(active));
+          b.classList.toggle('bg-surface', active);
+          b.classList.toggle('text-text-primary', active);
+          b.classList.toggle('border', active);
+          b.classList.toggle('border-border', active);
+          b.classList.toggle('text-text-muted', !active);
+        });
+        updateGridLayout();
+      });
+    });
+
+    // Batch Selection Counter
+    const batchBar = document.getElementById('batch-bar');
+    const batchCountEl = document.getElementById('batch-count');
+    const checkboxes = document.querySelectorAll('.batch-cb');
+
+    function updateBatchCount() {
+      const checked = document.querySelectorAll('.batch-cb:checked').length;
+      if (batchCountEl) batchCountEl.textContent = `${checked} selected`;
+      if (batchBar) batchBar.classList.toggle('opacity-40', checked === 0);
+    }
+
+    checkboxes.forEach((cb) => {
+      cb.addEventListener('click', (e) => e.stopPropagation());
+      cb.addEventListener('change', updateBatchCount);
+    });
+
+    // Inspector Selection, Carousel Slide Stepping & Zen Full-Bleed Overlay
+    const inspectorImg = document.getElementById('inspector-img');
+    const inspectorHandle = document.getElementById('inspector-handle');
+    const inspectorTime = document.getElementById('inspector-time');
+    const inspectorCode = document.getElementById('inspector-code');
+    const inspectorRes = document.getElementById('inspector-res');
+    const inspectorSize = document.getElementById('inspector-size');
+    const inspectorPath = document.getElementById('inspector-path');
+    const carouselStepper = document.getElementById('carousel-stepper');
+    const slideCounter = document.getElementById('slide-counter');
+    const slidePrev = document.getElementById('slide-prev');
+    const slideNext = document.getElementById('slide-next');
+    const zenOverlay = document.getElementById('zen-overlay');
+    const zenOpenBtn = document.getElementById('zen-open-btn');
+    const zenCloseBtn = document.getElementById('zen-close-btn');
+    const zenImg = document.getElementById('zen-img');
+    const zenTitle = document.getElementById('zen-title');
+
+    let currentSlide = 1;
+    let totalSlides = 4;
+
+    cards.forEach((card) => {
+      card.addEventListener('click', () => {
+        cards.forEach((c) => {
+          c.classList.remove('border-2', 'border-accent');
+          c.classList.add('border', 'border-border');
+        });
+        card.classList.remove('border', 'border-border');
+        card.classList.add('border-2', 'border-accent');
+
+        const { handle, code, size, res, time, img, slides } = card.dataset;
+        if (inspectorImg) inspectorImg.src = img;
+        if (inspectorHandle) inspectorHandle.textContent = handle;
+        if (inspectorTime) inspectorTime.textContent = time;
+        if (inspectorCode) inspectorCode.textContent = code;
+        if (inspectorRes) inspectorRes.textContent = res;
+        if (inspectorSize) inspectorSize.textContent = size;
+        if (inspectorPath) {
+          const cleanHandle = handle.replace('@', '');
+          const datePart = time.split(' ')[0];
+          inspectorPath.textContent = ['~/InstaVault', cleanHandle, `${cleanHandle}_${datePart}_${code}`].join('/') + '.jpg';
+        }
+        if (zenImg) zenImg.src = img;
+        if (zenTitle) zenTitle.textContent = `${handle} · ${code} · ${res}`;
+
+        totalSlides = Number(slides || 1);
+        currentSlide = 1;
+        if (carouselStepper) {
+          carouselStepper.classList.toggle('hidden', totalSlides <= 1);
+        }
+        if (slideCounter) slideCounter.textContent = `Slide ${currentSlide} / ${totalSlides}`;
+      });
+    });
+
+    if (slidePrev) {
+      slidePrev.addEventListener('click', () => {
+        currentSlide = currentSlide > 1 ? currentSlide - 1 : totalSlides;
+        if (slideCounter) slideCounter.textContent = `Slide ${currentSlide} / ${totalSlides}`;
+      });
+    }
+    if (slideNext) {
+      slideNext.addEventListener('click', () => {
+        currentSlide = currentSlide < totalSlides ? currentSlide + 1 : 1;
+        if (slideCounter) slideCounter.textContent = `Slide ${currentSlide} / ${totalSlides}`;
+      });
+    }
+
+    function openZen() {
+      if (zenOverlay) zenOverlay.classList.remove('hidden');
+    }
+    function closeZen() {
+      if (zenOverlay) zenOverlay.classList.add('hidden');
+    }
+    if (zenOpenBtn) zenOpenBtn.addEventListener('click', openZen);
+    if (zenCloseBtn) zenCloseBtn.addEventListener('click', closeZen);
+  </script>
+
+
+</body></html>

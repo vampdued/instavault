@@ -1,0 +1,630 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InstaVault Control Center — Overview (Light)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&amp;family=Geist:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script data-stitch-original-src="d135f6ca651b9adf===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563eb',
+        'on-primary': '#ffffff',
+        'primary-hover': '#1d4ed8',
+        'secondary': '#2c313a',
+        'accent': '#3b82f6',
+        'neutral': '#161a1f',
+        'surface': '#161a1f',
+        'on-surface': '#f5f7fa',
+        'on-surface-variant': '#9ea7b5',
+        'surface-dim': '#1e2228',
+        'surface-container': '#23272d',
+        'surface-hover': '#2c313a',
+        'background': '#0c1014',
+        'text-primary': '#f5f7fa',
+        'text-secondary': '#9ea7b5',
+        'text-muted': '#9ea7b5',
+        'border': 'rgba(226, 232, 240, 0.12)',
+        'outline': 'rgba(226, 232, 240, 0.18)',
+        'border-subtle': 'rgba(226, 232, 240, 0.08)',
+        'error': '#f87171',
+        'success': '#34d399',
+        'warning': '#fbbf24',
+        'light-bg': '#ffffff',
+        'light-surface': '#ffffff',
+        'light-well': '#f3f5f8',
+        'light-hover': '#e8ecf2',
+        'light-border': '#e1e5ec',
+        'light-input': '#cfd6e1',
+        'light-text': '#0f141a',
+        'light-muted': '#596373',
+        'light-primary': '#1d4ed8',
+        'light-primary-hover': '#1e40af',
+        'light-success': '#047857',
+        'light-error': '#dc2626',
+        'light-warning': '#b45309',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'unit': '4px',
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+      },
+      fontFamily: {
+        'display': ['"Geist"', 'sans-serif'],
+        'headline': ['"Geist"', 'sans-serif'],
+        'title': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['28px', { lineHeight: '1.25', fontWeight: '600' }],
+        'headline-lg': ['20px', { lineHeight: '1.3', fontWeight: '600' }],
+        'headline-md': ['16px', { lineHeight: '1.3', fontWeight: '600' }],
+        'headline-sm': ['15.5px', { lineHeight: '1.3', fontWeight: '600' }],
+        'title-lg': ['14px', { lineHeight: '1.35', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '1.45', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '1.45', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '1.35', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '1.4', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'fast': '150ms',
+        'standard': '220ms',
+      },
+      transitionTimingFunction: {
+        'fast': 'ease-out',
+        'standard': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #ffffff;
+      color: #0f141a;
+    }
+    .font-mono { font-family: 'Geist Mono', monospace; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="h-screen w-full overflow-hidden bg-light-bg text-light-text flex antialiased selection:bg-light-primary/30 selection:text-light-text">
+
+  <!-- ===================================================================== -->
+  <!-- PRECISION LEDGER RAIL (228px open / 72px collapsed)                   -->
+  <!-- ===================================================================== -->
+  <aside id="sidebar" class="w-[228px] shrink-0 h-full bg-light-surface border-r border-light-border flex flex-col justify-between transition-all duration-150">
+    <!-- Brand Header + Ledger Nav -->
+    <div>
+      <div id="sidebar-header" class="h-12 px-3 bg-light-well border-b border-light-border flex items-center justify-between gap-2">
+        <div id="brand-group" class="flex items-center gap-2 min-w-0">
+          <span class="w-6 h-6 rounded-sm bg-light-primary/15 border border-light-primary/40 flex items-center justify-center shrink-0">
+            <i data-lucide="bookmark-check" class="w-3.5 h-3.5 text-light-primary" stroke-width="1.75" aria-hidden="true"></i>
+          </span>
+          <span id="brand-label" class="text-headline-sm font-semibold tracking-tight text-light-text truncate">InstaVault</span>
+        </div>
+        <button id="sidebar-toggle" type="button" title="Toggle sidebar (Ctrl+B)" aria-label="Toggle sidebar" class="w-7 h-7 rounded-sm hover:bg-light-hover text-light-muted hover:text-light-text inline-flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <i id="sidebar-toggle-icon" data-lucide="panel-left-close" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <!-- Full-Bleed Hairline Ledger Rows -->
+      <nav aria-label="Primary navigation" class="divide-y divide-light-border border-b border-light-border">
+        <a href="#overview" aria-current="page" title="Overview (1)" class="ledger-row relative h-10 px-3 bg-light-hover text-light-text flex items-center justify-between gap-2 text-body-md font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="absolute left-0 top-0 bottom-0 w-1 bg-light-primary" aria-hidden="true"></span>
+          <span class="flex items-center gap-2.5 min-w-0">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 text-light-primary shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span class="nav-text truncate">Overview</span>
+          </span>
+          <span class="nav-meta-open font-mono text-mono-sm text-light-muted shrink-0">1</span>
+          <span class="nav-meta-collapsed hidden font-mono text-mono-sm text-light-text shrink-0">1</span>
+        </a>
+
+        <a href="#live-activity" title="Live activity (2)" class="ledger-row h-10 px-3 text-light-muted hover:bg-light-hover/50 hover:text-light-text flex items-center justify-between gap-2 text-body-md font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <i data-lucide="activity" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span class="nav-text truncate">Live activity</span>
+          </span>
+          <span class="nav-meta-open font-mono text-mono-sm text-light-muted shrink-0">2</span>
+          <span class="nav-meta-collapsed hidden font-mono text-mono-sm text-light-muted shrink-0">2</span>
+        </a>
+
+        <a href="#saved" title="Saved — 4,820 (3)" class="ledger-row h-10 px-3 text-light-muted hover:bg-light-hover/50 hover:text-light-text flex items-center justify-between gap-2 text-body-md font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <i data-lucide="folder-check" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span class="nav-text truncate">Saved</span>
+          </span>
+          <span class="nav-meta-open font-mono text-mono-sm tabular-nums text-light-text shrink-0">4,820</span>
+          <span class="nav-meta-collapsed hidden font-mono text-mono-sm tabular-nums text-light-text shrink-0">4.8k</span>
+        </a>
+
+        <a href="#gallery" title="Gallery — 38 profiles (4)" class="ledger-row h-10 px-3 text-light-muted hover:bg-light-hover/50 hover:text-light-text flex items-center justify-between gap-2 text-body-md font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <i data-lucide="grid-2x2" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span class="nav-text truncate">Gallery</span>
+          </span>
+          <span class="nav-meta-open font-mono text-mono-sm tabular-nums text-light-text shrink-0">38</span>
+          <span class="nav-meta-collapsed hidden font-mono text-mono-sm tabular-nums text-light-text shrink-0">38</span>
+        </a>
+
+        <a href="#settings" title="Settings (5)" class="ledger-row h-10 px-3 text-light-muted hover:bg-light-hover/50 hover:text-light-text flex items-center justify-between gap-2 text-body-md font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <i data-lucide="settings" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span class="nav-text truncate">Settings</span>
+          </span>
+          <span class="nav-meta-open font-mono text-mono-sm text-light-muted shrink-0">5</span>
+          <span class="nav-meta-collapsed hidden font-mono text-mono-sm text-light-muted shrink-0">5</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Ledger Footer -->
+    <div id="sidebar-footer-open" class="border-t border-light-border bg-light-well font-mono text-mono-sm tabular-nums text-light-muted shrink-0">
+      <div class="px-3 py-1.5 flex items-center justify-between">
+        <span>v5.0.1</span>
+        <span>:19201</span>
+      </div>
+    </div>
+    <div id="sidebar-footer-collapsed" class="hidden border-t border-light-border bg-light-well py-1.5 flex-col items-center font-mono text-mono-sm tabular-nums text-light-muted shrink-0">
+      <span>v5.0.1</span>
+      <span>:19201</span>
+    </div>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- RIGHT WORKSPACE COLUMN (Topbar + Main Bento Grid + Bottom Status Bar) -->
+  <!-- ===================================================================== -->
+  <div class="flex-1 min-w-0 h-full flex flex-col">
+
+    <!-- Topbar (46px) -->
+    <header class="h-12 px-4 bg-light-surface border-b border-light-border flex items-center justify-between gap-4 shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <button type="button" class="h-7 px-2.5 rounded-sm bg-light-well hover:bg-light-hover border border-light-input inline-flex items-center gap-2 text-label-sm text-light-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="w-2 h-2 rounded-full bg-light-success shrink-0" aria-hidden="true"></span>
+          <span>Online · Idle</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="live-clock" class="px-2 text-mono-sm font-mono tabular-nums text-light-muted">20:42:18</span>
+        <button type="button" aria-label="Toggle theme" title="Toggle theme" class="w-8 h-8 rounded-sm bg-light-well hover:bg-light-hover border border-light-border text-light-muted hover:text-light-text inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <i data-lucide="sun" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Bento Workspace -->
+    <main class="flex-1 min-h-0 overflow-y-auto p-3 bg-light-bg">
+      <div class="grid grid-cols-12 gap-3">
+
+        <!-- =============================================================== -->
+        <!-- ROW 1 LEFT (col-span-7): SYNC STATUS                            -->
+        <!-- =============================================================== -->
+        <section aria-labelledby="sync-status-heading" class="col-span-7 bg-light-surface border border-light-border rounded-sm flex flex-col">
+          <!-- Panel Header -->
+          <div class="px-3.5 py-2 border-b border-light-border flex items-center justify-between gap-2 shrink-0">
+            <h1 id="sync-status-heading" class="text-headline-sm font-semibold tracking-tight text-light-text">Sync Status</h1>
+            <span class="px-2 py-0.5 rounded-sm bg-light-well border border-light-border text-mono-sm font-mono text-light-muted">60s trace</span>
+          </div>
+
+          <!-- Panel Body -->
+          <div class="p-3.5 flex-1 flex flex-col justify-between gap-2.5">
+            <!-- Status Hero Row -->
+            <div class="flex flex-col gap-0.5">
+              <div class="flex items-center gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-light-success shrink-0" aria-hidden="true"></span>
+                <span class="text-headline-md font-semibold tracking-tight text-light-text">Idle</span>
+              </div>
+              <p class="text-body-md text-light-muted">Waiting for the extension. Open an Instagram profile to start saving.</p>
+            </div>
+
+            <!-- 60-Second Events/Sec Bar Trace -->
+            <div class="flex flex-col gap-1">
+              <div class="bg-light-well border border-light-border rounded-sm px-2.5 py-1.5">
+                <svg id="events-trace" viewBox="0 0 600 36" class="w-full h-9 block" role="img" aria-label="Events per second trailing 60 seconds chart">
+                  <!-- Populated by inline script with 60 crisp vertical bars -->
+                </svg>
+              </div>
+              <div class="flex items-center justify-between text-body-sm text-light-muted">
+                <span>events / sec (trailing 60s)</span>
+                <span class="font-mono tabular-nums">0 events</span>
+              </div>
+            </div>
+
+            <!-- Bottom Meta Row -->
+            <div class="pt-1.5 border-t border-light-border flex items-center justify-between text-mono-sm font-mono tabular-nums text-light-muted">
+              <span>Extension bridge ready</span>
+              <span>UI open 12m</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- ROW 1 RIGHT (col-span-5): VAULT TOTALS                          -->
+        <!-- =============================================================== -->
+        <section aria-labelledby="vault-totals-heading" class="col-span-5 bg-light-surface border border-light-border rounded-sm flex flex-col">
+          <!-- Panel Header -->
+          <div class="px-3.5 py-2 border-b border-light-border flex items-center justify-between gap-2 shrink-0">
+            <h2 id="vault-totals-heading" class="text-headline-sm font-semibold tracking-tight text-light-text">Vault Totals</h2>
+            <span class="px-2 py-0.5 rounded-sm bg-light-well border border-light-border text-mono-sm font-mono text-light-muted">Cumulative</span>
+          </div>
+
+          <!-- 3 Stacked Metric Rows -->
+          <div class="flex-1 divide-y divide-light-border flex flex-col justify-center">
+            <div class="px-3.5 py-2 flex items-center justify-between gap-3 flex-1">
+              <div class="flex items-center gap-2.5 text-body-md text-light-muted">
+                <i data-lucide="bookmark-check" class="w-4 h-4 text-light-success shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+                <span>Saved</span>
+              </div>
+              <span class="text-display-lg font-semibold tracking-tight tabular-nums text-light-text">4,820</span>
+            </div>
+
+            <div class="px-3.5 py-2 flex items-center justify-between gap-3 flex-1">
+              <div class="flex items-center gap-2.5 text-body-md text-light-muted">
+                <i data-lucide="copy-check" class="w-4 h-4 text-light-warning shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+                <span>Duplicates skipped</span>
+              </div>
+              <span class="text-display-lg font-semibold tracking-tight tabular-nums text-light-text">614</span>
+            </div>
+
+            <div class="px-3.5 py-2 flex items-center justify-between gap-3 flex-1">
+              <div class="flex items-center gap-2.5 text-body-md text-light-muted">
+                <i data-lucide="users" class="w-4 h-4 text-light-primary shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+                <span>Profiles</span>
+              </div>
+              <span class="text-display-lg font-semibold tracking-tight tabular-nums text-light-text">38</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- ROW 2 LEFT (col-span-7): LIVE TAIL                              -->
+        <!-- =============================================================== -->
+        <section aria-labelledby="live-tail-heading" class="col-span-7 bg-light-surface border border-light-border rounded-sm flex flex-col">
+          <!-- Panel Header -->
+          <div class="px-3.5 py-2.5 border-b border-light-border flex items-center justify-between gap-2 shrink-0">
+            <h2 id="live-tail-heading" class="text-headline-sm font-semibold tracking-tight text-light-text">Live Tail</h2>
+            <div class="flex items-center gap-2">
+              <div role="tablist" aria-label="Filter live tail events" class="h-8 bg-light-well border border-light-border rounded-sm p-0.5 inline-flex items-center gap-0.5 text-label-sm">
+                <button type="button" role="tab" aria-selected="true" data-tail-filter="all" class="tail-tab h-full px-2.5 rounded-sm bg-light-surface text-light-text border border-light-border font-medium">All</button>
+                <button type="button" role="tab" aria-selected="false" data-tail-filter="saved" class="tail-tab h-full px-2.5 rounded-sm text-light-muted hover:text-light-text font-medium">Saved</button>
+                <button type="button" role="tab" aria-selected="false" data-tail-filter="skipped" class="tail-tab h-full px-2.5 rounded-sm text-light-muted hover:text-light-text font-medium">Skipped</button>
+              </div>
+              <button type="button" class="h-8 px-2.5 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm font-medium text-light-text inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                View live activity
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-light-muted" stroke-width="1.75" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dense Single-Line Event Rows -->
+          <div id="tail-list" class="divide-y divide-light-border">
+            <div data-status="saved" class="tail-row px-3.5 py-2 flex items-center gap-2.5 text-body-sm hover:bg-light-hover/40">
+              <span class="w-16 shrink-0 font-mono tabular-nums text-light-muted">20:41:52</span>
+              <span class="w-24 shrink-0 font-medium text-light-text truncate">@studio.noir</span>
+              <span class="flex-1 min-w-0 font-mono text-light-muted truncate">studio.noir_2026-12-30_DC9xK2p_01.jpg</span>
+              <span class="w-14 shrink-0 text-right font-mono tabular-nums text-light-muted">2.4 MB</span>
+              <span class="w-20 shrink-0 flex justify-end">
+                <span class="px-1.5 py-0.5 rounded-sm bg-light-well border border-light-border inline-flex items-center gap-1.5 text-[11px] font-mono font-medium text-light-success">
+                  <span class="w-1.5 h-1.5 rounded-full bg-light-success" aria-hidden="true"></span>SAVED
+                </span>
+              </span>
+            </div>
+
+            <div data-status="saved" class="tail-row px-3.5 py-2 flex items-center gap-2.5 text-body-sm hover:bg-light-hover/40">
+              <span class="w-16 shrink-0 font-mono tabular-nums text-light-muted">20:41:49</span>
+              <span class="w-24 shrink-0 font-medium text-light-text truncate">@studio.noir</span>
+              <span class="flex-1 min-w-0 font-mono text-light-muted truncate">studio.noir_2026-12-30_DC9xK2p_02.jpg</span>
+              <span class="w-14 shrink-0 text-right font-mono tabular-nums text-light-muted">1.9 MB</span>
+              <span class="w-20 shrink-0 flex justify-end">
+                <span class="px-1.5 py-0.5 rounded-sm bg-light-well border border-light-border inline-flex items-center gap-1.5 text-[11px] font-mono font-medium text-light-success">
+                  <span class="w-1.5 h-1.5 rounded-full bg-light-success" aria-hidden="true"></span>SAVED
+                </span>
+              </span>
+            </div>
+
+            <div data-status="skipped" class="tail-row px-3.5 py-2 flex items-center gap-2.5 text-body-sm hover:bg-light-hover/40">
+              <span class="w-16 shrink-0 font-mono tabular-nums text-light-muted">20:41:44</span>
+              <span class="w-24 shrink-0 font-medium text-light-text truncate">@alexphoto</span>
+              <span class="flex-1 min-w-0 font-mono text-light-muted truncate">alexphoto_2026-12-28_DB8vL1q_01.mp4</span>
+              <span class="w-14 shrink-0 text-right font-mono tabular-nums text-light-muted">14.2 MB</span>
+              <span class="w-20 shrink-0 flex justify-end">
+                <span class="px-1.5 py-0.5 rounded-sm bg-light-well border border-light-border inline-flex items-center gap-1.5 text-[11px] font-mono font-medium text-light-warning">
+                  <span class="w-2 h-2 rounded-full border-[1.5px] border-light-warning" aria-hidden="true"></span>SKIPPED
+                </span>
+              </span>
+            </div>
+
+            <div data-status="saved" class="tail-row px-3.5 py-2 flex items-center gap-2.5 text-body-sm hover:bg-light-hover/40">
+              <span class="w-16 shrink-0 font-mono tabular-nums text-light-muted">20:40:18</span>
+              <span class="w-24 shrink-0 font-medium text-light-text truncate">@kuro.frames</span>
+              <span class="flex-1 min-w-0 font-mono text-light-muted truncate">kuro.frames_2026-12-27_DA4mN9r_reel.mp4</span>
+              <span class="w-14 shrink-0 text-right font-mono tabular-nums text-light-muted">22.8 MB</span>
+              <span class="w-20 shrink-0 flex justify-end">
+                <span class="px-1.5 py-0.5 rounded-sm bg-light-well border border-light-border inline-flex items-center gap-1.5 text-[11px] font-mono font-medium text-light-success">
+                  <span class="w-1.5 h-1.5 rounded-full bg-light-success" aria-hidden="true"></span>SAVED
+                </span>
+              </span>
+            </div>
+
+            <div data-status="failed" class="tail-row px-3.5 py-2 flex items-center gap-2.5 text-body-sm hover:bg-light-hover/40">
+              <span class="w-16 shrink-0 font-mono tabular-nums text-light-muted">20:39:05</span>
+              <span class="w-[96px] shrink-0 font-medium text-light-text truncate">@minimal.arch</span>
+              <span class="flex-1 min-w-0 font-mono text-light-muted truncate">minimal.arch_2026-12-26_CZ2kP4x_04.jpg</span>
+              <span class="w-14 shrink-0 text-right font-mono tabular-nums text-light-muted">—</span>
+              <span class="w-20 shrink-0 flex justify-end">
+                <span class="px-1.5 py-0.5 rounded-sm bg-light-surface border border-light-border inline-flex items-center gap-1.5 text-[11px] font-mono font-medium text-light-error">
+                  <span class="w-1.5 h-1.5 rounded-none bg-light-error" aria-hidden="true"></span>FAILED
+                </span>
+              </span>
+            </div>
+
+            <div data-status="saved" class="tail-row px-3.5 py-1.5 flex items-center gap-2.5 text-body-sm hover:bg-light-hover/40">
+              <span class="w-16 shrink-0 font-mono tabular-nums text-light-muted">20:38:41</span>
+              <span class="w-24 shrink-0 font-medium text-light-text truncate">@studio.noir</span>
+              <span class="flex-1 min-w-0 font-mono text-light-muted truncate">studio.noir_2026-12-25_CY7wT8b_thumb.jpg</span>
+              <span class="w-14 shrink-0 text-right font-mono tabular-nums text-light-muted">340 KB</span>
+              <span class="w-20 shrink-0 flex justify-end">
+                <span class="px-1.5 py-0.5 rounded-sm bg-light-well border border-light-border inline-flex items-center gap-1.5 text-[11px] font-mono font-medium text-light-success">
+                  <span class="w-1.5 h-1.5 rounded-full bg-light-success" aria-hidden="true"></span>SAVED
+                </span>
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- ROW 2 RIGHT (col-span-5): VAULT STORAGE                         -->
+        <!-- =============================================================== -->
+        <section aria-labelledby="vault-storage-heading" class="col-span-5 bg-light-surface border border-light-border rounded-sm flex flex-col">
+          <!-- Panel Header -->
+          <div class="px-3.5 py-2 border-b border-light-border flex items-center justify-between gap-2 shrink-0">
+            <h2 id="vault-storage-heading" class="text-headline-sm font-semibold tracking-tight text-light-text">Vault Storage</h2>
+            <span class="text-mono-sm font-mono text-light-muted">Local disk</span>
+          </div>
+
+          <!-- Panel Body -->
+          <div class="p-3.5 flex-1 flex flex-col justify-between gap-3">
+            <div class="flex items-baseline gap-2">
+              <span class="text-display-lg font-semibold tracking-tight tabular-nums text-light-text">18.4 GB</span>
+              <span class="text-headline-sm font-normal tabular-nums text-light-muted">of 500 GB</span>
+            </div>
+
+            <!-- 40-Segment Discrete Horizontal Bar Gauge -->
+            <div id="storage-gauge" class="grid gap-1 h-7 items-stretch" style="grid-template-columns: repeat(40, minmax(0, 1fr));" role="progressbar" aria-label="Vault storage usage" aria-valuenow="4" aria-valuemin="0" aria-valuemax="100">
+              <!-- Populated by inline script with 40 sharp 2px-radius segments -->
+            </div>
+
+            <div class="pt-1.5 border-t border-light-border flex items-center justify-between text-mono-sm font-mono tabular-nums">
+              <span class="text-light-text font-medium">4% used</span>
+              <span class="text-light-muted">481.6 GB free</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- ROW 3 FULL WIDTH (col-span-12): PROFILES                        -->
+        <!-- =============================================================== -->
+        <section aria-labelledby="profiles-heading" class="col-span-12 bg-light-surface border border-light-border rounded-sm flex flex-col">
+          <!-- Panel Header -->
+          <div class="px-3.5 py-2 border-b border-light-border flex items-center justify-between gap-3 shrink-0">
+            <h2 id="profiles-heading" class="text-headline-sm font-semibold tracking-tight text-light-text">Profiles</h2>
+            <div class="flex items-center gap-2">
+              <div class="relative">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-light-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" stroke-width="1.75" aria-hidden="true"></i>
+                <input id="profile-filter" type="search" placeholder="Filter profiles…" aria-label="Filter profiles" class="h-8 w-56 pl-8 pr-2.5 rounded-sm bg-light-well border border-light-input text-body-sm text-light-text placeholder:text-light-muted focus:outline-none focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary">
+              </div>
+              <button type="button" class="h-8 px-2.5 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm font-medium text-light-text inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                Open gallery
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-light-muted" stroke-width="1.75" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Profile Rows -->
+          <div id="profiles-list" class="divide-y divide-light-border">
+            <div data-handle="@studio.noir" class="profile-row px-3.5 py-2 flex items-center gap-4 hover:bg-light-hover/40">
+              <div class="flex items-center gap-2.5 w-44 shrink-0">
+                <span class="w-7 h-7 rounded-sm bg-light-well border border-light-input font-mono text-label-sm font-semibold text-light-text flex items-center justify-center shrink-0">SN</span>
+                <span class="text-body-md font-semibold text-light-text truncate">@studio.noir</span>
+              </div>
+              <span class="w-24 shrink-0 font-mono tabular-nums text-body-sm text-light-muted">1,284 saved</span>
+              <div class="flex-1 h-1.5 bg-light-well rounded-sm overflow-hidden">
+                <div class="h-full bg-light-primary rounded-sm" style="width: 100%;"></div>
+              </div>
+              <button type="button" class="h-8 px-2.5 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm font-medium text-light-text shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                View media
+              </button>
+            </div>
+
+            <div data-handle="@alexphoto" class="profile-row px-3.5 py-2 flex items-center gap-4 hover:bg-light-hover/40">
+              <div class="flex items-center gap-2.5 w-44 shrink-0">
+                <span class="w-7 h-7 rounded-sm bg-light-well border border-light-input font-mono text-label-sm font-semibold text-light-text flex items-center justify-center shrink-0">AP</span>
+                <span class="text-body-md font-semibold text-light-text truncate">@alexphoto</span>
+              </div>
+              <span class="w-24 shrink-0 font-mono tabular-nums text-body-sm text-light-muted">942 saved</span>
+              <div class="flex-1 h-1.5 bg-light-well rounded-sm overflow-hidden">
+                <div class="h-full bg-light-primary rounded-sm" style="width: 73%;"></div>
+              </div>
+              <button type="button" class="h-8 px-2.5 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm font-medium text-light-text shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                View media
+              </button>
+            </div>
+
+            <div data-handle="@kuro.frames" class="profile-row px-3.5 py-2 flex items-center gap-4 hover:bg-light-hover/40">
+              <div class="flex items-center gap-2.5 w-44 shrink-0">
+                <span class="w-7 h-7 rounded-sm bg-light-well border border-light-input font-mono text-label-sm font-semibold text-light-text flex items-center justify-center shrink-0">KF</span>
+                <span class="text-body-md font-semibold text-light-text truncate">@kuro.frames</span>
+              </div>
+              <span class="w-24 shrink-0 font-mono tabular-nums text-body-sm text-light-muted">618 saved</span>
+              <div class="flex-1 h-1.5 bg-light-well rounded-sm overflow-hidden">
+                <div class="h-full bg-light-primary rounded-sm" style="width: 48%;"></div>
+              </div>
+              <button type="button" class="h-8 px-2.5 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm font-medium text-light-text shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                View media
+              </button>
+            </div>
+
+            <div data-handle="@minimal.arch" class="profile-row px-3.5 py-2 flex items-center gap-4 hover:bg-light-hover/40">
+              <div class="flex items-center gap-2.5 w-44 shrink-0">
+                <span class="w-7 h-7 rounded-sm bg-light-well border border-light-input font-mono text-label-sm font-semibold text-light-text flex items-center justify-center shrink-0">MA</span>
+                <span class="text-body-md font-semibold text-light-text truncate">@minimal.arch</span>
+              </div>
+              <span class="w-24 shrink-0 font-mono tabular-nums text-body-sm text-light-muted">412 saved</span>
+              <div class="flex-1 h-1.5 bg-light-well rounded-sm overflow-hidden">
+                <div class="h-full bg-light-primary rounded-sm" style="width: 32%;"></div>
+              </div>
+              <button type="button" class="h-8 px-2.5 rounded-sm bg-light-well hover:bg-light-hover border border-light-input text-label-sm font-medium text-light-text shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                View media
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- BOTTOM STATUS BAR (28px, #1E2228 recessed)                          -->
+    <!-- =================================================================== -->
+    <footer class="h-[28px] px-3.5 bg-light-well border-t border-light-border flex items-center justify-between gap-4 text-body-sm text-light-muted shrink-0">
+      <span class="font-mono truncate">Local vault ready</span>
+      <span class="font-mono shrink-0">1–5: Views · Ctrl+B: Sidebar</span>
+    </footer>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    // 1. Render 60-second events/sec SVG bar trace (clean idle baseline + muted tracks)
+    (function renderTrace() {
+      const svg = document.getElementById('events-trace');
+      if (!svg) return;
+      const ns = 'http://www.w3.org/2000/svg';
+      for (let i = 0; i < 60; i++) {
+        const x = i * 10 + 2;
+        const track = document.createElementNS(ns, 'rect');
+        track.setAttribute('x', x);
+        track.setAttribute('y', 4);
+        track.setAttribute('width', 6);
+        track.setAttribute('height', 28);
+        track.setAttribute('rx', 1);
+        track.setAttribute('fill', '#e8ecf2');
+        track.setAttribute('opacity', '0.45');
+        svg.appendChild(track);
+
+        const base = document.createElementNS(ns, 'rect');
+        base.setAttribute('x', x);
+        base.setAttribute('y', 29);
+        base.setAttribute('width', 6);
+        base.setAttribute('height', 3);
+        base.setAttribute('rx', 1);
+        base.setAttribute('fill', '#e8ecf2');
+        svg.appendChild(base);
+      }
+    })();
+
+    // 2. Render 40-segment discrete storage gauge (4px gaps, sharp 2px bars)
+    (function renderGauge() {
+      const gauge = document.getElementById('storage-gauge');
+      if (!gauge) return;
+      const filledSegments = 2; // ~4% of 40
+      for (let i = 0; i < 40; i++) {
+        const seg = document.createElement('span');
+        seg.className = i < filledSegments
+          ? 'h-full rounded-[2px] bg-light-primary'
+          : 'h-full rounded-[2px] bg-light-well';
+        gauge.appendChild(seg);
+      }
+    })();
+
+    // 3. Interactive Live Tail filter tabs
+    document.querySelectorAll('.tail-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const filter = btn.dataset.tailFilter;
+        document.querySelectorAll('.tail-tab').forEach((t) => {
+          const active = t === btn;
+          t.setAttribute('aria-selected', String(active));
+          t.className = active
+            ? 'tail-tab h-full px-2.5 rounded-sm bg-light-surface text-light-text border border-light-border font-medium'
+            : 'tail-tab h-full px-2.5 rounded-sm text-light-muted hover:text-light-text font-medium';
+        });
+        document.querySelectorAll('.tail-row').forEach((row) => {
+          row.style.display = (filter === 'all' || row.dataset.status === filter) ? 'flex' : 'none';
+        });
+      });
+    });
+
+    // 4. Interactive Profile filter input
+    const profileInput = document.getElementById('profile-filter');
+    if (profileInput) {
+      profileInput.addEventListener('input', (e) => {
+        const q = e.target.value.trim().toLowerCase();
+        document.querySelectorAll('.profile-row').forEach((row) => {
+          const handle = (row.dataset.handle || '').toLowerCase();
+          row.style.display = handle.includes(q) ? 'flex' : 'none';
+        });
+      });
+    }
+
+    // 5. Sidebar collapse toggle (228px <-> 72px) + Ctrl+B
+    const sidebar = document.getElementById('sidebar');
+    const toggleBtn = document.getElementById('sidebar-toggle');
+    const headerEl = document.getElementById('sidebar-header');
+    const brandGroup = document.getElementById('brand-group');
+    const footerOpen = document.getElementById('sidebar-footer-open');
+    const footerCollapsed = document.getElementById('sidebar-footer-collapsed');
+    let collapsed = false;
+
+    function toggleSidebar() {
+      collapsed = !collapsed;
+      sidebar.classList.toggle('w-[228px]', !collapsed);
+      sidebar.classList.toggle('w-[72px]', collapsed);
+      headerEl.classList.toggle('justify-between', !collapsed);
+      headerEl.classList.toggle('justify-center', collapsed);
+      brandGroup.classList.toggle('hidden', collapsed);
+      footerOpen.classList.toggle('hidden', collapsed);
+      footerCollapsed.classList.toggle('hidden', !collapsed);
+      footerCollapsed.classList.toggle('flex', collapsed);
+
+      document.querySelectorAll('.nav-text').forEach((el) => el.classList.toggle('hidden', collapsed));
+      document.querySelectorAll('.nav-meta-open').forEach((el) => el.classList.toggle('hidden', collapsed));
+      document.querySelectorAll('.nav-meta-collapsed').forEach((el) => el.classList.toggle('hidden', !collapsed));
+      document.querySelectorAll('.ledger-row').forEach((el) => {
+        el.classList.toggle('px-3', !collapsed);
+        el.classList.toggle('px-2', collapsed);
+      });
+    }
+
+    if (toggleBtn) toggleBtn.addEventListener('click', toggleSidebar);
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        toggleSidebar();
+      }
+    });
+  </script>
+
+
+</body></html>

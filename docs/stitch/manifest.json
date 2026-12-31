@@ -1,13 +1,17 @@
-﻿{
+{
     "projectId":  "3441984249084218371",
     "projectTitle":  "MIGRATED COPY of InstaVault Extension UI",
     "direction":  "Option A — Sharp Flat (4px radii, solid surfaces, 1px hairlines)",
-    "spec":  "../stitch-ui-spec.md",
-    "screenCount":  19,
+    "specs":  [
+                  "../stitch-ui-spec.md",
+                  "../stitch-dashboard-spec.md"
+              ],
+    "screenCount":  31,
     "uniqueAssets":  11,
     "screens":  [
                     {
                         "index":  1,
+                        "group":  "extension",
                         "title":  "Profile Grid \u0026 Drawer — Option A (Sharp Flat)",
                         "id":  "projects/3441984249084218371/screens/node_1704061051256754167",
                         "width":  "1440",
@@ -16,6 +20,7 @@
                     },
                     {
                         "index":  2,
+                        "group":  "extension",
                         "title":  "Profile Grid — Collapsed Launcher (@studio.noir)",
                         "id":  "projects/3441984249084218371/screens/node_13078541256761718125",
                         "width":  "1440",
@@ -24,6 +29,7 @@
                     },
                     {
                         "index":  3,
+                        "group":  "extension",
                         "title":  "InstaVault Drawer — Select / Range / Date Showcase",
                         "id":  "projects/3441984249084218371/screens/node_4497787851817936224",
                         "width":  "1100",
@@ -32,6 +38,7 @@
                     },
                     {
                         "index":  4,
+                        "group":  "extension",
                         "title":  "Home Feed, Saved \u0026 Reels — Checkboxes Board",
                         "id":  "projects/3441984249084218371/screens/node_12022758114068653055",
                         "width":  "1440",
@@ -40,6 +47,7 @@
                     },
                     {
                         "index":  5,
+                        "group":  "extension",
                         "title":  "Post Modal (/p/) — Carousel \u0026 Inline Save",
                         "id":  "projects/3441984249084218371/screens/node_12661568618857871772",
                         "width":  "1440",
@@ -48,6 +56,7 @@
                     },
                     {
                         "index":  6,
+                        "group":  "extension",
                         "title":  "Reel Modal (/reel/) — Primary \u0026 Fallback Placements",
                         "id":  "projects/3441984249084218371/screens/node_2888918736339788513",
                         "width":  "1440",
@@ -56,6 +65,7 @@
                     },
                     {
                         "index":  7,
+                        "group":  "extension",
                         "title":  "Stories \u0026 Highlights — Wide \u0026 Collapsed Docks",
                         "id":  "projects/3441984249084218371/screens/node_2226471529664612600",
                         "width":  "1440",
@@ -64,6 +74,7 @@
                     },
                     {
                         "index":  8,
+                        "group":  "extension",
                         "title":  "Settings Modal — Naming \u0026 Media Preferences",
                         "id":  "projects/3441984249084218371/screens/node_12381392301906450189",
                         "width":  "1440",
@@ -72,6 +83,7 @@
                     },
                     {
                         "index":  9,
+                        "group":  "extension",
                         "title":  "UI State Board — Checking, Offline, Error, Saving \u0026 Saved",
                         "id":  "projects/3441984249084218371/screens/node_1694698443897821160",
                         "width":  "1440",
@@ -80,6 +92,7 @@
                     },
                     {
                         "index":  10,
+                        "group":  "extension",
                         "title":  "Toolbar Popup (360px) — Online, Banners \u0026 Offline",
                         "id":  "projects/3441984249084218371/screens/node_8616394242137319359",
                         "width":  "1440",
@@ -88,6 +101,7 @@
                     },
                     {
                         "index":  11,
+                        "group":  "extension",
                         "title":  "Responsive Breakpoints — 1920, 1280, 1024 \u0026 390",
                         "id":  "projects/3441984249084218371/screens/node_15969021875349431606",
                         "width":  "1440",
@@ -96,7 +110,8 @@
                     },
                     {
                         "index":  12,
-                        "title":  "Profile Grid \u0026 Launcher — Light Mode (@studio.noir)",
+                        "group":  "extension",
+                        "title":  "Profile Grid \u0026 Launcher — Light Mode",
                         "id":  "projects/3441984249084218371/screens/node_13546799957649565733",
                         "width":  "1440",
                         "height":  "900",
@@ -104,6 +119,7 @@
                     },
                     {
                         "index":  13,
+                        "group":  "extension",
                         "title":  "InstaVault Drawer — Select / Range / Date Showcase (Light)",
                         "id":  "projects/3441984249084218371/screens/node_17790866912369131801",
                         "width":  "1100",
@@ -112,6 +128,7 @@
                     },
                     {
                         "index":  14,
+                        "group":  "extension",
                         "title":  "Post Modal (/p/) — Carousel \u0026 Inline Save (Light)",
                         "id":  "projects/3441984249084218371/screens/node_9446661378705608763",
                         "width":  "1440",
@@ -120,6 +137,7 @@
                     },
                     {
                         "index":  15,
+                        "group":  "extension",
                         "title":  "Stories \u0026 Highlights — Wide \u0026 Collapsed Docks (Light)",
                         "id":  "projects/3441984249084218371/screens/node_13885686295815606596",
                         "width":  "1440",
@@ -128,6 +146,7 @@
                     },
                     {
                         "index":  16,
+                        "group":  "extension",
                         "title":  "Settings Modal — Naming \u0026 Media Preferences (Light)",
                         "id":  "projects/3441984249084218371/screens/node_8588685750458426880",
                         "width":  "1440",
@@ -136,6 +155,7 @@
                     },
                     {
                         "index":  17,
+                        "group":  "extension",
                         "title":  "UI State Board — Checking, Offline, Error, Saving \u0026 Saved (Light)",
                         "id":  "projects/3441984249084218371/screens/node_492286681769718599",
                         "width":  "1440",
@@ -144,6 +164,7 @@
                     },
                     {
                         "index":  18,
+                        "group":  "extension",
                         "title":  "Toolbar Popup (360px) — Online, Banners \u0026 Offline (Light)",
                         "id":  "projects/3441984249084218371/screens/node_9544226885261328463",
                         "width":  "1440",
@@ -152,11 +173,120 @@
                     },
                     {
                         "index":  19,
+                        "group":  "extension",
                         "title":  "Settings Modal (Light) — Stress Test (6 Worst-Case Scenarios)",
                         "id":  "projects/3441984249084218371/screens/node_16928480219045108392",
                         "width":  "1440",
-                        "height":  "1185",
+                        "height":  "1207",
                         "file":  "screens/19-settings-modal-light-stress-test-6-worst-case-scenar.html"
+                    },
+                    {
+                        "index":  20,
+                        "group":  "dashboard",
+                        "title":  "Control Center — Overview",
+                        "id":  "projects/3441984249084218371/screens/node_15711108762492822430",
+                        "width":  "1440",
+                        "height":  "900",
+                        "file":  "screens/20-control-center-overview.html"
+                    },
+                    {
+                        "index":  21,
+                        "group":  "dashboard",
+                        "title":  "Control Center — Overview (Collapsed Sidebar)",
+                        "id":  "projects/3441984249084218371/screens/node_4604939930036844266",
+                        "width":  "1440",
+                        "height":  "900",
+                        "file":  "screens/21-control-center-overview-collapsed-sidebar.html"
+                    },
+                    {
+                        "index":  22,
+                        "group":  "dashboard",
+                        "title":  "Control Center — Live Activity",
+                        "id":  "projects/3441984249084218371/screens/node_7798095589407839933",
+                        "width":  "1440",
+                        "height":  "1024",
+                        "file":  "screens/22-control-center-live-activity.html"
+                    },
+                    {
+                        "index":  23,
+                        "group":  "dashboard",
+                        "title":  "Control Center — Saved",
+                        "id":  "projects/3441984249084218371/screens/node_9493979383931389627",
+                        "width":  "1440",
+                        "height":  "1024",
+                        "file":  "screens/23-control-center-saved.html"
+                    },
+                    {
+                        "index":  24,
+                        "group":  "dashboard",
+                        "title":  "Control Center — Gallery",
+                        "id":  "projects/3441984249084218371/screens/node_12831325891165774682",
+                        "width":  "1440",
+                        "height":  "1024",
+                        "file":  "screens/24-control-center-gallery.html"
+                    },
+                    {
+                        "index":  25,
+                        "group":  "dashboard",
+                        "title":  "Control Center — Settings",
+                        "id":  "projects/3441984249084218371/screens/node_4543273701152064653",
+                        "width":  "1440",
+                        "height":  "1024",
+                        "file":  "screens/25-control-center-settings.html"
+                    },
+                    {
+                        "index":  26,
+                        "group":  "dashboard",
+                        "title":  "Control Center — States, Alerts \u0026 Modals",
+                        "id":  "projects/3441984249084218371/screens/node_10500598953206661615",
+                        "width":  "1440",
+                        "height":  "1024",
+                        "file":  "screens/26-control-center-states-alerts-modals.html"
+                    },
+                    {
+                        "index":  27,
+                        "group":  "dashboard",
+                        "title":  "Control Center — Overview (Light)",
+                        "id":  "projects/3441984249084218371/screens/node_10977429304155182963",
+                        "width":  "1440",
+                        "height":  "1024",
+                        "file":  "screens/27-control-center-overview-light.html"
+                    },
+                    {
+                        "index":  28,
+                        "group":  "dashboard",
+                        "title":  "Control Center — Live Activity (Light)",
+                        "id":  "projects/3441984249084218371/screens/node_6322220302658937922",
+                        "width":  "1440",
+                        "height":  "1024",
+                        "file":  "screens/28-control-center-live-activity-light.html"
+                    },
+                    {
+                        "index":  29,
+                        "group":  "dashboard",
+                        "title":  "Control Center — Saved (Light)",
+                        "id":  "projects/3441984249084218371/screens/node_13059624380297326711",
+                        "width":  "1440",
+                        "height":  "1024",
+                        "file":  "screens/29-control-center-saved-light.html"
+                    },
+                    {
+                        "index":  30,
+                        "group":  "dashboard",
+                        "title":  "Control Center — Gallery (Light)",
+                        "id":  "projects/3441984249084218371/screens/node_17139463304878580773",
+                        "width":  "1440",
+                        "height":  "1024",
+                        "file":  "screens/30-control-center-gallery-light.html"
+                    },
+                    {
+                        "index":  31,
+                        "group":  "dashboard",
+                        "title":  "Control Center — Settings (Light)",
+                        "id":  "projects/3441984249084218371/screens/node_2973242439511302533",
+                        "width":  "1440",
+                        "height":  "1024",
+                        "file":  "screens/31-control-center-settings-light.html"
                     }
                 ]
 }
