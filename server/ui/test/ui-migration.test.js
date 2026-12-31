@@ -94,3 +94,32 @@ test('Phase 1 utilities & state labels follow Save copy unification and compact 
   assert.equal(VIEW_STATUS.activity, 'Live stream active');
   assert.equal(VIEW_STATUS.settings, 'Local vault configuration');
 });
+
+test('Phase 2 Overview and Live activity have zero fake labels, real 60s trace, and Event Inspector', () => {
+  const html = read('index.html');
+  const activityJs = read('js/views/activity.js');
+  const mainJs = read('js/main.js');
+  const css = read('styles.css');
+
+  assert.doesNotMatch(html, /WS Open|Batch #|4\.8 MB\/s|req\/s|>Duration</, 'Live activity must not invent fake labels');
+  assert.doesNotMatch(activityJs, /WS Open|Batch #|4\.8 MB\/s|req\/s/, 'activity.js must not invent fake labels');
+  assert.match(activityJs, /store\.getState\(\)\.activeView !== 'activity'/, 'activity Esc handler must not swallow keys on other views');
+  assert.match(html, /id="filters" role="group"/, 'Live activity filter buttons should use role=group + aria-pressed');
+  assert.match(html, /id="tail-filters"[\s\S]*aria-pressed="true"/, 'Overview tail filters must include initial aria-pressed');
+  assert.match(css, /\.live-ctrl-dot/, 'forced-colors must style .live-ctrl-dot');
+  assert.match(css, /#view-activity\.on \{ height: auto; \}/, 'mobile/tablet Live activity must let Event Stream grow comfortably');
+  assert.match(html, /id="live-trace"/, 'Live activity must render 60s throughput trace');
+  assert.match(html, /id="ld-detail"/, 'Event Inspector must render structured detail pane');
+  assert.match(html, /id="log-drawer-copy"/, 'Event Inspector must include Copy JSON button');
+  assert.match(activityJs, /toLocaleString\(\)/, 'Profiles rows must format saved counts with locale separators');
+  assert.match(css, /\.pill\.live \.dot/, 'forced-colors must handle .pill.live .dot');
+  assert.match(css, /bottom:\s*calc\(96px \+ env\(safe-area-inset-bottom\)\)/, 'mobile toasts must clear bottom tab rail');
+  assert.match(mainJs, /Cannot reach InstaVault on localhost:/, 'offline renderSyncBanner must preserve offline #st-sub copy');
+  assert.match(mainJs, /Extension bridge ready/, 'Overview must not echo port outside sidebar footer when online');
+  assert.match(activityJs, /const logKey = l => \(l && \(l\.shortcode \|\| l\.filename\)\) \? `\$\{l\.shortcode \|\| ''\}::\$\{l\.filename \|\| ''\}` : '';/, 'logKey must match state.js upsert key without timestamp');
+  assert.match(activityJs, /populateLogDrawer\(sel\)/, 'Event Inspector must refresh live on in-place log updates');
+  assert.doesNotMatch(html, /id="stream-toggle"[^>]*aria-pressed/, '#stream-toggle must not invert aria-pressed with changing Live/Paused label');
+  assert.match(mainJs, /const live = !isOffline && !!\(a && a\.isActive\);/, 'offline state must clear live sync indicators');
+  assert.match(css, /\.act-side \{[^}]*min-height:\s*0;/s, '.act-side must allow shrinking on 1280x720 viewports');
+  assert.match(css, /#ld-status-chip \.s \{ background: var\(--s1\); \}/, 'Inspector status chip must stand out against .ld-meta-card well');
+});

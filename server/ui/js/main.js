@@ -99,19 +99,28 @@ function renderConnection(ok) {
     if (stSub) stSub.textContent = `Cannot reach InstaVault on localhost:${curPort}. Reconnecting…`;
     const stDot = $('#st-dot');
     if (stDot) stDot.className = 'dot off';
+    const dHost = $('#d-host');
+    if (dHost) dHost.textContent = `Unreachable on localhost:${curPort}`;
+    const navSyncDot = $('#nav-sync-dot');
+    if (navSyncDot) navSyncDot.classList.remove('live');
+    const riAct = $('[data-view="activity"]');
+    if (riAct) riAct.setAttribute('title', 'Live activity (2)');
+  } else {
+    renderSyncBanner(appStore.getState().activeSync, appStore.getState().latestEvent);
   }
 }
 
 function renderSyncBanner(a, latest) {
-  const live = !!(a && a.isActive);
+  const isOffline = appStore.getState().online === false;
+  const live = !isOffline && !!(a && a.isActive);
   const isPrep = live && a.stage === 'preparing';
   const p = $('#pill');
   if (p) {
-    p.classList.toggle('off', appStore.getState().online === false);
+    p.classList.toggle('off', isOffline);
     p.classList.toggle('live', live);
     const pt = $('#pill-t');
     if (pt) {
-      if (appStore.getState().online === false) {
+      if (isOffline) {
         pt.textContent = 'App offline';
       } else {
         pt.textContent = live
@@ -121,10 +130,10 @@ function renderSyncBanner(a, latest) {
     }
   }
   const stDot = $('#st-dot');
-  if (stDot) stDot.className = 'dot' + (live ? ' live' : appStore.getState().online === false ? ' off' : '');
+  if (stDot) stDot.className = 'dot' + (live ? ' live' : isOffline ? ' off' : '');
   const stMain = $('#st-main');
   if (stMain) {
-    stMain.textContent = appStore.getState().online === false
+    stMain.textContent = isOffline
       ? 'Offline'
       : live
         ? (isPrep ? `Preparing ${a.username ? '@' + a.username : 'media'}…` : `Syncing @${a.username || 'unknown'}`)
@@ -137,13 +146,25 @@ function renderSyncBanner(a, latest) {
   const last = latest || (a && a.liveLogs && a.liveLogs.slice(-1)[0]);
   const stSub = $('#st-sub');
   if (stSub) {
-    stSub.textContent = live
-      ? (isPrep
-          ? 'Fetching post metadata from Instagram…'
-          : (last
-              ? `${last.filename || last.shortcode}${last.size ? ` (${fmtBytes(last.size)})` : ''} — ${last.status === 'completed' ? 'saved' : last.status === 'skipped' ? 'duplicate skipped' : last.status === 'failed' ? 'failed to save' : last.status}`
-              : 'Receiving media from browser extension…'))
-      : 'Waiting for the extension. Open an Instagram profile to start saving.';
+    if (appStore.getState().online === false) {
+      stSub.textContent = `Cannot reach InstaVault on localhost:${location.port || '19201'}. Reconnecting…`;
+    } else {
+      stSub.textContent = live
+        ? (isPrep
+            ? 'Fetching post metadata from Instagram…'
+            : (last
+                ? `${last.filename || last.shortcode}${last.size ? ` (${fmtBytes(last.size)})` : ''} — ${last.status === 'completed' ? 'saved' : last.status === 'skipped' ? 'duplicate skipped' : last.status === 'failed' ? 'failed to save' : last.status}`
+                : 'Receiving media from browser extension…'))
+        : 'Waiting for the extension. Open an Instagram profile to start saving.';
+    }
+  }
+  const dHost = $('#d-host');
+  if (dHost) {
+    dHost.textContent = appStore.getState().online === false
+      ? `Unreachable on localhost:${location.port || '19201'}`
+      : live
+        ? 'Syncing via extension'
+        : 'Extension bridge ready';
   }
 }
 
@@ -155,7 +176,6 @@ function renderStatsSummary({ stats, disk, activeSync }) {
   if ($('#stat-unique-accounts')) $('#stat-unique-accounts').textContent = num(stats.uniqueAccounts);
 
   const curPort = location.port || '19201';
-  if ($('#d-host')) $('#d-host').textContent = `listening on localhost:${curPort}`;
   if ($('#rf-ver') && stats.version) {
     const cleanVer = 'v' + String(stats.version).replace(/^v/i, '');
     $('#rf-ver').textContent = cleanVer;
@@ -165,7 +185,7 @@ function renderStatsSummary({ stats, disk, activeSync }) {
     $('#rf-port').textContent = ':' + curPort;
     if ($('#rf-port-c')) $('#rf-port-c').textContent = ':' + curPort;
   }
-  if ($('#settings-meta')) $('#settings-meta').textContent = `SQLite Config · :${curPort}`;
+  if ($('#settings-meta')) $('#settings-meta').textContent = 'SQLite Config';
 
   if (disk) {
     if ($('#disk-text')) $('#disk-text').textContent = `${fmtBytes(disk.used)} of ${fmtBytes(disk.total)}`;
