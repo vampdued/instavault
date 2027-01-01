@@ -595,8 +595,44 @@ export function initGalleryView({ client, store }) {
     trig?.setAttribute('aria-expanded', 'false');
   }
 
+  function closeDateMenu() {
+    const menu = $('#date-menu');
+    const trig = $('#date-trigger');
+    if (!menu) return;
+    menu.hidden = true;
+    menu.classList.remove('open');
+    trig?.setAttribute('aria-expanded', 'false');
+  }
+
+  function openDateMenu() {
+    closeSortMenu();
+    closeProfileMenu();
+    const menu = $('#date-menu');
+    const trig = $('#date-trigger');
+    if (!menu) return;
+    menu.hidden = false;
+    menu.classList.add('open');
+    trig?.setAttribute('aria-expanded', 'true');
+    const activeItem = menu.querySelector('.dd-item.on') || menu.querySelector('.dd-item');
+    activeItem?.focus();
+  }
+
+  function applyDateSetting() {
+    const lbl = $('#date-label');
+    const item = $$('#date-menu .dd-item').find(i => i.dataset.val === dateRange) || $('#date-menu .dd-item');
+    if (!item) return;
+    $$('#date-menu .dd-item').forEach(i => {
+      const isSel = i === item;
+      i.classList.toggle('on', isSel);
+      i.setAttribute('aria-selected', String(isSel));
+    });
+    const text = item.querySelector('.dd-item-text');
+    if (text && lbl) lbl.textContent = text.textContent;
+  }
+
   function openProfileMenu() {
     closeSortMenu();
+    closeDateMenu();
     const pop = $('#profile-popover');
     const trig = $('#profile-picker-btn');
     if (!pop) return;
@@ -725,6 +761,7 @@ export function initGalleryView({ client, store }) {
 
   function openSortMenu() {
     closeProfileMenu();
+    closeDateMenu();
     const sortMenu = $('#sort-menu');
     const sortTrigger = $('#sort-trigger');
     if (!sortMenu) return;
@@ -1034,7 +1071,7 @@ export function initGalleryView({ client, store }) {
     inspectedShortcode = '';
     if ($('#profile-search')) $('#profile-search').value = '';
     if ($('#gallery-search')) $('#gallery-search').value = '';
-    if ($('#date-filter')) $('#date-filter').value = 'all';
+    applyDateSetting();
     $$('#types .seg').forEach(x => {
       const on = x.dataset.t === 'all';
       x.classList.toggle('on', on);
@@ -1327,6 +1364,7 @@ export function initGalleryView({ client, store }) {
   function openLB(i, s = 0) {
     closeSortMenu();
     closeProfileMenu();
+    closeDateMenu();
     const lb = $('#lb'), lbi = $('#lb-img'), lbv = $('#lb-vid');
     const p = shown[i];
     if (!p) return;
@@ -1393,6 +1431,12 @@ export function initGalleryView({ client, store }) {
       $('#profile-picker-btn')?.focus();
       return true;
     }
+    if (e.key === 'Escape' && !$('#date-menu')?.hidden) {
+      e.preventDefault();
+      closeDateMenu();
+      $('#date-trigger')?.focus();
+      return true;
+    }
     if (!lb || !lb.classList.contains('on')) return false;
     const k = e.key.toLowerCase();
     const lbv = $('#lb-vid');
@@ -1417,6 +1461,7 @@ export function initGalleryView({ client, store }) {
   store.subscribe('viewChanged', ({ view }) => {
     closeSortMenu();
     closeProfileMenu();
+    closeDateMenu();
     if (view === 'gallery') {
       applyGalleryLayout();
       const targetUser = getGalleryUser();
@@ -1568,11 +1613,43 @@ export function initGalleryView({ client, store }) {
       renderGallery();
     }, 100);
   });
-  $('#date-filter')?.addEventListener('change', e => {
-    dateRange = e.target.value || 'all';
-    inspectedIdx = -1;
-    renderGallery();
-  });
+  const dateTrigger = $('#date-trigger');
+  const dateMenu = $('#date-menu');
+  if (dateTrigger && dateMenu) {
+    applyDateSetting();
+    dateTrigger.onclick = e => {
+      e.stopPropagation();
+      if (dateMenu.hidden || !dateMenu.classList.contains('open')) openDateMenu(); else closeDateMenu();
+    };
+    document.addEventListener('pointerdown', e => {
+      if (!dateMenu.hidden && !e.target.closest('#date-dd')) closeDateMenu();
+    }, true);
+    window.addEventListener('blur', closeDateMenu);
+    dateTrigger.onkeydown = e => {
+      if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDateMenu(); }
+    };
+    dateMenu.onkeydown = e => {
+      const items = [...dateMenu.querySelectorAll('.dd-item')];
+      if (!items.length) return;
+      const idx = items.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') { e.preventDefault(); items[(idx + 1) % items.length].focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); items[(idx - 1 + items.length) % items.length].focus(); }
+      else if (e.key === 'Home') { e.preventDefault(); items[0].focus(); }
+      else if (e.key === 'End') { e.preventDefault(); items[items.length - 1].focus(); }
+      else if (e.key === 'Escape') { e.preventDefault(); closeDateMenu(); dateTrigger.focus(); }
+      else if (e.key === 'Tab') closeDateMenu();
+    };
+    dateMenu.onclick = e => {
+      const item = e.target.closest('.dd-item');
+      if (!item) { closeDateMenu(); return; }
+      dateRange = item.dataset.val || 'all';
+      applyDateSetting();
+      closeDateMenu();
+      dateTrigger.focus();
+      inspectedIdx = -1;
+      renderGallery();
+    };
+  }
   $('#gl-clear-filters')?.addEventListener('click', resetAllFilters);
   $('#gl-batch-clear')?.addEventListener('click', () => {
     glSelected.clear();

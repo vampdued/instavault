@@ -155,7 +155,8 @@ test('Phase 4 Gallery & Zen Lightbox preserve exports, keep dark stage in Light 
   const css = read('styles.css');
 
   assert.match(html, /id="profile-picker-btn"/, 'Gallery must use scalable searchable profile picker dropdown');
-  assert.match(html, /id="date-filter"/, 'Gallery must provide date range filter');
+  assert.match(html, /id="date-trigger"[^>]*aria-controls="date-menu"/, 'Gallery must use custom Sharp Flat date range dropdown');
+  assert.doesNotMatch(html, /<select[^>]*id="date-filter"/, 'Gallery date filter must not use unstyled native select');
   assert.match(html, /id="gl-active-filters"/, 'Gallery must show active filter count and Clear');
   assert.match(html, /id="gl-batch-bar"/, 'Gallery must provide inline batch selection bar');
   assert.match(html, /id="gl-inspector"/, 'Gallery must render Inspector rail on desktop');

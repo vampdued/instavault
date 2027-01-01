@@ -1133,18 +1133,8 @@ tr.selected:hover td { background: var(--blue-bg); }
 .gl-search { padding: 8px 10px; border-bottom: 1px solid var(--ln); background: var(--s1); }
 .gl-search input { width: 100%; }
 .gl-search-wrap input { width: 224px; height: 30px; }
-.gl-select {
-  height: 30px;
-  padding: 0 8px;
-  background: var(--well);
-  color: var(--tx);
-  border: 1px solid var(--ol);
-  border-radius: var(--r-sm);
-  font: 500 12px/1 var(--fb);
-  cursor: pointer;
-}
-.gl-select:hover { background: var(--hover); }
-.gl-select:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; }
+.gl-date-trigger { height: 30px; min-width: 112px; justify-content: space-between; }
+.gl-date-menu { left: 0; right: auto; min-width: 160px; }
 .gl-active-filters { display: inline-flex; align-items: center; gap: 6px; }
 .gl-filter-chip { padding: 3px 7px; border-radius: var(--r-sm); background: var(--blue-bg); border: 1px solid var(--blue-border); color: var(--blue-fg); font-size: 11px; }
 .gl-clear-link { text-decoration: underline; text-underline-offset: 2px; color: var(--mu); }

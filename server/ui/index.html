@@ -438,13 +438,30 @@ try {
               <input type="search" id="gallery-search" placeholder="Search shortcode, file, @user…" aria-label="Search gallery media">
             </div>
 
-            <label class="sr-only" for="date-filter">Date range</label>
-            <select id="date-filter" class="gl-select" aria-label="Filter by date range">
-              <option value="all" selected>All dates</option>
-              <option value="24h">Last 24 hours</option>
-              <option value="7d">Last 7 days</option>
-              <option value="30d">Last 30 days</option>
-            </select>
+            <div class="dd" id="date-dd">
+              <button type="button" class="dd-trigger gl-date-trigger" id="date-trigger" aria-haspopup="listbox" aria-controls="date-menu" aria-expanded="false" aria-label="Filter by date range">
+                <span id="date-label">All dates</span>
+                <i data-i="chevron" data-s="14" class="dd-chevron"></i>
+              </button>
+              <div class="dd-menu gl-date-menu" id="date-menu" role="listbox" aria-label="Date range" hidden>
+                <button type="button" class="dd-item on" data-val="all" role="option" aria-selected="true">
+                  <span class="dd-item-text">All dates</span>
+                  <i data-i="check" data-s="14"></i>
+                </button>
+                <button type="button" class="dd-item" data-val="24h" role="option" aria-selected="false">
+                  <span class="dd-item-text">Last 24 hours</span>
+                  <i data-i="check" data-s="14"></i>
+                </button>
+                <button type="button" class="dd-item" data-val="7d" role="option" aria-selected="false">
+                  <span class="dd-item-text">Last 7 days</span>
+                  <i data-i="check" data-s="14"></i>
+                </button>
+                <button type="button" class="dd-item" data-val="30d" role="option" aria-selected="false">
+                  <span class="dd-item-text">Last 30 days</span>
+                  <i data-i="check" data-s="14"></i>
+                </button>
+              </div>
+            </div>
 
             <div id="gl-active-filters" class="gl-active-filters" hidden>
               <span class="gl-filter-chip mono tabular" id="gl-filter-count">0 filters</span>
