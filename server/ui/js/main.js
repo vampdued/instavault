@@ -90,6 +90,13 @@ function renderConnection(ok) {
     if (!ok) p.classList.remove('live');
   }
   const curPort = location.port || '19201';
+  const offBanner = $('#offline-banner');
+  if (offBanner) offBanner.hidden = ok;
+  if ($('#offline-title')) $('#offline-title').textContent = `App offline · localhost:${curPort} unreachable`;
+  if ($('#rf-port')) {
+    $('#rf-port').textContent = ':' + curPort;
+    if ($('#rf-port-c')) $('#rf-port-c').textContent = ':' + curPort;
+  }
   if (!ok) {
     const pt = $('#pill-t');
     if (pt) pt.textContent = 'App offline';
@@ -226,6 +233,7 @@ function renderStatsSummary({ stats, disk, activeSync }) {
 appStore.subscribe('connectionChanged', ({ online }) => renderConnection(online));
 appStore.subscribe('statsUpdated', payload => renderStatsSummary(payload));
 appStore.subscribe('syncEvent', ({ activeSync, latest }) => renderSyncBanner(activeSync, latest));
+$('#offline-retry-btn')?.addEventListener('click', () => appStore.refreshStats());
 
 /* Navigation via App Store */
 appStore.subscribe('viewChanged', ({ view }) => {

@@ -102,6 +102,16 @@ try {
 
     <main class="pane" id="main">
     <h1 class="sr-only" id="view-h1">Overview</h1>
+    <div id="offline-banner" class="pn offline-banner" role="alert" hidden>
+      <div class="offline-left">
+        <span class="dot off" aria-hidden="true"></span>
+        <div class="offline-copy">
+          <strong id="offline-title">App offline · localhost:19201 unreachable</strong>
+          <span class="mu">Saved records remain browsable in read-only mode. Start the InstaVault app to resume saving and live streaming.</span>
+        </div>
+      </div>
+      <button type="button" class="btn pri" id="offline-retry-btn"><i data-i="refresh" data-s="14"></i>Retry connection</button>
+    </div>
     <!-- OVERVIEW DASHBOARD -->
     <section id="view-dashboard" data-view-panel="dashboard" class="view"><div class="dg">
       <div class="pn c7">
@@ -149,7 +159,7 @@ try {
         <div id="tail"></div>
       </div>
       <div class="pn c5">
-        <div class="ph"><span>Vault Storage</span><span class="warn" id="disk-warn" hidden>Storage Low (&gt;90%)</span></div>
+        <div class="ph"><span>Vault Storage</span><span class="warn" id="disk-warn" hidden>Storage Critical (&gt;90%)</span></div>
         <div class="pb pb-storage">
           <div class="big2 tabular" id="disk-text">Calculating…</div>
           <div class="gauge" id="gauge" role="progressbar" aria-label="Vault storage usage" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
@@ -567,77 +577,114 @@ try {
 
     <!-- SETTINGS -->
     <section id="view-settings" data-view-panel="settings" class="view">
-      <div class="pn" style="max-width:720px">
-        <div class="ph"><span>Vault Storage Configuration</span><span class="chip-mono" id="settings-meta">SQLite Config</span></div>
-        <form id="sform">
-          <div>
-            <label class="l" for="base-dir">Save directory</label>
-            <div style="display:flex;gap:.5rem;align-items:center">
-              <input type="text" id="base-dir" placeholder="C:\Users\Name\Downloads\Instagram" autocomplete="off" spellcheck="false" style="flex:1">
-              <button type="button" class="btn" id="verify-dir-btn"><i data-i="set" data-s="14"></i>Verify path</button>
-            </div>
-            <div id="dir-status" class="dir-status" hidden>
-              <span class="dot ok"></span>
-              <span id="dir-status-text">Path format verified</span>
-            </div>
-            <p class="hp">Root folder where media files and profiles are saved on disk.</p>
-          </div>
-          <div>
-            <span class="l" id="fs-l">Folder organization</span>
-            <div class="opts" role="radiogroup" aria-labelledby="fs-l">
-              <label><input type="radio" name="fs" value="profile" checked><span><b>One folder per profile (Recommended)</b><small>/Instagram/username/filename.jpg</small></span></label>
-              <label><input type="radio" name="fs" value="flat"><span><b>Single flat folder</b><small>/Instagram/filename.jpg</small></span></label>
-              <label><input type="radio" name="fs" value="profile_type"><span><b>Profile, split by media type</b><small>/Instagram/username/videos/filename.mp4</small></span></label>
-            </div>
-            <div class="tree-box" id="tree-preview">
-              <b>Directory structure preview:</b><br>
-              <pre id="tree-pre" style="font-family:inherit;margin-top:.3rem"></pre>
-            </div>
-          </div>
-          <div style="display:flex;gap:.75rem;align-items:center">
-            <button type="submit" class="btn pri" id="save">Save configuration</button>
-            <span class="mu" id="save-hint" style="font-size:.75rem"></span>
-          </div>
-        </form>
-      </div>
+      <div class="set-grid">
+        <!-- LEFT (7 col): Vault Storage Configuration -->
+        <div class="pn c7 set-card">
+          <div class="ph"><span>Vault Storage Configuration</span><span class="chip-mono" id="settings-meta">SQLite Config</span></div>
+          <form id="sform" class="set-form">
+            <div class="set-body">
+              <div class="set-field">
+                <label class="l" for="base-dir">Save directory</label>
+                <div class="set-dir-row">
+                  <input type="text" id="base-dir" class="mono" placeholder="C:\Users\Name\Instagram" autocomplete="off" spellcheck="false">
+                  <button type="button" class="btn" id="verify-dir-btn"><i data-i="folderCheck" data-s="14"></i>Verify path</button>
+                </div>
+                <div id="dir-status" class="dir-status" hidden>
+                  <span class="dot ok" aria-hidden="true"></span>
+                  <span id="dir-status-text">Path format verified</span>
+                </div>
+                <p class="hp">Root folder where media files and profiles are saved on disk.</p>
+              </div>
 
-      <div class="pn" style="max-width:720px;margin-top:1rem">
-        <div class="ph"><span>Vault Backup &amp; Restore</span><span class="chip-mono">SQLite .db</span></div>
-        <div class="backup-body">
-          <div class="backup-sec">
-            <span class="l">Export Vault Backup</span>
-            <p class="hp" style="margin-top:0">Export a portable SQLite <code>.db</code> snapshot of your saved history, skipped items, and settings to migrate between PCs or recover after a reinstall. Media files are not included.</p>
-            <div style="margin-top:.65rem">
+              <div class="set-field">
+                <span class="l" id="fs-l">Folder organization</span>
+                <div class="opts" role="radiogroup" aria-labelledby="fs-l">
+                  <label class="org-opt">
+                    <input type="radio" name="fs" value="profile" checked>
+                    <span><b>One folder per profile (Recommended)</b><small>Groups all saved posts and reels inside each @username directory</small></span>
+                  </label>
+                  <label class="org-opt">
+                    <input type="radio" name="fs" value="flat">
+                    <span><b>Single flat folder</b><small>Places every saved file directly in the root save directory</small></span>
+                  </label>
+                  <label class="org-opt">
+                    <input type="radio" name="fs" value="profile_type">
+                    <span><b>Profile, split by media type</b><small>Separates photos and videos under each @username folder</small></span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="set-field">
+                <div class="set-tree-head">
+                  <span class="l">Directory structure preview</span>
+                  <span class="chip-mono">Live tree</span>
+                </div>
+                <pre id="tree-pre" class="tree-box mono"></pre>
+              </div>
+            </div>
+
+            <div class="set-foot">
+              <span class="mu set-foot-note" id="save-hint">Changes apply to subsequent saves</span>
+              <button type="submit" class="btn pri" id="save">Save configuration</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- RIGHT (5 col): Vault Backup & Restore -->
+        <div class="pn c5 set-card">
+          <div class="ph"><span>Vault Backup &amp; Restore</span><span class="chip-mono">SQLite .db</span></div>
+          <div class="backup-body">
+            <div class="backup-export-well">
+              <div class="backup-well-head">
+                <span class="l">Export Vault Backup</span>
+                <span class="mono mu" id="backup-meta">SQLite snapshot</span>
+              </div>
+              <p class="hp">Export a portable <code>.db</code> snapshot of your saved index, skipped log, and path configuration to migrate between PCs or recover after a reinstall. Media files are not included.</p>
               <button type="button" class="btn" id="export-db-btn"><i data-i="dl" data-s="14"></i>Export Vault Backup</button>
             </div>
+
+            <div class="backup-sec backup-div">
+              <span class="l">Import Vault Backup</span>
+              <p class="hp">Select a previously exported <code>.db</code> Vault Backup (or <code>.bak</code> Safety Snapshot).</p>
+              <div class="file-row">
+                <input type="file" id="import-db-file" accept=".db,.bak,.sqlite,.sqlite3" hidden>
+                <button type="button" class="btn" id="pick-db-btn">Choose .db / .bak</button>
+                <span class="mono mu set-file-label" id="import-file-label">No file selected</span>
+              </div>
+
+              <div class="opts opts-grid" role="radiogroup" aria-label="Import mode">
+                <label>
+                  <input type="radio" name="import-mode" value="replace" checked>
+                  <span><b>Replace</b><small>Restore backup &amp; wipe current index</small></span>
+                </label>
+                <label>
+                  <input type="radio" name="import-mode" value="merge">
+                  <span><b>Merge</b><small>Keep existing &amp; add missing rows</small></span>
+                </label>
+              </div>
+
+              <div id="overwrite-basedir-wrap" class="set-switch-card">
+                <div class="set-switch-copy">
+                  <label for="overwrite-basedir" class="set-switch-title">Also overwrite save directory from backup</label>
+                  <span class="set-switch-sub">When off, this PC's save directory is preserved and paths are rebased automatically.</span>
+                </div>
+                <input type="checkbox" id="overwrite-basedir" class="iv-switch" role="switch">
+              </div>
+
+              <div class="safety-note">
+                <i data-i="shield" data-s="16" class="safety-ic"></i>
+                <span><strong>Safety Snapshot:</strong> Automatically writes a local <code>.bak</code> copy of your current SQLite database before any changes are applied.</span>
+              </div>
+
+              <div id="import-status" class="dir-status" hidden>
+                <span class="dot ok" aria-hidden="true"></span>
+                <span id="import-status-text"></span>
+              </div>
+            </div>
           </div>
 
-          <div class="backup-sec backup-div">
-            <span class="l">Import Vault Backup</span>
-            <p class="hp" style="margin-top:0">Select a previously exported <code>.db</code> Vault Backup (or <code>.bak</code> Safety Snapshot). An automatic Safety Snapshot is saved before any changes are applied.</p>
-            <div class="file-row">
-              <input type="file" id="import-db-file" accept=".db,.bak,.sqlite,.sqlite3" hidden>
-              <button type="button" class="btn" id="pick-db-btn">Choose backup file…</button>
-              <span class="mono mu" id="import-file-label" style="font-size:.75rem">No file selected</span>
-            </div>
-            <div class="opts" role="radiogroup" aria-label="Import mode" style="margin-top:.75rem">
-              <label><input type="radio" name="import-mode" value="replace" checked><span><b>Replace current database (Recommended)</b><small>Wipes current history and restores the backup</small></span></label>
-              <label><input type="radio" name="import-mode" value="merge"><span><b>Merge into current database</b><small>Adds missing records without overwriting existing local rows or settings</small></span></label>
-            </div>
-            <div id="overwrite-basedir-wrap" style="margin-top:.65rem">
-              <label class="chk-row">
-                <input type="checkbox" id="overwrite-basedir">
-                <span>Also overwrite save directory from backup</span>
-              </label>
-              <p class="hp">When unchecked, this PC's save directory is preserved and imported file paths are rebased automatically.</p>
-            </div>
-            <div style="display:flex;gap:.75rem;align-items:center;margin-top:.85rem">
-              <button type="button" class="btn pri" id="import-db-btn" disabled>Import Vault Backup</button>
-            </div>
-            <div id="import-status" class="dir-status" hidden>
-              <span class="dot ok"></span>
-              <span id="import-status-text"></span>
-            </div>
+          <div class="set-foot set-foot-end">
+            <button type="button" class="btn pri" id="import-db-btn" disabled><i data-i="upload" data-s="14"></i>Import Vault Backup</button>
           </div>
         </div>
       </div>
@@ -694,11 +741,19 @@ try {
 <!-- CONFIRMATION MODAL -->
 <div id="confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-msg">
   <div class="confirm-box">
-    <h3 id="confirm-title">Confirm action</h3>
-    <p id="confirm-msg"></p>
+    <div class="confirm-head">
+      <div class="confirm-title-row">
+        <span class="dot off" aria-hidden="true"></span>
+        <h3 id="confirm-title">Confirm action</h3>
+      </div>
+      <button type="button" class="ib" id="confirm-close" aria-label="Close modal"><i data-i="x" data-s="16"></i></button>
+    </div>
+    <div class="confirm-body">
+      <p id="confirm-msg"></p>
+    </div>
     <div class="confirm-actions">
       <button type="button" class="btn" id="confirm-cancel">Cancel</button>
-      <button type="button" class="btn dng" id="confirm-ok">Confirm</button>
+      <button type="button" class="btn dng-solid" id="confirm-ok">Confirm</button>
     </div>
   </div>
 </div>

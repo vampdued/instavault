@@ -165,10 +165,35 @@ test('Phase 4 Gallery & Zen Lightbox preserve exports, keep dark stage in Light 
   assert.match(css, /#lb\s*\{[^}]*background:\s*#0C1014;/s, 'Zen Lightbox must stay dark #0C1014 in both themes');
   assert.match(css, /@media \(hover: none\), \(pointer: coarse\)[\s\S]*\.gl-cb-wrap/, 'touch/coarse pointers must keep selection checkboxes visible');
   assert.match(glJs, /data-open="/, 'Gallery cards must use separate button and checkbox sibling markup');
-  assert.match(css, /\.iv-checkbox:focus-visible \{ outline-color: Highlight; \}/, 'Phase 3 P2 nit: forced-colors checkbox focus ring');
+  assert.match(css, /\.iv-checkbox:focus-visible(?:,\s*\.iv-switch:focus-visible)? \{ outline-color: Highlight; \}/, 'Phase 3 P2 nit: forced-colors checkbox focus ring');
   assert.match(html, /id="gl-scroll-sentinel"/, 'Infinite scroll sentinel must live inside scrolling .gm container');
   assert.match(html, /id="profile-picker-btn"[^>]*aria-controls="profile-popover"/, 'Profile picker must expose aria-controls');
   assert.match(css, /#lb\.zen \.lbi \{[^}]*visibility:\s*hidden;/s, 'Zen mode must hide .lbi from focus and screen readers');
   assert.match(css, /#lb:not\(\.zen\) #lb-close-top \{ display: none; \}/, 'Lightbox must not display duplicate close buttons');
   assert.match(css, /\.gi-stage img, \.gi-stage video \{[^}]*object-fit:\s*contain;/s, 'Inspector stage must not crop portrait media');
+});
+
+test('Phase 5 Settings, States, Modals, and copy unification have zero Download leaks or invented settings', () => {
+  const html = read('index.html');
+  const setJs = read('js/views/settings.js');
+  const glJs = read('js/views/gallery.js');
+  const css = read('styles.css');
+
+  assert.doesNotMatch(setJs, /\[Download Directory\]|Existing download and skip|downloadsAdded\} downloads|totalDownloads\} downloads/i, 'settings.js must unify on Saved copy');
+  assert.doesNotMatch(html, /auto-saved locally|Save video thumbnail|auth token|disk threshold/i, 'Settings must not invent fake features or auto-saved claim');
+  assert.doesNotMatch(html, /placeholder="C:\\Users\\Name\\Downloads/i, 'Save directory placeholder must not reference Downloads');
+  assert.match(html, /id="offline-banner"[^>]*role="alert"/, 'Offline recovery banner must use role=alert');
+  assert.match(html, /id="confirm-close"/, 'Destructive alertdialog must include close button');
+  assert.match(html, /Changes apply to subsequent saves/, 'Settings footer must accurately state save behavior');
+  assert.match(css, /\.toast\.warning \.toast-shape \{[^}]*background:\s*transparent;/s, 'Warning toast must use hollow ring shape');
+  assert.match(css, /\.iv-switch:checked::before/, 'Settings overwrite toggle must use Option A square switch');
+  assert.match(glJs, /const uname = p\.username \|\| 'unknown';/, 'Phase 4 P2 nit: openLB must guard null username');
+  assert.match(glJs, /!el\.closest\('\[inert\]'\) && el\.offsetParent !== null/, 'Phase 4 P2 nit: Lightbox focus trap must skip inert controls');
+
+  // Verify zero visible "Download" text leaks across index.html (ignoring API ids/attributes like download / view-downloads)
+  const visibleText = html
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<[^>]+>/g, ' ');
+  assert.doesNotMatch(visibleText, /\bdownloads?\b/i, 'Visible UI copy in index.html must not contain Download/Downloads');
 });

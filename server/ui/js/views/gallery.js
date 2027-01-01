@@ -1338,10 +1338,11 @@ export function initGalleryView({ client, store }) {
     cur = i;
     slide = Math.max(0, Math.min(s, p.items.length - 1));
     const it = p.items[slide], u = client.mediaUrl(it);
+    const uname = p.username || 'unknown';
     if (isVid(it.filename)) {
       lbi.hidden = true; lbv.hidden = false; lbv.src = u; lbv.play().catch(() => {});
     } else {
-      lbv.pause(); lbv.removeAttribute('src'); lbv.hidden = true; lbi.hidden = false; lbi.src = u; lbi.alt = `Post by @${p.username}`;
+      lbv.pause(); lbv.removeAttribute('src'); lbv.hidden = true; lbi.hidden = false; lbi.src = u; lbi.alt = `Post by @${uname}`;
     }
     const multi = p.items.length > 1;
     $('#lb-prev').hidden = $('#lb-next').hidden = !multi;
@@ -1351,8 +1352,8 @@ export function initGalleryView({ client, store }) {
     $('#lb-download-quick').download = it.filename || 'media';
     $('#lb-download-btn').href = u;
     $('#lb-download-btn').download = it.filename || 'media';
-    $('#lb-user').textContent = '@' + p.username;
-    $('#lb-av').textContent = p.username.slice(0, 2).toUpperCase();
+    $('#lb-user').textContent = '@' + uname;
+    $('#lb-av').textContent = uname.slice(0, 2).toUpperCase();
     $('#lb-code').textContent = p.shortcode + (multi ? ` · ${slide + 1} of ${p.items.length}` : '');
     $('#lb-date').textContent = fmtDate(it.downloadedAt);
     $('#lb-size').textContent = fmtBytes(it.fileSize) + (multi ? ` (post total ${fmtBytes(p.fileSize)})` : '');
@@ -1402,7 +1403,8 @@ export function initGalleryView({ client, store }) {
     else if (e.key === 'ArrowRight') stepLB(1);
     else if (e.key === ' ' && lbv && !lbv.hidden && document.activeElement !== lbv) { e.preventDefault(); lbv.paused ? lbv.play() : lbv.pause(); }
     else if (e.key === 'Tab') {
-      const f = $$('#lb button:not([hidden]), #lb a:not([hidden]), #lb video[controls]:not([hidden])');
+      const f = $$('#lb button:not([hidden]), #lb a:not([hidden]), #lb video[controls]:not([hidden])')
+        .filter(el => !el.closest('[inert]') && el.offsetParent !== null);
       if (!f.length) return true;
       const a = f[0], z = f[f.length - 1];
       if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
