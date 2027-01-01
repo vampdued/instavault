@@ -4529,7 +4529,9 @@
             }
             U.Ti(frame, route.shortcode);
           }
-          for (let i of t) e(i);
+          for (let i of t) {
+            try { e(i); } catch (_) {}
+          }
           mountActivePostMediaCheckbox();
           (U.posts_interval &&
             (clearInterval(U.posts_interval), (U.posts_interval = null)),
@@ -4540,7 +4542,11 @@
                 let i = document.querySelectorAll(
                   'a[href*="/p/"] ,a[href*="/reel/"]',
                 );
-                if (i && i.length) for (let t of i) e(t);
+                if (i && i.length) {
+                  for (let link of i) {
+                    try { e(link); } catch (_) {}
+                  }
+                }
                 mountActivePostMediaCheckbox();
               });
             }, 500)));
@@ -5212,7 +5218,17 @@
       }
       function J() {
         const initRoute = getCurrentRoute();
-        let lastPageName = (initRoute.segments && initRoute.segments[0]) || null;
+        function routeContextKey(r) {
+          if (!r) return "unknown::::";
+          return [
+            r.type || "unknown",
+            r.username || "",
+            r.collectionId || "",
+            r.audioId || "",
+            r.locationId || "",
+          ].join(":");
+        }
+        let lastPageName = routeContextKey(initRoute);
         function navKeyOf(href) {
           try {
             const u = new URL(href);
@@ -5245,21 +5261,25 @@
           const currentKey = navKeyOf(location.href);
           if (currentKey === lastNavKey) return;
           lastNavKey = currentKey;
-          const resolvedPage =
+          const curRoute = getCurrentRoute();
+          const resolvedSeg =
             pageName !== undefined
               ? pageName
-              : (getCurrentRoute().segments && getCurrentRoute().segments[0]) || null;
+              : (curRoute.segments && curRoute.segments[0]) || null;
           const isPostModalRoute =
-            resolvedPage !== null && postRouteNames.includes(resolvedPage);
+            curRoute.type === "post" ||
+            curRoute.type === "reel" ||
+            (resolvedSeg !== null && postRouteNames.includes(resolvedSeg));
+          const resolvedContextKey = routeContextKey(curRoute);
           const sameContext =
-            isPostModalRoute || resolvedPage === lastPageName;
+            isPostModalRoute || resolvedContextKey === lastPageName;
           if (!sameContext) {
             U.ki();
             E.ke();
             x.ke();
           }
           if (!isPostModalRoute) {
-            lastPageName = resolvedPage;
+            lastPageName = resolvedContextKey;
           }
           H();
           const openDrawer = document.querySelector(".iv-edge-drawer.iv-open");
