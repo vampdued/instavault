@@ -2117,6 +2117,9 @@
                   C.Tt();
                 } else {
                   U.Je();
+                  if (!U.posts_interval && !freshCaps.isGuide && !freshCaps.isSavedPreview && !freshCaps.isReelsFeed) {
+                    freshCaps.isHomeOrTimeline ? U.Ii() : U.Ai();
+                  }
                 }
               } else {
                 U.Ve();
@@ -2507,8 +2510,12 @@
                 if (!curModeDisabled.mark) {
                   if (!document.querySelector(".mdfi-mark-checkbox-base")) {
                     C.Tt();
-                  } else if (U.isCheckboxesHide) {
-                    U.Je();
+                  } else {
+                    if (U.isCheckboxesHide) U.Je();
+                    const curCaps = getCurrentCapabilities();
+                    if (!U.posts_interval && !curCaps.isGuide && !curCaps.isSavedPreview && !curCaps.isReelsFeed) {
+                      curCaps.isHomeOrTimeline ? U.Ii() : U.Ai();
+                    }
                   }
                 }
               }
@@ -4318,6 +4325,7 @@
           n.className = "mdfi-checkbox-checkmark";
           let r = document.createElement("label");
           ((r.className = "mdfi-checkbox-container"),
+            s && r.setAttribute("data-shortcode", s),
             r.addEventListener("click", (ev) => ev.stopPropagation()),
             r.appendChild(i),
             r.appendChild(n),
@@ -4503,7 +4511,8 @@
                 : document.querySelector("main") || document.body;
             if (!scope) return;
             const mediaList = Array.from(scope.querySelectorAll("video, img")).filter((el) => {
-              if (el.closest && el.closest("header")) return false;
+              if (el.closest && el.closest("header, footer, nav")) return false;
+              if (el.closest && el.closest('a[href*="/p/"], a[href*="/reel/"]')) return false;
               const r = el.getBoundingClientRect();
               return r.width >= 200 && r.height >= 200;
             });
@@ -4560,6 +4569,8 @@
                 (t.width < 200 || t.height < 200)
               )
                 continue;
+              if (t.closest && t.closest("header, footer, nav")) continue;
+              if (t.closest && t.closest('a[href*="/p/"], a[href*="/reel/"]')) continue;
               if (t.querySelector(".mdfi-mark-checkbox-base")) continue;
               const btnWrap = t.closest && t.closest('div[role*="button"]');
               if (!btnWrap || btnWrap.querySelector(".mdfi-mark-checkbox-base"))
@@ -4603,6 +4614,7 @@
           n.className = "mdfi-checkbox-checkmark";
           let r = document.createElement("label");
           ((r.className = "mdfi-checkbox-container"),
+            s && r.setAttribute("data-shortcode", s),
             r.addEventListener("click", (ev) => ev.stopPropagation()),
             r.appendChild(i),
             r.appendChild(n));

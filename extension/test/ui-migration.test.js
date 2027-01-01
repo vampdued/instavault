@@ -723,3 +723,89 @@ test('Shared-parent grid (/saved/all-posts/) mounts one checkbox inside each til
   assert.equal(viaClosest.cb.checked, true);
   assert.deepEqual(viaClosest.added, ['TILE3']);
 });
+
+test('mountActivePostMediaCheckbox skips grid thumbnail links inside <a> and U.Ti sets data-shortcode', () => {
+  const vm = require('node:vm');
+  const appJs = read('js/app.js');
+
+  function sliceBetween(src, startRe, endRe) {
+    const startMatch = src.match(startRe);
+    assert.ok(startMatch, `missing start pattern ${startRe}`);
+    const rest = src.slice(startMatch.index);
+    const endMatch = rest.match(endRe);
+    assert.ok(endMatch, `missing end pattern ${endRe}`);
+    return rest.slice(0, endMatch.index);
+  }
+
+  // 1. mountActivePostMediaCheckbox must ignore grid thumbnail images inside <a href="/p/...">
+  const fnSrc = sliceBetween(
+    appJs,
+    /function mountActivePostMediaCheckbox\(\) \{/,
+    /for \(let i of t\) \{/,
+  );
+  const gridThumb = {
+    closest: (sel) => (sel.includes('a[href*="/p/"]') ? {} : null),
+    getBoundingClientRect: () => ({ width: 216, height: 288 }),
+  };
+  const standaloneImg = {
+    closest: () => null,
+    getBoundingClientRect: () => ({ width: 540, height: 675 }),
+  };
+  const mounted = [];
+  function runMount(mediaNodes) {
+    mounted.length = 0;
+    const scope = {
+      querySelectorAll: () => mediaNodes,
+    };
+    const ctx = {
+      getCurrentRoute: () => ({ type: 'post', shortcode: 'DhnveAWALib' }),
+      getCurrentCapabilities: () => ({ isPostOrReel: true }),
+      document: {
+        querySelectorAll: () => [],
+        querySelector: (sel) => (sel === 'main' ? scope : null),
+        body: scope,
+      },
+      window: { getComputedStyle: () => ({ position: 'relative' }) },
+      U: {
+        findOutermostMediaFrame: (el) => ({
+          el,
+          style: {},
+          querySelector: () => null,
+        }),
+        Ti: (frame, sc) => mounted.push({ el: frame.el, sc }),
+      },
+    };
+    vm.runInNewContext(`${fnSrc}\nmountActivePostMediaCheckbox();`, ctx);
+    return mounted.slice();
+  }
+
+  assert.deepEqual(runMount([gridThumb]), [], 'grid thumbnail inside <a> must never get U.Ti post checkbox');
+  assert.deepEqual(runMount([gridThumb, standaloneImg]).map((m) => m.sc), ['DhnveAWALib']);
+  assert.equal(runMount([gridThumb, standaloneImg])[0].el, standaloneImg);
+
+  // 2. U.Ti sets data-shortcode on created checkbox label
+  const tiSrc = sliceBetween(appJs, /static Ti\(t, e = null\) \{/, /static getArticleTarget\(/);
+  const createdLabels = [];
+  const tiCtx = {
+    B: { $i: () => null },
+    C: { Pi: () => -1 },
+    D: () => {},
+    syncTileCheckedState: () => {},
+    document: {
+      createElement: (tag) => {
+        const el = {
+          tagName: tag.toUpperCase(),
+          attrs: {},
+          setAttribute(k, v) { this.attrs[k] = v; },
+          addEventListener() {},
+          appendChild() {},
+        };
+        if (tag === 'label') createdLabels.push(el);
+        return el;
+      },
+    },
+  };
+  vm.runInNewContext(`const _u = { ${tiSrc.replace('static Ti(', 'Ti(')} }; _u.Ti({ querySelector: () => null, appendChild() {} }, 'DhnveAWALib');`, tiCtx);
+  assert.equal(createdLabels.length, 1);
+  assert.equal(createdLabels[0].attrs['data-shortcode'], 'DhnveAWALib');
+});
