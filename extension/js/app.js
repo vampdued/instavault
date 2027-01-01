@@ -4212,8 +4212,18 @@
           t.target.parentElement.hasAttribute("collection-name") &&
             (e = t.target.parentElement.getAttribute("collection-name"));
         else {
-          let i = t.target.parentNode.nextSibling;
-          if (i && i.href) {
+          const dataCode =
+            t.target.parentElement &&
+            typeof t.target.parentElement.getAttribute === "function" &&
+            t.target.parentElement.getAttribute("data-shortcode");
+          const anchor =
+            !dataCode && t.target.closest
+              ? t.target.closest('a[href*="/p/"], a[href*="/reel/"]')
+              : null;
+          let i = anchor || t.target.parentNode.nextSibling;
+          if (dataCode) {
+            e = dataCode;
+          } else if (i && i.href) {
             e =
               window.InstaVaultDomHelpers &&
               typeof window.InstaVaultDomHelpers.extractShortcodeFromHref === "function"
@@ -4380,7 +4390,24 @@
           );
           function e(t) {
             if (!t.parentElement) return;
-            if (t.parentElement.querySelector(".mdfi-mark-checkbox-base"))
+            if (t.querySelector && t.querySelector(".mdfi-mark-checkbox-base"))
+              return;
+            const siblingPostLinks =
+              t.parentElement.querySelectorAll
+                ? t.parentElement.querySelectorAll('a[href*="/p/"], a[href*="/reel/"]')
+                : [];
+            const isSharedParent = siblingPostLinks.length > 1;
+            if (
+              !isSharedParent &&
+              t.parentElement.querySelector(".mdfi-mark-checkbox-base")
+            )
+              return;
+            if (
+              isSharedParent &&
+              t.previousElementSibling &&
+              t.previousElementSibling.classList &&
+              t.previousElementSibling.classList.contains("mdfi-checkbox-container")
+            )
               return;
             if (
               "img" === t.tagName.toLowerCase() &&
@@ -4431,21 +4458,29 @@
             let r = document.createElement("span");
             r.className = "mdfi-checkbox-checkmark";
             let s = document.createElement("label");
-            if (t.parentElement) {
+            const mountInsideLink =
+              isSharedParent && "a" === t.tagName.toLowerCase();
+            const host = mountInsideLink ? t : t.parentElement;
+            if (host) {
               try {
-                if (window.getComputedStyle(t.parentElement).position === "static") {
-                  t.parentElement.style.position = "relative";
+                const cs = window.getComputedStyle(host);
+                if (cs.position === "static") host.style.position = "relative";
+                if (mountInsideLink && cs.display === "inline") {
+                  host.style.display = "block";
                 }
               } catch (_) {
-                t.parentElement.style.position = "relative";
+                host.style.position = "relative";
               }
             }
             (s.setAttribute("for", "postChkBox" + n),
               (s.className = "mdfi-checkbox-container"),
+              e && s.setAttribute("data-shortcode", e),
               s.addEventListener("click", (ev) => ev.stopPropagation()),
               s.appendChild(i),
               s.appendChild(r),
-              t.parentElement.insertBefore(s, t),
+              mountInsideLink
+                ? t.appendChild(s)
+                : t.parentElement.insertBefore(s, t),
               e && C.Pi(e) > -1 && ((i.checked = !0), syncTileCheckedState(i)));
           }
           function mountActivePostMediaCheckbox() {

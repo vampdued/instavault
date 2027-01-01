@@ -576,3 +576,150 @@ test('Home Feed fallback classifies root / as home and guards checkboxes from he
     'only large non-chrome non-article media link should receive inline checkbox via U.Ai',
   );
 });
+
+test('Shared-parent grid (/saved/all-posts/) mounts one checkbox inside each tile link and resolves shortcode in D(t)', () => {
+  const vm = require('node:vm');
+  const appJs = read('js/app.js');
+
+  function sliceBetween(src, startRe, endRe) {
+    const startMatch = src.match(startRe);
+    assert.ok(startMatch, `missing start pattern ${startRe}`);
+    const rest = src.slice(startMatch.index);
+    const endMatch = rest.match(endRe);
+    assert.ok(endMatch, `missing end pattern ${endRe}`);
+    return rest.slice(0, endMatch.index);
+  }
+
+  // 1. Simulate a 3-tile grid where all <a> links share one parent <div>
+  const mountedInside = [];
+  const insertedBefore = [];
+  const gridParent = {
+    style: {},
+    querySelector: () => (insertedBefore.length ? { className: 'mdfi-mark-checkbox-base' } : null),
+    querySelectorAll: () => tiles,
+    insertBefore: (el) => insertedBefore.push(el),
+  };
+  const makeTile = (href) => {
+    const tile = {
+      tagName: 'A',
+      href,
+      style: {},
+      children: [],
+      parentElement: gridParent,
+      previousElementSibling: null,
+      closest: () => null,
+      querySelector: (sel) => {
+        if (sel === 'img, video') return { getBoundingClientRect: () => ({ width: 280, height: 350 }) };
+        if (sel === '.mdfi-mark-checkbox-base') {
+          return tile.children.length ? { className: 'mdfi-mark-checkbox-base' } : null;
+        }
+        return null;
+      },
+      getBoundingClientRect: () => ({ width: 280, height: 350 }),
+      appendChild(el) {
+        tile.children.push(el);
+        mountedInside.push({ href, attrs: el.attrs });
+      },
+    };
+    return tile;
+  };
+  const tiles = [
+    makeTile('https://www.instagram.com/p/TILE1/'),
+    makeTile('https://www.instagram.com/p/TILE2/'),
+    makeTile('https://www.instagram.com/p/TILE3/'),
+  ];
+
+  const makeEl = (tag) => ({
+    tagName: tag.toUpperCase(),
+    style: {},
+    attrs: {},
+    setAttribute(k, v) { this.attrs[k] = v; },
+    addEventListener() {},
+    appendChild() {},
+  });
+
+  const uSrc = sliceBetween(appJs, /static Ai\(\) \{/, /static Si\(\) \{/);
+  const aiCtx = {
+    module: { exports: {} },
+    window: { getComputedStyle: () => ({ position: 'static', display: 'block' }) },
+    document: {
+      hidden: false,
+      querySelectorAll: (sel) => (sel.includes('a[href*="/p/"]') ? tiles : []),
+      querySelector: () => null,
+      createElement: makeEl,
+    },
+    getCurrentRoute: () => ({ type: 'profile_saved_all', username: 'roxyluxt' }),
+    getCurrentCapabilities: () => ({ isPostOrReel: false, isSavedAll: true }),
+    resolvePageRoute: () => {},
+    randomFallbackId: () => 99,
+    D: () => {},
+    C: { Pi: () => -1 },
+    syncTileCheckedState: () => {},
+    clearInterval: () => {},
+    setInterval: () => 1,
+    U: {
+      posts_interval: null,
+      isCheckboxesHide: false,
+      getArticleTarget: () => null,
+      Ti: () => {},
+      findOutermostMediaFrame: (el) => el,
+    },
+  };
+  vm.runInNewContext(`const _test = { ${uSrc.replace('static Ai()', 'Ai()')} }; module.exports = { Ai: _test.Ai };`, aiCtx);
+
+  // Run twice to verify idempotency (no duplicate checkboxes on poll ticks)
+  aiCtx.module.exports.Ai();
+  aiCtx.module.exports.Ai();
+
+  assert.equal(insertedBefore.length, 0, 'shared-parent grid must not insert checkboxes into grid parent');
+  assert.deepEqual(
+    mountedInside.map((m) => [m.href, m.attrs['data-shortcode']]),
+    [
+      ['https://www.instagram.com/p/TILE1/', 'TILE1'],
+      ['https://www.instagram.com/p/TILE2/', 'TILE2'],
+      ['https://www.instagram.com/p/TILE3/', 'TILE3'],
+    ],
+  );
+  assert.ok(tiles.every((t) => t.style.position === 'relative'), 'each tile link must be position: relative');
+
+  // 2. D(t) resolves shortcode from data-shortcode and from closest('a[href*="/p/"]')
+  const dSrc = sliceBetween(appJs, /function D\(t\)/, /class U \{/) + '\nmodule.exports = { D };';
+  function runSharedD({ dataCode, closestHref }) {
+    const added = [];
+    const cb = {
+      checked: true,
+      parentElement: {
+        hasAttribute: (k) => k === 'data-shortcode' && Boolean(dataCode),
+        getAttribute: (k) => (k === 'data-shortcode' ? dataCode : null),
+      },
+      parentNode: { nextSibling: null },
+      closest(sel) {
+        if (sel.includes('a[href*="/p/"]') && closestHref) return { href: closestHref };
+        return null;
+      },
+    };
+    const ctx = {
+      module: { exports: {} },
+      window: {},
+      getCurrentRoute: () => ({ type: 'profile_saved_all', username: 'roxyluxt' }),
+      getCurrentCapabilities: () => ({ isHomeOrTimeline: false, isReelsFeed: false, isSavedPreview: false, isPostOrReel: false }),
+      getReelShortcode: () => null,
+      B: { $i: () => null },
+      C: { xi: (c) => added.push(c), Ei: () => {}, ci: () => added.length },
+      syncTileCheckedState: () => {},
+      E: { updateEdgeBadge() {} },
+      document: { querySelector: () => null },
+    };
+    vm.runInNewContext(dSrc, ctx);
+    ctx.module.exports.D({ target: cb, silent: true });
+    return { cb, added };
+  }
+
+  const viaData = runSharedD({ dataCode: 'TILE2', closestHref: null });
+  assert.equal(viaData.cb.checked, true);
+  assert.deepEqual(viaData.added, ['TILE2']);
+
+  const viaClosest = runSharedD({ dataCode: null, closestHref: 'https://www.instagram.com/p/TILE3/' });
+  assert.equal(viaClosest.cb.checked, true);
+  assert.deepEqual(viaClosest.added, ['TILE3']);
+});
