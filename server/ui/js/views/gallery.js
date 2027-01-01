@@ -1,4 +1,4 @@
-import { $, $$, esc, ic, store as prefStore, fmtBytes, fmtDate, isVid, toast } from '../utils.js';
+import { $, $$, esc, ic, store as prefStore, fmtBytes, fmtDate, isVid, pl, toast, confirmModal, busy, triggerBlobDownload } from '../utils.js';
 
 export const GALLERY_DENSITY_CONFIG = {
   compact: { minColWidth: 150, gap: 10 },
@@ -479,10 +479,16 @@ export function initGalleryView({ client, store }) {
   let posts = [];
   let shown = [];
   let typeF = 'all';
+  let galleryQuery = '';
+  let dateRange = 'all';
   let sortBy = prefStore.get('gl-sort') || 'newest';
   let profileFilter = '';
   let cur = -1;
   let slide = 0;
+  let inspectedIdx = -1;
+  let inspectedShortcode = '';
+  let inspectedSlide = 0;
+  const glSelected = new Set();
   let lastFocus = null;
   let galleryDensity = prefStore.get('gl-density') || 'standard';
   let galleryMode = prefStore.get('gl-mode') || 'masonry';
@@ -527,7 +533,37 @@ export function initGalleryView({ client, store }) {
   }
 
   const getGalleryUser = () => store.getState().galleryUser;
-  const matchType = it => typeF === 'all' || (typeF === 'video') === isVid(it.filename);
+  const isReelFile = f => isVid(f) && /(?:^|[_-])reel(?:[_.-]|$)/i.test(String(f || ''));
+  const isReelItem = it => isReelFile(it.filename);
+  const matchType = it => {
+    if (typeF === 'all') return true;
+    if (typeF === 'photo') return !isVid(it.filename);
+    if (typeF === 'video') return isVid(it.filename);
+    if (typeF === 'reel') return isReelFile(it.filename);
+    return true;
+  };
+  const matchPostFilters = p => {
+    const galleryUser = getGalleryUser();
+    if (galleryUser !== null && p.username !== galleryUser) return false;
+    if (typeF === 'carousel' && p.items.length <= 1) return false;
+    if (typeF === 'reel' && !p.items.some(isReelItem)) return false;
+    if ((typeF === 'photo' || typeF === 'video') && !p.items.some(matchType)) return false;
+    if (dateRange !== 'all') {
+      const ms = new Date(p.downloadedAt || 0).getTime();
+      const windowMs = dateRange === '24h' ? 86400e3 : dateRange === '7d' ? 7 * 86400e3 : 30 * 86400e3;
+      if (!ms || Date.now() - ms > windowMs) return false;
+    }
+    if (galleryQuery) {
+      const q = galleryQuery;
+      const hit =
+        (p.username || '').toLowerCase().includes(q) ||
+        `@${(p.username || '').toLowerCase()}`.includes(q) ||
+        (p.shortcode || '').toLowerCase().includes(q) ||
+        p.items.some(it => (it.filename || '').toLowerCase().includes(q));
+      if (!hit) return false;
+    }
+    return true;
+  };
   const isGalleryActive = () => store.getState().activeView === 'gallery';
 
   function applyGalleryLayout() {
@@ -538,8 +574,141 @@ export function initGalleryView({ client, store }) {
     }
     document.documentElement.setAttribute('data-density', galleryDensity);
     document.documentElement.setAttribute('data-mode', galleryMode);
-    $$('#gl-density .seg').forEach(b => b.classList.toggle('on', b.dataset.d === galleryDensity));
-    $$('#gl-mode .seg').forEach(b => b.classList.toggle('on', b.dataset.m === galleryMode));
+    $$('#gl-density .seg').forEach(b => {
+      const on = b.dataset.d === galleryDensity;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    $$('#gl-mode .seg').forEach(b => {
+      const on = b.dataset.m === galleryMode;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+  }
+
+  function closeProfileMenu() {
+    const pop = $('#profile-popover');
+    const trig = $('#profile-picker-btn');
+    if (!pop) return;
+    pop.hidden = true;
+    pop.classList.remove('open');
+    trig?.setAttribute('aria-expanded', 'false');
+  }
+
+  function openProfileMenu() {
+    closeSortMenu();
+    const pop = $('#profile-popover');
+    const trig = $('#profile-picker-btn');
+    if (!pop) return;
+    pop.hidden = false;
+    pop.classList.add('open');
+    trig?.setAttribute('aria-expanded', 'true');
+    $('#profile-search')?.focus();
+  }
+
+  function updateActiveFiltersUI() {
+    let n = 0;
+    if (getGalleryUser() !== null) n++;
+    if (typeF !== 'all') n++;
+    if (dateRange !== 'all') n++;
+    if (galleryQuery) n++;
+    const wrap = $('#gl-active-filters');
+    const chip = $('#gl-filter-count');
+    if (wrap) wrap.hidden = n === 0;
+    if (chip) chip.textContent = pl(n, 'filter');
+  }
+
+  function updateBatchBar() {
+    const bar = $('#gl-batch-bar');
+    const cnt = $('#gl-batch-count');
+    if (cnt) cnt.textContent = `${glSelected.size.toLocaleString()} selected`;
+    if (bar) bar.hidden = glSelected.size === 0;
+  }
+
+  function updateGalleryMeta() {
+    const loadedCount = posts.length;
+    const shownCount = shown.length;
+    const fileCount = raw.length;
+    if ($('#g-count')) {
+      $('#g-count').textContent = shownCount === loadedCount
+        ? `Showing ${shownCount.toLocaleString()} ${shownCount === 1 ? 'post' : 'posts'}`
+        : `Showing ${shownCount.toLocaleString()} of ${loadedCount.toLocaleString()} loaded posts`;
+    }
+    if ($('#gl-foot-meta')) {
+      $('#gl-foot-meta').textContent = `Loaded ${loadedCount.toLocaleString()} ${loadedCount === 1 ? 'post' : 'posts'} · ${fileCount.toLocaleString()} ${fileCount === 1 ? 'file' : 'files'}`;
+    }
+    updateActiveFiltersUI();
+    updateBatchBar();
+  }
+
+  function clearInspector() {
+    inspectedIdx = -1;
+    inspectedShortcode = '';
+    inspectedSlide = 0;
+    if ($('#gi-empty')) $('#gi-empty').hidden = false;
+    if ($('#gi-detail')) $('#gi-detail').hidden = true;
+    if ($('#gi-zen-btn')) $('#gi-zen-btn').disabled = true;
+    const gv = $('#gi-vid');
+    if (gv) { gv.onloadedmetadata = null; gv.pause(); gv.removeAttribute('src'); gv.load(); gv.hidden = true; }
+    const gi = $('#gi-img');
+    if (gi) { gi.onload = null; gi.removeAttribute('src'); gi.hidden = true; }
+    $$('#mas .card.is-inspected').forEach(c => c.classList.remove('is-inspected'));
+  }
+
+  function showInspector(i, s = 0) {
+    const p = shown[i];
+    if (!p) { clearInspector(); return; }
+    inspectedIdx = i;
+    inspectedShortcode = p.shortcode || '';
+    inspectedSlide = Math.max(0, Math.min(s, p.items.length - 1));
+    const it = p.items[inspectedSlide];
+    const u = client.mediaUrl(it);
+    const gi = $('#gi-img');
+    const gv = $('#gi-vid');
+    const resRow = $('#gi-res-row');
+    const setRes = (w, h) => {
+      if (w > 0 && h > 0 && resRow && $('#gi-res')) {
+        $('#gi-res').textContent = `${w}×${h}`;
+        resRow.hidden = false;
+      }
+    };
+    if (resRow) resRow.hidden = true;
+    if (isVid(it.filename)) {
+      if (gi) { gi.onload = null; gi.hidden = true; gi.removeAttribute('src'); }
+      if (gv) {
+        gv.hidden = false;
+        gv.onloadedmetadata = () => setRes(gv.videoWidth, gv.videoHeight);
+        if (gv.getAttribute('src') !== u) gv.src = u;
+        if (gv.readyState >= 1) setRes(gv.videoWidth, gv.videoHeight);
+      }
+    } else {
+      if (gv) { gv.onloadedmetadata = null; gv.pause(); gv.removeAttribute('src'); gv.load(); gv.hidden = true; }
+      if (gi) {
+        gi.hidden = false;
+        gi.alt = `Post by @${p.username || 'unknown'}`;
+        gi.onload = () => setRes(gi.naturalWidth, gi.naturalHeight);
+        if (gi.getAttribute('src') !== u) gi.src = u;
+        if (gi.complete && gi.naturalWidth > 0) setRes(gi.naturalWidth, gi.naturalHeight);
+      }
+    }
+    const multi = p.items.length > 1;
+    const uname = p.username || 'unknown';
+    if ($('#gi-stepper')) $('#gi-stepper').hidden = !multi;
+    if ($('#gi-counter')) $('#gi-counter').textContent = `Slide ${inspectedSlide + 1} / ${p.items.length}`;
+    if ($('#gi-av')) $('#gi-av').textContent = uname.slice(0, 2).toUpperCase();
+    if ($('#gi-user')) $('#gi-user').textContent = '@' + uname;
+    if ($('#gi-date')) $('#gi-date').textContent = fmtDate(it.downloadedAt);
+    if ($('#gi-code')) $('#gi-code').textContent = p.shortcode;
+    if ($('#gi-size')) $('#gi-size').textContent = fmtBytes(it.fileSize, 1) + (multi ? ` (${fmtBytes(p.fileSize, 1)} post)` : '');
+    if ($('#gi-path')) $('#gi-path').textContent = it.localPath || '—';
+    if ($('#gi-save-btn')) { $('#gi-save-btn').href = u; $('#gi-save-btn').download = it.filename || 'media'; }
+    if ($('#gi-open-tab')) $('#gi-open-tab').href = u;
+    if ($('#gi-copy-path')) $('#gi-copy-path').onclick = async () => { try { await navigator.clipboard.writeText(it.localPath || ''); toast('Local path copied', 'success'); } catch { toast('Could not copy path', 'error'); } };
+    if ($('#gi-copy-url')) $('#gi-copy-url').onclick = async () => { try { await navigator.clipboard.writeText(location.origin + u); toast('Media URL copied', 'success'); } catch { toast('Could not copy URL', 'error'); } };
+    if ($('#gi-empty')) $('#gi-empty').hidden = true;
+    if ($('#gi-detail')) $('#gi-detail').hidden = false;
+    if ($('#gi-zen-btn')) $('#gi-zen-btn').disabled = false;
+    $$('#mas .card').forEach(c => c.classList.toggle('is-inspected', +c.dataset.i === i));
   }
 
   function closeSortMenu() {
@@ -555,6 +724,7 @@ export function initGalleryView({ client, store }) {
   }
 
   function openSortMenu() {
+    closeProfileMenu();
     const sortMenu = $('#sort-menu');
     const sortTrigger = $('#sort-trigger');
     if (!sortMenu) return;
@@ -586,8 +756,22 @@ export function initGalleryView({ client, store }) {
     const galleryUser = getGalleryUser();
     const target = galleryUser ?? '';
     $$('#stories .pl').forEach(btn => {
-      btn.setAttribute('aria-pressed', String(btn.dataset.u === target));
+      btn.setAttribute('aria-selected', String(btn.dataset.u === target));
     });
+    const allScope = loader.getAllScope();
+    const accounts = store.getState().accounts || [];
+    const total = allScope?.loaded && !allScope.hasMore
+      ? allScope.posts.length
+      : (accounts.length ? accounts.reduce((s, a) => s + (a.count || 0), 0) : posts.length);
+    let activeCount = total;
+    if (galleryUser) {
+      const userScope = loader.getScope(galleryUser);
+      if (userScope?.loaded && !userScope.hasMore) activeCount = userScope.posts.length;
+      else if (allScope?.loaded && !allScope.hasMore) activeCount = allScope.posts.filter(p => p.username === galleryUser).length;
+      else activeCount = accounts.find(a => a.username === galleryUser)?.count ?? posts.filter(p => p.username === galleryUser).length;
+    }
+    if ($('#active-profile-label')) $('#active-profile-label').textContent = galleryUser ? `@${galleryUser}` : 'All profiles';
+    if ($('#active-profile-count')) $('#active-profile-count').textContent = Number(activeCount || 0).toLocaleString();
   }
 
   function stories({ forceRebuild = false } = {}) {
@@ -646,16 +830,24 @@ export function initGalleryView({ client, store }) {
 
     storiesSignature = nextSig;
     const prevScrollTop = storiesEl.scrollTop;
-    const one = (u, label, text, n) => `<button class="pl" data-u="${esc(u ?? '')}" aria-pressed="${galleryUser === u}"><span class="av">${esc(text)}</span><span>${esc(label)}</span><span class="n">${n}</span></button>`;
+    const one = (u, label, text, n) => `<button type="button" role="option" class="pl" data-u="${esc(u ?? '')}" aria-selected="${galleryUser === u}"><span class="av">${esc(text)}</span><span>${esc(label)}</span><span class="n">${Number(n || 0).toLocaleString()}</span></button>`;
     storiesEl.innerHTML = one(null, 'All profiles', 'All', totalSavedCount) + filtered.map(n => one(n, '@' + n, n.slice(0, 2), countForUser(n))).join('');
     storiesEl.scrollTop = prevScrollTop;
+    syncStoriesSelection();
   }
 
   function buildCardMarkup(p, i, isSquare) {
     const c = p.items.find(matchType) || p.items[0];
     const v = isVid(c.filename);
+    const reel = isReelFile(c.filename);
     const media = buildCardMediaMarkup(c, { username: p.username, isVideo: v, client, index: i });
-    const badge = p.items.length > 1 ? `<span class="bd">${ic('layers', 12)}${p.items.length}</span>` : v ? `<span class="bd">${ic('play', 12)}</span>` : '';
+    const badge = p.items.length > 1
+      ? `<span class="bd">${ic('layers', 12)}1/${p.items.length}</span>`
+      : reel
+        ? `<span class="bd is-reel">${ic('play', 12)}REEL</span>`
+        : v
+          ? `<span class="bd">${ic('play', 12)}VIDEO</span>`
+          : '';
     const rel = normalizeRelPath(c.relativePath);
     let imAttrs = `data-rel="${esc(rel)}"`;
     if (!isSquare) {
@@ -666,7 +858,16 @@ export function initGalleryView({ client, store }) {
         imAttrs += ' data-pending="true"';
       }
     }
-    return `<button class="card" data-i="${i}" aria-label="Open post by @${esc(p.username)}, ${p.items.length} item${p.items.length > 1 ? 's' : ''}"><div class="im" ${imAttrs}>${media}${badge}</div><div class="cp"><b>@${esc(p.username)}</b><span>${fmtBytes(p.fileSize, 1)}</span></div></button>`;
+    const isChecked = glSelected.has(p.shortcode);
+    const isInsp = inspectedIdx === i;
+    return `<article class="card${isChecked ? ' is-checked' : ''}${isInsp ? ' is-inspected' : ''}" data-i="${i}" data-sc="${esc(p.shortcode)}">` +
+      `<div class="im" ${imAttrs}>` +
+        `<button type="button" class="card-hit" data-open="${i}" aria-label="Inspect post ${esc(p.shortcode)} by @${esc(p.username)}, ${p.items.length} item${p.items.length > 1 ? 's' : ''}">${media}</button>` +
+        `${badge}` +
+        `<label class="gl-cb-wrap" aria-label="Select ${esc(p.shortcode)}"><input type="checkbox" class="gl-cb iv-checkbox" data-sc="${esc(p.shortcode)}"${isChecked ? ' checked' : ''}></label>` +
+      `</div>` +
+      `<button type="button" class="card-hit cp" data-open="${i}"><b>${esc(p.shortcode)}</b><span>${fmtBytes(p.fileSize, 1)}</span></button>` +
+    `</article>`;
   }
 
   function markMediaLoaded(mediaEl, width, height) {
@@ -751,7 +952,6 @@ export function initGalleryView({ client, store }) {
   }
 
   function getSortedPosts() {
-    const galleryUser = getGalleryUser();
     const by = {
       newest: (a, b) => new Date(b.downloadedAt) - new Date(a.downloadedAt),
       oldest: (a, b) => new Date(a.downloadedAt) - new Date(b.downloadedAt),
@@ -759,7 +959,7 @@ export function initGalleryView({ client, store }) {
       smallest: (a, b) => a.fileSize - b.fileSize,
     };
     return posts
-      .filter(p => (galleryUser === null || p.username === galleryUser) && p.items.some(matchType))
+      .filter(matchPostFilters)
       .sort(by[sortBy] || by.newest);
   }
 
@@ -779,26 +979,20 @@ export function initGalleryView({ client, store }) {
     const galleryUser = getGalleryUser();
     applyGalleryLayout();
     shown = getSortedPosts();
-    $('#g-count').textContent = `${shown.length} saved`;
+    updateGalleryMeta();
 
     if (!shown.length) {
       lastMasonryColCount = 0;
       masonryColHeights = [];
+      clearInspector();
       mas.innerHTML = `
         <div class="gl-empty">
           <div class="gl-empty-icon">${ic('img', 22)}</div>
           <h3>No media matches this filter</h3>
-          <p>${galleryUser ? `No posts found for @${esc(galleryUser)} under selected filters.` : 'Try clearing your account filter or switching media type.'}</p>
-          <button class="btn" id="gl-reset-btn">Reset all filters</button>
+          <p>${galleryUser ? `No posts found for @${esc(galleryUser)} under selected filters.` : 'Try clearing your filters or switching media type.'}</p>
+          <button type="button" class="btn" id="gl-reset-btn">Reset all filters</button>
         </div>`;
-      $('#gl-reset-btn').onclick = () => {
-        store.setGalleryUser(null);
-        typeF = 'all';
-        profileFilter = '';
-        $('#profile-search').value = '';
-        $$('#types .seg').forEach(x => x.setAttribute('aria-pressed', x.dataset.t === 'all'));
-        loadGallery({ force: false });
-      };
+      $('#gl-reset-btn').onclick = resetAllFilters;
       return;
     }
 
@@ -823,6 +1017,31 @@ export function initGalleryView({ client, store }) {
 
     sweepCachedMedia(mas);
     observeNewFallbacks(mas);
+    if (window.innerWidth > 1100) {
+      const matchIdx = inspectedShortcode ? shown.findIndex(p => p.shortcode === inspectedShortcode) : -1;
+      if (matchIdx >= 0) showInspector(matchIdx, inspectedSlide);
+      else showInspector(0, 0);
+    }
+  }
+
+  function resetAllFilters() {
+    typeF = 'all';
+    dateRange = 'all';
+    galleryQuery = '';
+    profileFilter = '';
+    glSelected.clear();
+    inspectedIdx = -1;
+    inspectedShortcode = '';
+    if ($('#profile-search')) $('#profile-search').value = '';
+    if ($('#gallery-search')) $('#gallery-search').value = '';
+    if ($('#date-filter')) $('#date-filter').value = 'all';
+    $$('#types .seg').forEach(x => {
+      const on = x.dataset.t === 'all';
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-pressed', String(on));
+    });
+    if (getGalleryUser() !== null) store.setGalleryUser(null);
+    else loadGallery({ force: false });
   }
 
   function appendPostsIncremental(nextPosts) {
@@ -846,7 +1065,7 @@ export function initGalleryView({ client, store }) {
 
     const startIndex = shown.length;
     shown = nextPosts;
-    $('#g-count').textContent = `${shown.length} saved`;
+    updateGalleryMeta();
 
     const isSquare = galleryMode === 'square';
     if (isSquare) {
@@ -949,10 +1168,11 @@ export function initGalleryView({ client, store }) {
 
   function syncLoadMoreSentinel(hasMore) {
     const wrap = $('#gl-more-wrap');
-    if (!wrap) return;
-    wrap.hidden = !hasMore;
-    if (hasMore && isGalleryActive()) {
-      ensureInfiniteObserver().refresh(wrap);
+    if (wrap) wrap.hidden = !hasMore;
+    const sentinel = $('#gl-scroll-sentinel');
+    if (sentinel) sentinel.hidden = !hasMore;
+    if (hasMore && isGalleryActive() && sentinel) {
+      ensureInfiniteObserver().refresh(sentinel);
     }
   }
 
@@ -968,8 +1188,8 @@ export function initGalleryView({ client, store }) {
           loadGallery({ append: true });
         },
       });
-      const wrap = $('#gl-more-wrap');
-      if (wrap) infiniteObserver.observe(wrap);
+      const sentinel = $('#gl-scroll-sentinel');
+      if (sentinel) infiniteObserver.observe(sentinel);
     }
     return infiniteObserver;
   }
@@ -977,6 +1197,10 @@ export function initGalleryView({ client, store }) {
   function applyLoadedScope(scope, { append = false } = {}) {
     raw = scope.raw;
     posts = scope.posts;
+    const valid = new Set(posts.map(p => p.shortcode));
+    for (const sc of [...glSelected]) {
+      if (!valid.has(sc)) glSelected.delete(sc);
+    }
     stories();
 
     if (append) {
@@ -1092,12 +1316,17 @@ export function initGalleryView({ client, store }) {
     const lb = $('#lb');
     const zenMode = !lb.classList.contains('zen');
     lb.classList.toggle('zen', zenMode);
+    const lbi = lb.querySelector('.lbi');
+    if (lbi) lbi.inert = zenMode;
     prefStore.set('lb-zen', zenMode);
+    if (zenMode) $('#lb-close-top')?.focus();
+    else $('#lb-close')?.focus();
     toast(zenMode ? 'Zen full-bleed enabled (Z to restore)' : 'Details panel restored', 'info');
   }
 
   function openLB(i, s = 0) {
     closeSortMenu();
+    closeProfileMenu();
     const lb = $('#lb'), lbi = $('#lb-img'), lbv = $('#lb-vid');
     const p = shown[i];
     if (!p) return;
@@ -1132,7 +1361,10 @@ export function initGalleryView({ client, store }) {
     $('#lb-copy-path').onclick = async () => { try { await navigator.clipboard.writeText(it.localPath); toast('Local path copied', 'success'); } catch { toast('Could not copy path', 'error'); } };
     $('#lb-copy-url').onclick = async () => { try { await navigator.clipboard.writeText(location.origin + u); toast('Media URL copied', 'success'); } catch { toast('Could not copy URL', 'error'); } };
     lb.classList.add('on');
-    $('#lb-close').focus();
+    const rail = lb.querySelector('.lbi');
+    const isZen = lb.classList.contains('zen');
+    if (rail) rail.inert = isZen;
+    (isZen ? $('#lb-close-top') : $('#lb-close'))?.focus();
   }
 
   function closeLB() {
@@ -1154,6 +1386,12 @@ export function initGalleryView({ client, store }) {
 
   function handleKeydown(e) {
     const lb = $('#lb');
+    if (e.key === 'Escape' && !$('#profile-popover')?.hidden) {
+      e.preventDefault();
+      closeProfileMenu();
+      $('#profile-picker-btn')?.focus();
+      return true;
+    }
     if (!lb || !lb.classList.contains('on')) return false;
     const k = e.key.toLowerCase();
     const lbv = $('#lb-vid');
@@ -1176,6 +1414,7 @@ export function initGalleryView({ client, store }) {
   /* Store Subscriptions */
   store.subscribe('viewChanged', ({ view }) => {
     closeSortMenu();
+    closeProfileMenu();
     if (view === 'gallery') {
       applyGalleryLayout();
       const targetUser = getGalleryUser();
@@ -1196,6 +1435,9 @@ export function initGalleryView({ client, store }) {
   });
 
   store.subscribe('galleryUserChanged', () => {
+    glSelected.clear();
+    inspectedIdx = -1;
+    inspectedShortcode = '';
     syncStoriesSelection();
     if (isGalleryActive()) {
       loadGallery();
@@ -1234,7 +1476,11 @@ export function initGalleryView({ client, store }) {
   }
 
   /* DOM Event Handlers */
-  if (prefStore.get('lb-zen') === 'true') $('#lb').classList.add('zen');
+  if (prefStore.get('lb-zen') === 'true') {
+    $('#lb').classList.add('zen');
+    const rail = $('#lb').querySelector('.lbi');
+    if (rail) rail.inert = true;
+  }
 
   $('#gl-density').onclick = e => {
     const b = e.target.closest('[data-d]');
@@ -1271,14 +1517,137 @@ export function initGalleryView({ client, store }) {
     const b = e.target.closest('.pl');
     if (!b) return;
     const nextUser = b.dataset.u === '' ? null : b.dataset.u;
+    closeProfileMenu();
+    $('#profile-picker-btn')?.focus();
     if (nextUser === getGalleryUser()) return;
     store.setGalleryUser(nextUser);
   };
+  const profTrigger = $('#profile-picker-btn');
+  const profPop = $('#profile-popover');
+  if (profTrigger && profPop) {
+    profTrigger.onclick = e => {
+      e.stopPropagation();
+      if (profPop.hidden) openProfileMenu(); else closeProfileMenu();
+    };
+    profTrigger.onkeydown = e => {
+      if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openProfileMenu(); }
+    };
+    profPop.addEventListener('keydown', e => {
+      const opts = [...profPop.querySelectorAll('.pl')];
+      if (!opts.length) return;
+      const curIdx = opts.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        opts[curIdx < 0 ? 0 : (curIdx + 1) % opts.length].focus();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        opts[curIdx < 0 ? opts.length - 1 : (curIdx - 1 + opts.length) % opts.length].focus();
+      } else if (e.key === 'Home' && document.activeElement !== $('#profile-search')) {
+        e.preventDefault();
+        opts[0].focus();
+      } else if (e.key === 'End' && document.activeElement !== $('#profile-search')) {
+        e.preventDefault();
+        opts[opts.length - 1].focus();
+      } else if (e.key === 'Tab') {
+        closeProfileMenu();
+      }
+    });
+    document.addEventListener('pointerdown', e => {
+      if (!profPop.hidden && !e.target.closest('#profile-dd')) closeProfileMenu();
+    }, true);
+    window.addEventListener('blur', closeProfileMenu);
+  }
+  let glSearchTimer;
+  $('#gallery-search')?.addEventListener('input', e => {
+    clearTimeout(glSearchTimer);
+    glSearchTimer = setTimeout(() => {
+      galleryQuery = e.target.value.trim().toLowerCase();
+      inspectedIdx = -1;
+      renderGallery();
+    }, 100);
+  });
+  $('#date-filter')?.addEventListener('change', e => {
+    dateRange = e.target.value || 'all';
+    inspectedIdx = -1;
+    renderGallery();
+  });
+  $('#gl-clear-filters')?.addEventListener('click', resetAllFilters);
+  $('#gl-batch-clear')?.addEventListener('click', () => {
+    glSelected.clear();
+    $$('#mas .gl-cb').forEach(cb => { cb.checked = false; cb.closest('.card')?.classList.remove('is-checked'); });
+    updateBatchBar();
+  });
+  $('#gl-batch-copy')?.addEventListener('click', async () => {
+    const items = posts.filter(p => glSelected.has(p.shortcode)).flatMap(p => p.items);
+    const paths = items.map(it => it.localPath).filter(Boolean).join('\n');
+    if (!paths) { toast('No local paths to copy', 'error'); return; }
+    try { await navigator.clipboard.writeText(paths); toast(`Copied ${pl(items.length, 'file path')}`, 'success'); }
+    catch { toast('Could not copy paths', 'error'); }
+  });
+  $('#gl-batch-export')?.addEventListener('click', () => {
+    const items = posts.filter(p => glSelected.has(p.shortcode)).flatMap(p => p.items);
+    if (!items.length) return;
+    const csvCell = v => {
+      let s = String(v ?? '');
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      return `"${s.replace(/"/g, '""')}"`;
+    };
+    const header = ['Saved_At', 'Username', 'Shortcode', 'Filename', 'File_Size_Bytes', 'Local_Path'];
+    const rows = items.map(i => [csvCell(i.downloadedAt), csvCell(i.username), csvCell(i.shortcode), csvCell(i.filename), Number(i.fileSize) || 0, csvCell(i.localPath)]);
+    triggerBlobDownload(new Blob([[header.join(','), ...rows.map(r => r.join(','))].join('\n')], { type: 'text/csv;charset=utf-8;' }), `instavault_gallery_${Date.now()}.csv`);
+    toast(`Exported ${pl(items.length, 'record')} to CSV`, 'success');
+  });
+  $('#gl-batch-del')?.addEventListener('click', async e => {
+    const items = posts.filter(p => glSelected.has(p.shortcode)).flatMap(p => p.items);
+    if (!items.length) return;
+    if (!(await confirmModal(`Remove ${pl(items.length, 'selected file')} from saved records?`, 'Remove records', 'Remove'))) return;
+    await busy(e.currentTarget, 'Removing…', async () => {
+      let removed = 0, failed = 0;
+      for (const it of items) {
+        if (!it.id) { failed++; continue; }
+        try { await client.deleteDownload(it.id); removed++; } catch { failed++; }
+      }
+      if (failed === 0) toast(`Removed ${pl(removed, 'record')}`, 'success');
+      else if (removed > 0) toast(`Removed ${removed}, failed ${failed}`, 'error');
+      else toast('Could not remove selected records', 'error');
+      glSelected.clear();
+      invalidateCache();
+      loadGallery({ force: true });
+      store.refreshStats();
+    });
+  });
+  $('#gi-prev')?.addEventListener('click', () => {
+    if (inspectedIdx < 0 || !shown[inspectedIdx]) return;
+    const n = shown[inspectedIdx].items.length;
+    showInspector(inspectedIdx, (inspectedSlide - 1 + n) % n);
+  });
+  $('#gi-next')?.addEventListener('click', () => {
+    if (inspectedIdx < 0 || !shown[inspectedIdx]) return;
+    const n = shown[inspectedIdx].items.length;
+    showInspector(inspectedIdx, (inspectedSlide + 1) % n);
+  });
+  $('#gi-zen-btn')?.addEventListener('click', () => {
+    if (inspectedIdx >= 0) openLB(inspectedIdx, inspectedSlide);
+  });
+  $('#gi-img')?.addEventListener('click', () => {
+    if (inspectedIdx >= 0) openLB(inspectedIdx, inspectedSlide);
+  });
+  $('#gi-img')?.addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && inspectedIdx >= 0) {
+      e.preventDefault();
+      openLB(inspectedIdx, inspectedSlide);
+    }
+  });
   $('#types').onclick = e => {
     const b = e.target.closest('button');
     if (!b) return;
     typeF = b.dataset.t;
-    $$('#types .seg').forEach(x => x.setAttribute('aria-pressed', x === b));
+    inspectedIdx = -1;
+    $$('#types .seg').forEach(x => {
+      const on = x === b;
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-pressed', String(on));
+    });
     renderGallery();
     const scope = loader.getScope(getGalleryUser());
     if (scope?.hasMore) syncLoadMoreSentinel(true);
@@ -1319,7 +1688,26 @@ export function initGalleryView({ client, store }) {
     };
   }
 
-  $('#mas').onclick = e => { const c = e.target.closest('.card:not(.is-skeleton)'); if (c) openLB(+c.dataset.i, 0); };
+  $('#mas').onchange = e => {
+    const cb = e.target.closest('.gl-cb');
+    if (!cb) return;
+    const sc = cb.dataset.sc;
+    if (cb.checked) glSelected.add(sc); else glSelected.delete(sc);
+    cb.closest('.card')?.classList.toggle('is-checked', cb.checked);
+    updateBatchBar();
+  };
+  $('#mas').onclick = e => {
+    if (e.target.closest('.gl-cb-wrap')) return;
+    const hit = e.target.closest('.card-hit[data-open]');
+    if (!hit) return;
+    const idx = +hit.dataset.open;
+    if (window.innerWidth > 1100) {
+      if (inspectedIdx === idx) openLB(idx, inspectedSlide);
+      else showInspector(idx, 0);
+    } else {
+      openLB(idx, 0);
+    }
+  };
   $('#mas').addEventListener('load', e => {
     const target = e.target;
     if (!target || typeof target.matches !== 'function') return;

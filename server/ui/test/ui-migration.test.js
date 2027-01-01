@@ -148,3 +148,27 @@ test('Phase 3 Saved library & Skipped duplicates use real fields, unified Save c
   assert.match(css, /\.iv-checkbox:checked::after \{ border-color: HighlightText; \}/, 'forced-colors checked checkbox tick must use HighlightText');
   assert.match(dlJs, /if \(\/\^\[=\+\\-@\\t\\r\]\/\.test\(s\)\)/, 'CSV export must guard against formula injection');
 });
+
+test('Phase 4 Gallery & Zen Lightbox preserve exports, keep dark stage in Light mode, and omit redundant SAVED badges', () => {
+  const html = read('index.html');
+  const glJs = read('js/views/gallery.js');
+  const css = read('styles.css');
+
+  assert.match(html, /id="profile-picker-btn"/, 'Gallery must use scalable searchable profile picker dropdown');
+  assert.match(html, /id="date-filter"/, 'Gallery must provide date range filter');
+  assert.match(html, /id="gl-active-filters"/, 'Gallery must show active filter count and Clear');
+  assert.match(html, /id="gl-batch-bar"/, 'Gallery must provide inline batch selection bar');
+  assert.match(html, /id="gl-inspector"/, 'Gallery must render Inspector rail on desktop');
+  assert.doesNotMatch(html, /id="gi-detail"[\s\S]*>SAVED</, 'Gallery Inspector must not show redundant SAVED pill');
+  assert.doesNotMatch(glJs, /SAVED/, 'Gallery cards must not render redundant SAVED badges');
+  assert.doesNotMatch(glJs, /0:28|0:14/, 'Gallery must not invent fake video durations');
+  assert.match(css, /#lb\s*\{[^}]*background:\s*#0C1014;/s, 'Zen Lightbox must stay dark #0C1014 in both themes');
+  assert.match(css, /@media \(hover: none\), \(pointer: coarse\)[\s\S]*\.gl-cb-wrap/, 'touch/coarse pointers must keep selection checkboxes visible');
+  assert.match(glJs, /data-open="/, 'Gallery cards must use separate button and checkbox sibling markup');
+  assert.match(css, /\.iv-checkbox:focus-visible \{ outline-color: Highlight; \}/, 'Phase 3 P2 nit: forced-colors checkbox focus ring');
+  assert.match(html, /id="gl-scroll-sentinel"/, 'Infinite scroll sentinel must live inside scrolling .gm container');
+  assert.match(html, /id="profile-picker-btn"[^>]*aria-controls="profile-popover"/, 'Profile picker must expose aria-controls');
+  assert.match(css, /#lb\.zen \.lbi \{[^}]*visibility:\s*hidden;/s, 'Zen mode must hide .lbi from focus and screen readers');
+  assert.match(css, /#lb:not\(\.zen\) #lb-close-top \{ display: none; \}/, 'Lightbox must not display duplicate close buttons');
+  assert.match(css, /\.gi-stage img, \.gi-stage video \{[^}]*object-fit:\s*contain;/s, 'Inspector stage must not crop portrait media');
+});

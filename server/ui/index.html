@@ -394,31 +394,80 @@ try {
 
     <!-- GALLERY -->
     <section id="view-gallery" data-view-panel="gallery" class="view">
-      <div class="pn" style="min-height:0">
-        <div class="ph"><span>Profiles</span><span class="mono" id="g-profiles">0</span></div>
-        <div class="gl-search"><input type="text" id="profile-search" placeholder="Search profiles…" aria-label="Filter profile list"></div>
-        <div class="gl" id="stories" role="group" aria-label="Filter by profile"></div>
-      </div>
-      <div class="pn" style="min-height:0">
-        <div class="ph" style="flex-wrap:wrap;gap:.5rem">
-          <div class="seg-track" id="types" role="group" aria-label="Media type">
-            <button type="button" class="seg" data-t="all" aria-pressed="true">All</button>
+      <!-- 2-Row Sharp Flat Filter & View Control Bar -->
+      <div class="pn gl-toolbar-card">
+        <!-- Row A: Profile Picker, Search, Date Range, Active Filters, Media Type -->
+        <div class="gl-row gl-row-a">
+          <div class="gl-group">
+            <h2 class="gl-heading">Gallery</h2>
+
+            <div class="dd" id="profile-dd">
+              <button type="button" class="dd-trigger gl-profile-trigger" id="profile-picker-btn" aria-haspopup="listbox" aria-controls="profile-popover" aria-expanded="false" aria-label="Filter by profile">
+                <i data-i="users" data-s="14" class="gl-ac-ic"></i>
+                <span id="active-profile-label" class="mono">All profiles</span>
+                <span id="active-profile-count" class="chip-mono tabular">0</span>
+                <i data-i="chevron" data-s="14" class="dd-chevron"></i>
+              </button>
+              <div class="dd-menu gl-profile-popover" id="profile-popover" hidden>
+                <div class="gl-search">
+                  <div class="search-wrap gl-pop-search">
+                    <i data-i="search" data-s="14" class="search-ic"></i>
+                    <input type="search" id="profile-search" placeholder="Filter profiles…" aria-label="Filter profile list">
+                  </div>
+                </div>
+                <div class="gl" id="stories" role="listbox" aria-label="Saved profiles"></div>
+                <div class="gl-pop-foot mono tabular">
+                  <span id="g-profiles">0/0</span>
+                  <span>Scroll for more</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="search-wrap gl-search-wrap">
+              <i data-i="search" data-s="14" class="search-ic"></i>
+              <input type="search" id="gallery-search" placeholder="Search shortcode, file, @user…" aria-label="Search gallery media">
+            </div>
+
+            <label class="sr-only" for="date-filter">Date range</label>
+            <select id="date-filter" class="gl-select" aria-label="Filter by date range">
+              <option value="all" selected>All dates</option>
+              <option value="24h">Last 24 hours</option>
+              <option value="7d">Last 7 days</option>
+              <option value="30d">Last 30 days</option>
+            </select>
+
+            <div id="gl-active-filters" class="gl-active-filters" hidden>
+              <span class="gl-filter-chip mono tabular" id="gl-filter-count">0 filters</span>
+              <button type="button" class="dl-link-btn gl-clear-link" id="gl-clear-filters">Clear</button>
+            </div>
+          </div>
+
+          <div class="seg-track" id="types" role="group" aria-label="Filter by media type">
+            <button type="button" class="seg on" data-t="all" aria-pressed="true">All</button>
             <button type="button" class="seg" data-t="photo" aria-pressed="false">Photos</button>
             <button type="button" class="seg" data-t="video" aria-pressed="false">Videos</button>
+            <button type="button" class="seg" data-t="carousel" aria-pressed="false">Carousels</button>
+            <button type="button" class="seg" data-t="reel" aria-pressed="false">Reels</button>
           </div>
-          <div class="seg-track" id="gl-mode" role="group" aria-label="Layout view mode">
-            <button type="button" class="seg" data-m="masonry" title="Fluid Masonry Layout">Masonry</button>
-            <button type="button" class="seg" data-m="square" title="Instagram 1:1 Square Grid">Square</button>
+        </div>
+
+        <!-- Row B: Results Meta, Inline Batch Bar, Sort, Mode, Density -->
+        <div class="gl-row gl-row-b">
+          <div class="gl-group">
+            <span class="cnt mono tabular" id="g-count">0 saved</span>
+            <div id="gl-batch-bar" class="gl-batch-bar" role="region" aria-label="Selected media actions" hidden>
+              <span class="bulk-sep" aria-hidden="true"></span>
+              <span class="chip-mono tabular" id="gl-batch-count">0 selected</span>
+              <button type="button" class="btn dl-btn-xs" id="gl-batch-copy"><i data-i="copy" data-s="14"></i>Copy paths</button>
+              <button type="button" class="btn dl-btn-xs" id="gl-batch-export"><i data-i="sheet" data-s="14"></i>Export</button>
+              <button type="button" class="btn dng dl-btn-xs" id="gl-batch-del"><i data-i="trash" data-s="14"></i>Remove</button>
+              <button type="button" class="ib gl-batch-clear" id="gl-batch-clear" aria-label="Clear selection" title="Clear selection"><i data-i="x" data-s="14"></i></button>
+            </div>
           </div>
-          <div class="seg-track" id="gl-density" role="group" aria-label="Card density">
-            <button type="button" class="seg" data-d="compact" aria-label="Compact density (150px)" title="Compact cards (150px)">S</button>
-            <button type="button" class="seg" data-d="standard" aria-label="Standard density (220px)" title="Standard cards (220px)">M</button>
-            <button type="button" class="seg" data-d="large" aria-label="Large density (320px)" title="Large cards (320px)">L</button>
-          </div>
-          <div class="tool" style="margin-left:auto">
-            <span class="cnt" id="g-count">0 saved</span>
+
+          <div class="gl-group gl-controls-right">
             <div class="dd" id="sort-dd">
-              <button type="button" class="dd-trigger" id="sort-trigger" aria-haspopup="listbox" aria-expanded="false" title="Sort posts">
+              <button type="button" class="dd-trigger gl-sm-ctrl" id="sort-trigger" aria-haspopup="listbox" aria-expanded="false" title="Sort posts">
                 <i data-i="sort" data-s="14"></i>
                 <span id="sort-label">Newest saved</span>
                 <i data-i="chevron" data-s="14" class="dd-chevron"></i>
@@ -442,9 +491,77 @@ try {
                 </button>
               </div>
             </div>
+
+            <div class="seg-track" id="gl-mode" role="group" aria-label="Layout view mode">
+              <button type="button" class="seg" data-m="square" aria-pressed="false" title="Instagram 1:1 Square Grid">Square</button>
+              <button type="button" class="seg" data-m="masonry" aria-pressed="true" title="Fluid Masonry Layout">Masonry</button>
+            </div>
+
+            <div class="seg-track" id="gl-density" role="group" aria-label="Card density">
+              <button type="button" class="seg" data-d="compact" aria-pressed="false" aria-label="Compact density (150px)" title="Compact cards (150px)">S</button>
+              <button type="button" class="seg" data-d="standard" aria-pressed="true" aria-label="Standard density (220px)" title="Standard cards (220px)">M</button>
+              <button type="button" class="seg" data-d="large" aria-pressed="false" aria-label="Large density (320px)" title="Large cards (320px)">L</button>
+            </div>
           </div>
         </div>
-        <div class="gm"><div class="mas" id="mas"></div><div class="load-more-wrap" id="gl-more-wrap" hidden><button type="button" class="btn" id="gl-more-btn">Load more</button></div></div>
+      </div>
+
+      <!-- Contact Sheet + Desktop Inspector Rail -->
+      <div class="gl-body">
+        <div class="pn gl-sheet-card">
+          <div class="gm"><div class="mas" id="mas"></div><div id="gl-scroll-sentinel" class="gl-scroll-sentinel" aria-hidden="true"></div></div>
+          <div class="gl-foot">
+            <span class="mono tabular dl-foot-meta" id="gl-foot-meta">Loaded 0 saved items</span>
+            <div class="load-more-wrap gl-more-inline" id="gl-more-wrap" hidden><button type="button" class="btn" id="gl-more-btn">Load more</button></div>
+          </div>
+        </div>
+
+        <aside class="pn gl-inspector" id="gl-inspector" aria-label="Selected media inspector">
+          <div class="ph">
+            <span>Inspector</span>
+            <button type="button" class="btn dl-btn-xs" id="gi-zen-btn" disabled title="Open Zen full-bleed preview"><i data-i="maximize" data-s="14"></i>Zen</button>
+          </div>
+          <div class="gl-ins-body">
+            <p class="hint" id="gi-empty">Select a card to inspect metadata, step slides, or open Zen preview.</p>
+            <div id="gi-detail" hidden>
+              <div class="gi-stage">
+                <div class="gi-stage-hit">
+                  <img id="gi-img" alt="" hidden tabindex="0" role="button" aria-label="Open full-bleed preview">
+                  <video id="gi-vid" controls playsinline muted hidden></video>
+                </div>
+                <div class="gi-stepper" id="gi-stepper" hidden>
+                  <button type="button" class="ib gi-step-btn" id="gi-prev" aria-label="Previous slide"><i data-i="l" data-s="14"></i></button>
+                  <span class="mono tabular" id="gi-counter">Slide 1 / 1</span>
+                  <button type="button" class="ib gi-step-btn" id="gi-next" aria-label="Next slide"><i data-i="r" data-s="14"></i></button>
+                </div>
+              </div>
+              <div class="gi-user-row">
+                <span class="av" id="gi-av">IV</span>
+                <div class="gi-user-copy">
+                  <b id="gi-user">@user</b>
+                  <span class="mono mu tabular" id="gi-date">—</span>
+                </div>
+              </div>
+              <div class="ld-meta-card">
+                <div class="ld-kv"><span>Shortcode</span><span id="gi-code" class="mono">—</span></div>
+                <div class="ld-kv" id="gi-res-row" hidden><span>Resolution</span><span id="gi-res" class="mono tabular">—</span></div>
+                <div class="ld-kv"><span>File size</span><span id="gi-size" class="mono tabular">—</span></div>
+              </div>
+              <div class="gi-path-box">
+                <span class="ld-json-lbl">Local path</span>
+                <span id="gi-path" class="mono gi-path-text">—</span>
+              </div>
+              <div class="gi-actions">
+                <a class="btn pri" id="gi-save-btn" download><i data-i="dl" data-s="14"></i>Save copy</a>
+                <div class="gi-action-row">
+                  <button type="button" class="btn dl-btn-sm" id="gi-copy-path"><i data-i="copy" data-s="14"></i>Path</button>
+                  <button type="button" class="btn dl-btn-sm" id="gi-copy-url"><i data-i="link" data-s="14"></i>URL</button>
+                  <a class="btn dl-btn-sm" id="gi-open-tab" target="_blank" rel="noopener"><i data-i="ext" data-s="14"></i>Open</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
       </div>
     </section>
 

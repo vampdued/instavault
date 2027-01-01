@@ -137,7 +137,7 @@ export function initDownloadsView({ client, store }) {
       csvCell(i.downloadedAt),
       csvCell(i.username),
       csvCell(i.filename),
-      i.fileSize || 0,
+      Number(i.fileSize) || 0,
       csvCell(i.localPath),
     ]);
     const csvText = [header.join(','), ...rows.map(r => r.join(','))].join('\n');
@@ -289,7 +289,7 @@ export function initDownloadsView({ client, store }) {
 
   store.subscribe('statsUpdated', () => {
     updateTabCounts();
-    if (store.getState().activeView === 'downloads') {
+    if (store.getState().activeView === 'downloads' && !activeTabSkipped) {
       renderDownloads();
     }
   });
