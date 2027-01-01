@@ -458,6 +458,7 @@ test('Home Feed fallback classifies root / as home and guards checkboxes from he
       getCurrentCapabilities: () => caps,
       getReelShortcode: () => null,
       B: { $i: () => shortcodeFromB },
+      U: { isSinglePostArticle: () => true },
       C: { xi: (c) => added.push(c), Ei: (c) => removed.push(c), ci: () => added.length },
       syncTileCheckedState: (el) => synced.push(el.checked),
       E: { updateEdgeBadge() {} },
@@ -561,6 +562,7 @@ test('Home Feed fallback classifies root / as home and guards checkboxes from he
     U: {
       posts_interval: null,
       isCheckboxesHide: false,
+      isSinglePostArticle: (art) => art === fakeArticle,
       getArticleTarget: (art) => (art === fakeArticle ? fakeArticleTarget : null),
       Ti: (target) => delegated.push(target),
       findOutermostMediaFrame: (el) => el,
@@ -784,7 +786,7 @@ test('mountActivePostMediaCheckbox skips grid thumbnail links inside <a> and U.T
   assert.equal(runMount([gridThumb, standaloneImg])[0].el, standaloneImg);
 
   // 2. U.Ti sets data-shortcode on created checkbox label
-  const tiSrc = sliceBetween(appJs, /static Ti\(t, e = null\) \{/, /static getArticleTarget\(/);
+  const tiSrc = sliceBetween(appJs, /static Ti\(t, e = null\) \{/, /static isSinglePostArticle\(/);
   const createdLabels = [];
   const tiCtx = {
     B: { $i: () => null },
@@ -808,4 +810,104 @@ test('mountActivePostMediaCheckbox skips grid thumbnail links inside <a> and U.T
   vm.runInNewContext(`const _u = { ${tiSrc.replace('static Ti(', 'Ti(')} }; _u.Ti({ querySelector: () => null, appendChild() {} }, 'DhnveAWALib');`, tiCtx);
   assert.equal(createdLabels.length, 1);
   assert.equal(createdLabels[0].attrs['data-shortcode'], 'DhnveAWALib');
+});
+
+test('Multi-post grid wrapped in a single <article> (/saved/all-posts/) mounts a checkbox on every tile', () => {
+  const vm = require('node:vm');
+  const appJs = read('js/app.js');
+
+  function sliceBetween(src, startRe, endRe) {
+    const startMatch = src.match(startRe);
+    assert.ok(startMatch, `missing start pattern ${startRe}`);
+    const rest = src.slice(startMatch.index);
+    const endMatch = rest.match(endRe);
+    assert.ok(endMatch, `missing end pattern ${endRe}`);
+    return rest.slice(0, endMatch.index);
+  }
+
+  const gridArticle = {
+    querySelectorAll: () => gridLinks,
+  };
+  const singleArticle = {
+    querySelectorAll: () => [
+      { href: 'https://www.instagram.com/user/p/ONLY1/' },
+      { href: 'https://www.instagram.com/user/p/ONLY1/' },
+    ],
+  };
+  const inserted = [];
+  const delegated = [];
+  const makeGridTile = (href) => {
+    const parent = {
+      style: {},
+      querySelector: () => null,
+      querySelectorAll: () => [link],
+      insertBefore: (el) => inserted.push({ href, shortcode: el.attrs['data-shortcode'] }),
+    };
+    const link = {
+      tagName: 'A',
+      href,
+      parentElement: parent,
+      closest: (sel) => (sel === 'article' ? gridArticle : null),
+      querySelector: (sel) =>
+        sel === 'img, video' ? { getBoundingClientRect: () => ({ width: 216, height: 288 }) } : null,
+      getBoundingClientRect: () => ({ width: 216, height: 288 }),
+    };
+    return link;
+  };
+  const gridLinks = [
+    makeGridTile('https://www.instagram.com/p/DhnveAWALib/'),
+    makeGridTile('https://www.instagram.com/p/Dhph5fLDBH4/'),
+    makeGridTile('https://www.instagram.com/p/Dhn7_pYAIkC/'),
+  ];
+
+  // Verify U.isSinglePostArticle directly
+  const isSingleSrc = sliceBetween(appJs, /static isSinglePostArticle\(article\) \{/, /static getArticleTarget\(/);
+  const helperCtx = { window: {} };
+  vm.runInNewContext(`const _u = { ${isSingleSrc.replace('static isSinglePostArticle', 'isSinglePostArticle')} }; globalThis.__fn = _u.isSinglePostArticle;`, helperCtx);
+  assert.equal(helperCtx.__fn(gridArticle), false, 'grid <article> with 3 shortcodes must NOT be treated as single post');
+  assert.equal(helperCtx.__fn(singleArticle), true, 'feed <article> with 1 repeated shortcode MUST be treated as single post');
+
+  // Verify U.Ai() mounts checkboxes on ALL 3 tiles inside the grid <article> without delegating to U.Ti
+  const aiSrc = sliceBetween(appJs, /static Ai\(\) \{/, /static Si\(\) \{/);
+  const aiCtx = {
+    window: { getComputedStyle: () => ({ position: 'relative', display: 'block' }) },
+    document: {
+      hidden: false,
+      querySelectorAll: (sel) => (sel.includes('a[href*="/p/"]') ? gridLinks : []),
+      querySelector: () => null,
+      createElement: (tag) => ({
+        tagName: tag.toUpperCase(),
+        style: {},
+        attrs: {},
+        setAttribute(k, v) { this.attrs[k] = v; },
+        addEventListener() {},
+        appendChild() {},
+      }),
+    },
+    getCurrentRoute: () => ({ type: 'profile_saved_all', username: 'roxyluxt' }),
+    getCurrentCapabilities: () => ({ isPostOrReel: false, isSavedAll: true }),
+    resolvePageRoute: () => {},
+    randomFallbackId: () => 7,
+    D: () => {},
+    C: { Pi: () => -1 },
+    syncTileCheckedState: () => {},
+    clearInterval: () => {},
+    setInterval: () => 1,
+    U: {
+      posts_interval: null,
+      isCheckboxesHide: false,
+      isSinglePostArticle: helperCtx.__fn,
+      getArticleTarget: () => ({ id: 'bad-single-target' }),
+      Ti: (target) => delegated.push(target),
+      findOutermostMediaFrame: (el) => el,
+    },
+  };
+  vm.runInNewContext(`const _test = { ${aiSrc.replace('static Ai()', 'Ai()')} }; _test.Ai();`, aiCtx);
+
+  assert.deepEqual(delegated, [], 'grid <article> must never delegate to U.getArticleTarget + U.Ti');
+  assert.deepEqual(inserted, [
+    { href: 'https://www.instagram.com/p/DhnveAWALib/', shortcode: 'DhnveAWALib' },
+    { href: 'https://www.instagram.com/p/Dhph5fLDBH4/', shortcode: 'Dhph5fLDBH4' },
+    { href: 'https://www.instagram.com/p/Dhn7_pYAIkC/', shortcode: 'Dhn7_pYAIkC' },
+  ]);
 });

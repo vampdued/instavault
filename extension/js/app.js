@@ -4238,8 +4238,11 @@
                 : (i.href.match(/\/(?:p|reel)\/([^/?#]+)/) || [])[1] || null;
           } else e = B.$i(t.target);
         }
-        if (!e && t.target.closest && t.target.closest("article")) {
-          e = B.$i(t.target);
+        if (!e && t.target.closest) {
+          const art = t.target.closest("article");
+          if (art && U.isSinglePostArticle(art)) {
+            e = B.$i(t.target);
+          }
         }
         if ((!e && caps.isPostOrReel && (e = route.shortcode), !e)) {
           if (t && t.target) t.target.checked = !t.target.checked;
@@ -4331,6 +4334,24 @@
             r.appendChild(n),
             t.appendChild(r));
           s && C.Pi(s) > -1 && ((i.checked = !0), syncTileCheckedState(i));
+        }
+        static isSinglePostArticle(article) {
+          if (!article || !article.querySelectorAll) return false;
+          const links = article.querySelectorAll('a[href*="/p/"], a[href*="/reel/"]');
+          const codes = new Set();
+          for (const a of links) {
+            const href = a.href || (a.getAttribute && a.getAttribute("href")) || "";
+            const code =
+              window.InstaVaultDomHelpers &&
+              typeof window.InstaVaultDomHelpers.extractShortcodeFromHref === "function"
+                ? window.InstaVaultDomHelpers.extractShortcodeFromHref(href)
+                : (href.match(/\/(?:p|reel)\/([^/?#]+)/) || [])[1] || null;
+            if (code) {
+              codes.add(code);
+              if (codes.size > 1) return false;
+            }
+          }
+          return codes.size === 1;
         }
         static getArticleTarget(article) {
           if (!article) return null;
@@ -4428,7 +4449,7 @@
               if (t.closest && t.closest("header, footer, nav"))
                 return;
               const article = t.closest && t.closest("article");
-              if (article) {
+              if (article && U.isSinglePostArticle(article)) {
                 const target = U.getArticleTarget(article);
                 if (target) U.Ti(target);
                 return;
