@@ -20,8 +20,12 @@
     if (typeof window.classifyInstagramRoute === "function") {
       return window.classifyInstagramRoute(location.href);
     }
+    const fallbackPath = (location && location.pathname) || "/";
+    const cleanPath = fallbackPath.replace(/\/+/g, "/");
+    const segs = cleanPath.split("/").filter(Boolean);
+    const isRootHome = segs.length === 0;
     return {
-      type: "unknown",
+      type: isRootHome ? "home" : "unknown",
       username: null,
       shortcode: null,
       highlightId: null,
@@ -30,8 +34,8 @@
       locationId: null,
       collectionId: null,
       isReserved: false,
-      pathname: location.pathname,
-      segments: [],
+      pathname: cleanPath,
+      segments: segs,
     };
   }
 
@@ -42,7 +46,10 @@
     ) {
       return window.InstaVaultRoutes.getRouteCapabilities(route);
     }
-    return { type: (route && route.type) || "unknown" };
+    const type = (route && route.type) || "unknown";
+    const isHome = type === "home";
+    const isTimeline = type === "timeline";
+    return { type, isHome, isTimeline, isHomeOrTimeline: isHome || isTimeline };
   }
 
   function shortcodeToPk(shortcode) {
@@ -4192,7 +4199,10 @@
         let e = null;
         const route = getCurrentRoute();
         const caps = getCurrentCapabilities(route);
-        if (!route.type || route.type === "unknown") return;
+        if (!route.type || route.type === "unknown") {
+          if (t && t.target) t.target.checked = !t.target.checked;
+          return null;
+        }
         if (caps.isHomeOrTimeline) e = B.$i(t.target);
         else if (caps.isReelsFeed)
           (t.target.parentElement.hasAttribute("shortcode") &&
@@ -4211,7 +4221,13 @@
                 : (i.href.match(/\/(?:p|reel)\/([^/?#]+)/) || [])[1] || null;
           } else e = B.$i(t.target);
         }
-        if ((!e && caps.isPostOrReel && (e = route.shortcode), !e)) return null;
+        if (!e && t.target.closest && t.target.closest("article")) {
+          e = B.$i(t.target);
+        }
+        if ((!e && caps.isPostOrReel && (e = route.shortcode), !e)) {
+          if (t && t.target) t.target.checked = !t.target.checked;
+          return null;
+        }
         t.target.checked ? C.xi(e) : C.Ei(e);
         syncTileCheckedState(t.target);
         if (!t.silent) {
@@ -4298,48 +4314,48 @@
             t.appendChild(r));
           s && C.Pi(s) > -1 && ((i.checked = !0), syncTileCheckedState(i));
         }
-        static Ii() {
-          function getArticleTarget(article) {
-            if (!article) return null;
-            if (!article.querySelector('a[href*="/p/"], a[href*="/reel/"]')) return null;
-            if (article.querySelector(".mdfi-checkbox-container")) return null;
-            const candidates = Array.from(article.querySelectorAll("video, img"));
-            let bestMedia = null;
-            let bestArea = 0;
-            for (const el of candidates) {
-              if (el.closest && el.closest("header")) continue;
-              const rect = el.getBoundingClientRect();
-              if (rect.width >= 150 && rect.height >= 120) {
-                const area = rect.width * rect.height;
-                if (area > bestArea) {
-                  bestArea = area;
-                  bestMedia = el;
-                }
+        static getArticleTarget(article) {
+          if (!article) return null;
+          if (!article.querySelector('a[href*="/p/"], a[href*="/reel/"]')) return null;
+          if (article.querySelector(".mdfi-checkbox-container")) return null;
+          const candidates = Array.from(article.querySelectorAll("video, img"));
+          let bestMedia = null;
+          let bestArea = 0;
+          for (const el of candidates) {
+            if (el.closest && el.closest("header")) continue;
+            const rect = el.getBoundingClientRect();
+            if (rect.width >= 150 && rect.height >= 120) {
+              const area = rect.width * rect.height;
+              if (area > bestArea) {
+                bestArea = area;
+                bestMedia = el;
               }
             }
-            if (!bestMedia) {
-              bestMedia =
-                candidates.find((el) => !el.closest || !el.closest("header")) || null;
-            }
-            const target = bestMedia
-              ? U.findOutermostMediaFrame(bestMedia, article)
-              : article.firstElementChild || article;
-            try {
-              if (window.getComputedStyle(target).position === "static") {
-                target.style.position = "relative";
-              }
-            } catch (_) {
+          }
+          if (!bestMedia) {
+            bestMedia =
+              candidates.find((el) => !el.closest || !el.closest("header")) || null;
+          }
+          const target = bestMedia
+            ? U.findOutermostMediaFrame(bestMedia, article)
+            : article.firstElementChild || article;
+          try {
+            if (window.getComputedStyle(target).position === "static") {
               target.style.position = "relative";
             }
-            return target;
+          } catch (_) {
+            target.style.position = "relative";
           }
+          return target;
+        }
+        static Ii() {
           function scanArticles() {
             const articles = document.querySelectorAll("article");
             let foundAny = false;
             for (const article of articles) {
               if (!article.querySelector("img, video")) continue;
               foundAny = true;
-              const target = getArticleTarget(article);
+              const target = U.getArticleTarget(article);
               if (target) U.Ti(target);
             }
             return foundAny;
@@ -4374,6 +4390,22 @@
             if ("a" === t.tagName.toLowerCase()) {
               if (!t.href.match(/\/(?:p|reel)\/[^/?#]+/))
                 return;
+              if (t.closest && t.closest("header, footer, nav"))
+                return;
+              const article = t.closest && t.closest("article");
+              if (article) {
+                const target = U.getArticleTarget(article);
+                if (target) U.Ti(target);
+                return;
+              }
+              const mediaEl = t.querySelector("img, video");
+              const linkRect = t.getBoundingClientRect();
+              if (!mediaEl && (linkRect.width < 120 || linkRect.height < 120))
+                return;
+              if (mediaEl) {
+                const mr = mediaEl.getBoundingClientRect();
+                if (mr.width < 100 || mr.height < 100) return;
+              }
             }
             let e;
             const route = getCurrentRoute();

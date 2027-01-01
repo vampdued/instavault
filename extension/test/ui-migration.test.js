@@ -393,3 +393,186 @@ test('Phase 4 runtime behavior: template round-trip, filename builder, formatSum
   assert.equal(fakeDialog.hidden, false);
   assert.deepEqual(focusCalls, ['launcher', 'dialog-btn']);
 });
+
+test('Home Feed fallback classifies root / as home and guards checkboxes from header timestamps and phantom checks', () => {
+  const vm = require('node:vm');
+  const appJs = read('js/app.js');
+
+  function sliceBetween(src, startRe, endRe) {
+    const startMatch = src.match(startRe);
+    assert.ok(startMatch, `missing start pattern ${startRe}`);
+    const rest = src.slice(startMatch.index);
+    const endMatch = rest.match(endRe);
+    assert.ok(endMatch, `missing end pattern ${endRe}`);
+    return rest.slice(0, endMatch.index);
+  }
+
+  // 1. getCurrentRoute & getCurrentCapabilities fallback when InstaVaultRoutes is absent
+  const routeSrc =
+    sliceBetween(appJs, /function getCurrentRoute\(\)/, /function shortcodeToPk\(/) +
+    '\nmodule.exports = { getCurrentRoute, getCurrentCapabilities };';
+  const makeRouteCtx = (href, pathname) => {
+    const win = {};
+    const ctx = {
+      module: { exports: {} },
+      window: win,
+      location: { href, pathname },
+    };
+    vm.runInNewContext(routeSrc, ctx);
+    return ctx.module.exports;
+  };
+  const rootApi = makeRouteCtx('https://www.instagram.com/', '/');
+  const rootRoute = rootApi.getCurrentRoute();
+  assert.equal(rootRoute.type, 'home');
+  assert.equal(rootRoute.pathname, '/');
+  assert.deepEqual(Array.from(rootRoute.segments), []);
+  const rootCaps = rootApi.getCurrentCapabilities(rootRoute);
+  assert.equal(rootCaps.isHome, true);
+  assert.equal(rootCaps.isHomeOrTimeline, true);
+
+  const nonRootApi = makeRouteCtx('https://www.instagram.com/some/path/', '/some/path/');
+  const nonRootRoute = nonRootApi.getCurrentRoute();
+  assert.equal(nonRootRoute.type, 'unknown');
+  assert.equal(nonRootApi.getCurrentCapabilities(nonRootRoute).isHomeOrTimeline, false);
+
+  // 2. D(t) reverts checked state on unknown route or unresolved shortcode, and falls back to B.$i inside <article>
+  const dSrc =
+    sliceBetween(appJs, /function D\(t\)/, /class U \{/) +
+    '\nmodule.exports = { D };';
+  function runD({ route, caps, hasArticle, shortcodeFromB, nextSiblingHref }) {
+    const added = [];
+    const removed = [];
+    const synced = [];
+    const cb = {
+      checked: true,
+      parentElement: { hasAttribute: () => false, getAttribute: () => null },
+      parentNode: { nextSibling: nextSiblingHref ? { href: nextSiblingHref } : null },
+      closest(sel) {
+        return sel === 'article' && hasArticle ? {} : null;
+      },
+    };
+    const ctx = {
+      module: { exports: {} },
+      window: {},
+      getCurrentRoute: () => route,
+      getCurrentCapabilities: () => caps,
+      getReelShortcode: () => null,
+      B: { $i: () => shortcodeFromB },
+      C: { xi: (c) => added.push(c), Ei: (c) => removed.push(c), ci: () => added.length },
+      syncTileCheckedState: (el) => synced.push(el.checked),
+      E: { updateEdgeBadge() {} },
+      document: { querySelector: () => null },
+    };
+    vm.runInNewContext(dSrc, ctx);
+    const res = ctx.module.exports.D({ target: cb, silent: true });
+    return { cb, res, added, removed, synced };
+  }
+
+  const unknownCase = runD({
+    route: { type: 'unknown' },
+    caps: { isHomeOrTimeline: false, isReelsFeed: false, isSavedPreview: false, isPostOrReel: false },
+    hasArticle: true,
+    shortcodeFromB: 'ABC123',
+  });
+  assert.equal(unknownCase.res, null);
+  assert.equal(unknownCase.cb.checked, false, 'unknown route must revert checkbox state');
+  assert.deepEqual(unknownCase.added, []);
+
+  const missingShortcodeCase = runD({
+    route: { type: 'home' },
+    caps: { isHomeOrTimeline: true, isReelsFeed: false, isSavedPreview: false, isPostOrReel: false },
+    hasArticle: false,
+    shortcodeFromB: null,
+  });
+  assert.equal(missingShortcodeCase.res, null);
+  assert.equal(missingShortcodeCase.cb.checked, false, 'unresolved shortcode must revert checkbox state');
+  assert.deepEqual(missingShortcodeCase.added, []);
+
+  const articleFallbackCase = runD({
+    route: { type: 'profile', username: 'alice' },
+    caps: { isHomeOrTimeline: false, isReelsFeed: false, isSavedPreview: false, isPostOrReel: false },
+    hasArticle: true,
+    shortcodeFromB: 'FEED789',
+    nextSiblingHref: null,
+  });
+  assert.equal(articleFallbackCase.cb.checked, true);
+  assert.deepEqual(articleFallbackCase.added, ['FEED789']);
+  assert.deepEqual(articleFallbackCase.synced, [true]);
+
+  // 3. U.Ai() guards header/footer/nav links, delegates <article> links to U.getArticleTarget, and filters text-only/tiny media links
+  const uSrc =
+    sliceBetween(appJs, /static Ai\(\) \{/, /static Si\(\) \{/) +
+    '\nmodule.exports = { Ai };';
+  const delegated = [];
+  const inserted = [];
+  const fakeArticle = { id: 'art-1' };
+  const fakeArticleTarget = { id: 'media-frame-1' };
+  function makeLink({ href, closestMap = {}, rect = { width: 20, height: 14 }, media = null }) {
+    const parent = {
+      style: {},
+      querySelector: () => null,
+      insertBefore: (el) => inserted.push({ href, el }),
+    };
+    return {
+      tagName: 'A',
+      href,
+      parentElement: parent,
+      closest: (sel) => {
+        if (sel === 'header, footer, nav') return closestMap.chrome || null;
+        if (sel === 'article') return closestMap.article || null;
+        return null;
+      },
+      querySelector: (sel) => (sel === 'img, video' ? media : null),
+      getBoundingClientRect: () => rect,
+    };
+  }
+  const links = [
+    makeLink({ href: 'https://www.instagram.com/user/p/HDR1/', closestMap: { chrome: {} }, rect: { width: 18, height: 16 } }),
+    makeLink({ href: 'https://www.instagram.com/user/p/ART1/', closestMap: { article: fakeArticle }, rect: { width: 240, height: 240 } }),
+    makeLink({ href: 'https://www.instagram.com/user/p/TXT1/', rect: { width: 18, height: 16 } }),
+    makeLink({ href: 'https://www.instagram.com/user/p/TINY1/', rect: { width: 240, height: 240 }, media: { getBoundingClientRect: () => ({ width: 32, height: 32 }) } }),
+    makeLink({ href: 'https://www.instagram.com/user/p/GRID1/', rect: { width: 240, height: 300 }, media: { getBoundingClientRect: () => ({ width: 240, height: 300 }) } }),
+  ];
+  const makeEl = (tag) => ({
+    tagName: tag.toUpperCase(),
+    style: {},
+    setAttribute() {},
+    addEventListener() {},
+    appendChild() {},
+  });
+  const aiCtx = {
+    module: { exports: {} },
+    window: { getComputedStyle: () => ({ position: 'relative' }) },
+    document: {
+      hidden: false,
+      querySelectorAll: (sel) => (sel.includes('a[href*="/p/"]') ? links : []),
+      querySelector: () => null,
+      createElement: makeEl,
+    },
+    getCurrentRoute: () => ({ type: 'profile', username: 'alice' }),
+    getCurrentCapabilities: () => ({ isPostOrReel: false }),
+    resolvePageRoute: () => {},
+    randomFallbackId: () => 42,
+    D: () => {},
+    C: { Pi: () => -1 },
+    syncTileCheckedState: () => {},
+    clearInterval: () => {},
+    setInterval: () => 1,
+    U: {
+      posts_interval: null,
+      isCheckboxesHide: false,
+      getArticleTarget: (art) => (art === fakeArticle ? fakeArticleTarget : null),
+      Ti: (target) => delegated.push(target),
+      findOutermostMediaFrame: (el) => el,
+    },
+  };
+  vm.runInNewContext(`const _test = { ${uSrc.replace('static Ai()', 'Ai()').replace(/\nmodule\.exports = \{ Ai \};/, '')} }; module.exports = { Ai: _test.Ai };`, aiCtx);
+  aiCtx.module.exports.Ai();
+
+  assert.deepEqual(delegated, [fakeArticleTarget], 'article link must delegate to U.getArticleTarget + U.Ti');
+  assert.deepEqual(
+    inserted.map((x) => x.href),
+    ['https://www.instagram.com/user/p/GRID1/'],
+    'only large non-chrome non-article media link should receive inline checkbox via U.Ai',
+  );
+});
